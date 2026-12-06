@@ -1,8 +1,9 @@
-// Inside the computer: one circuit board that runs from About down to the footer, with the things mounted on it.
-// About keeps its own board canvas so the dive transition (dive.js) can snapshot it.
+// Inside the computer: About holds the Claude processor; from Tracks down to the footer runs one circuit board with the things mounted on it.
+// About is plain: just the Claude processor (inside-cpu.js), which the dive transition (dive.js) can snapshot.
 import SPRITES from "./inside-sprites.js?v=4";
 import { paintStick, paintSocket } from "./inside-paint.js?v=5";
 import { paintLaptop } from "./inside-laptop.js?v=3";
+import { createCpu } from "./inside-cpu.js?v=11";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -41,64 +42,6 @@ for (const canvas of document.querySelectorAll("canvas[data-sprite]")) {
 	canvas.style.setProperty("--rows", art.h + 1);
 	paintSprite(canvas, art.frames[0]);
 }
-// only the mascot at the top moves
-const mascot = document.querySelector('canvas[data-sprite="toque"]');
-let mascotFrame = 0;
-function bob(f) {
-	if (f === mascotFrame) return;
-	mascotFrame = f;
-	paintSprite(mascot, SPRITES.toque.frames[f]);
-}
-
-/* ------------------------------------------------------------------ the prize trophy */
-const TROPHY = [
-	"....oooooooooooooo....",
-	"....oLLLLLLLLLLLLo....",
-	".oooooooooooooooooooo.",
-	".oGGoLWGGGGGGGGGDoDDo.",
-	".oG.oLWGGGGGGGGGDo.Do.",
-	".oG.oLWGGGGGGGGDDo.Do.",
-	".oGGoLWGGGGGGGGDDoDDo.",
-	"..ooooLWGGGGGGDDoooo..",
-	".....oLWGGGGGGDDo.....",
-	"......oLWGGGGDDo......",
-	".......oLWGGDDo.......",
-	"........oLGDDo........",
-	".........oGDo.........",
-	".........oGDo.........",
-	".......ooLGGDoo.......",
-	"......oLLGGGGDDo......",
-	"......oooooooooo......",
-	".....obbbbbbbbBBo.....",
-	".....obbPPPPPPBBo.....",
-	".....obbbbbbbbBBo.....",
-	"....oooooooooooooo....",
-];
-const METAL = { o: "#5a2f0c", G: "#f2b134", L: "#ffd968", W: "#fff6d2", D: "#c47a18", b: "#82505f", B: "#4d2d3a", P: "#f9e2bb" };
-const GLINT = { G: "#fff0b8", L: "#ffffff", D: "#ffd968", W: "#ffffff" };
-const trophy = document.querySelector(".trophy");
-trophy.width = trophy.height = 28 * K;
-
-/** A band of light crosses the cup every few seconds while small stars twinkle beside it. */
-function paintTrophy(time) {
-	const g = trophy.getContext("2d");
-	const dot = (x, y, colour) => { g.fillStyle = colour; g.fillRect(x * K, y * K, K, K); };
-	g.clearRect(0, 0, trophy.width, trophy.height);
-	const band = time ? ((time % 2600) / 650) * 48 - 6 : -99;
-	TROPHY.forEach((row, y) => [...row].forEach((key, x) => {
-		if (key === ".") return;
-		const lit = GLINT[key] && Math.abs(x + y - band) < 2;
-		dot(x + 3, y + 4, lit ? GLINT[key] : METAL[key]);
-	}));
-	[[3, 3, 0], [25, 7, 3], [22, 1, 6], [3, 18, 8]].forEach(([x, y, offset]) => {
-		const size = time ? [0, 1, 2, 1, 0, 0, 0, 0, 0, 0][(Math.floor(time / 160) + offset) % 10] : offset < 4 ? 2 : 0;
-		if (!size) return;
-		dot(x, y, "#fff6d2");
-		for (let i = 1; i <= size; i++) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) dot(x + dx * i, y + dy * i, i < size ? "#ffe08a" : "#d89a45");
-	});
-}
-paintTrophy(0);
-
 /* ------------------------------------------------------------------ FAQ switches */
 for (const face of document.querySelectorAll(".bay-face")) {
 	face.addEventListener("click", () => face.setAttribute("aria-expanded", String(face.getAttribute("aria-expanded") !== "true")));
@@ -200,110 +143,9 @@ function cellsOf(el, origin) {
 	return { x: (r.left - origin.left) / CELL, y: (r.top - origin.top) / CELL, w: r.width / CELL, h: r.height / CELL };
 }
 
-/* ------------------------------------------------------------------ About: the processor board */
+/* ------------------------------------------------------------------ About: the Claude processor (inside-cpu.js) */
 const about = document.getElementById("about");
-const board = about.querySelector(".board");
-const still = document.createElement("canvas");  // the board without its moving signals
-let routes = [], dpr = 1;
-
-function layoutBoard() {
-	const w = about.clientWidth, h = about.clientHeight;
-	if (!w || !h) return;
-	dpr = Math.min(2, window.devicePixelRatio || 1);
-	for (const c of [board, still]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
-
-	const g = still.getContext("2d");
-	g.setTransform(dpr, 0, 0, dpr, 0, 0);
-	const k = kit(g, CELL);
-	const cols = Math.ceil(w / CELL), rows = Math.ceil(h / CELL);
-	const origin = about.getBoundingClientRect();
-	const rect = (selector) => cellsOf(about.querySelector(selector), origin);
-	const down = trunks(cols);
-	const label = (text, x, y, colour) => {
-		g.font = '11px "Departure Mono", monospace';
-		g.fillStyle = colour;
-		g.textAlign = "center";
-		g.textBaseline = "middle";
-		g.fillText(text, x * CELL, y * CELL);
-	};
-
-	k.holes(cols, rows);
-
-	// the processor the mascot stands on
-	const feet = rect(".mascot canvas");
-	const cpuW = Math.round(feet.w * 1.6), cpuH = 9;
-	const cpuX = Math.round(feet.x + feet.w / 2 - cpuW / 2), cpuY = Math.round(feet.y + feet.h - 2);
-
-	// buses leave both sides of the processor and run to the edges of the board
-	routes = [];
-	for (const side of [-1, 1]) {
-		const startX = side < 0 ? cpuX : cpuX + cpuW;
-		const edge = side < 0 ? -2 : cols + 2;
-		for (let i = 0; i < 3; i++) {
-			const y = cpuY + 1 + i * 3;
-			const turn = startX + side * (14 + (2 - i) * 7);
-			const rise = Math.max(0, Math.min(cpuY - 8 - (2 - i) * 5, Math.abs(edge - turn) - 4));
-			const lift = i < 2 ? -rise : Math.min(18, rise);
-			routes.push(walk([[startX, y], [turn, y], [turn + side * Math.abs(lift), y + lift], [edge, y + lift]]));
-		}
-	}
-
-	// side margins get components, if there is room beside the text; their traces carry on down the page
-	const core = rect(".logic-core"), copy = rect(".logic-copy");
-	const margin = Math.floor(Math.max(core.x, copy.x)) - 4;
-	const chips = [];
-	for (const side of [0, 1]) {
-		const dir = side ? 1 : -1;
-		const xs = side ? down.right : down.left;
-		if (margin > 40) {
-			const mid = (side ? cols - margin : 0) + Math.round(margin / 2);
-			const chipY = Math.round(rows * (side ? 0.56 : 0.64));
-			chips.push([side, mid, chipY]);
-			xs.forEach((x, i) => {
-				const y = chipY + 3 + i * 4;
-				const from = mid + dir * 7;
-				const drop = from + dir * (2 + (2 - i) * 3);
-				const foot = rows - 30 + i * 6;
-				routes.push(walk([[from, y], [drop, y], [drop, foot], [drop + dir * 4, foot + 4], [x - dir * 6, foot + 4], [x, foot + 10], [x, rows - 1]]));
-			});
-		} else {
-			xs.forEach((x, i) => routes.push(walk([[x, cpuY + 26 + i * 5], [x, rows - 1]])));
-		}
-	}
-
-	const random = rng(2027);
-	for (const cells of routes) {
-		k.trace(cells);
-		const [x, y] = cells[Math.floor(cells.length * (0.3 + random() * 0.4))];
-		k.via(x, y);
-	}
-
-	for (const [side, mid, chipY] of chips) {
-		k.chip(mid - 7, chipY);
-		label(side ? "RAM" : "GPU", mid, chipY + 7.5, "#8d6146");
-		k.capacitors(mid - 10, Math.round(rows * (side ? 0.2 : 0.36)));
-		k.resistors(mid - 12, Math.round(rows * (side ? 0.4 : 0.14)));
-	}
-
-	// processor package
-	for (let x = cpuX + 3; x < cpuX + cpuW - 2; x += 3) k.box(x, cpuY + cpuH, 1, 2, GOLD);
-	k.box(cpuX, cpuY, cpuW, cpuH, CHIP);
-	k.box(cpuX, cpuY, cpuW, 1, TRACE_HI);
-	label("CBC-2027", cpuX + cpuW / 2, cpuY + cpuH / 2 + 0.5, "#e2a55c");
-
-	if (cols > 200) for (const x of [18, cols - 19]) k.screw(x, 8);
-	paintBoard(0);
-}
-
-function paintBoard(time) {
-	const g = board.getContext("2d");
-	g.setTransform(1, 0, 0, 1, 0, 0);
-	g.clearRect(0, 0, board.width, board.height);
-	g.drawImage(still, 0, 0);
-	if (!time) return;
-	g.setTransform(dpr, 0, 0, dpr, 0, 0);
-	signals(g, routes, time, CELL);
-}
+createCpu(about);
 
 /* ------------------------------------------------------------------ the rest of the board */
 // One canvas pixel per cell, scaled up by CSS, so a board several screens tall stays tiny.
@@ -426,13 +268,12 @@ const team = document.getElementById("team");
 function paintTeam() { paintLaptop(team.querySelector(".chassis"), team); }
 
 /* ------------------------------------------------------------------ run */
-function layoutAll() { layoutBoard(); layoutMachine(); paintCarts(); paintTeam(); }
-const observers = [new ResizeObserver(layoutBoard)];
-observers[0].observe(about);
+function layoutAll() { layoutMachine(); paintCarts(); paintTeam(); }
+const observers = [];
 let relay = 0;                                   // redraw once a resize settles, not on every frame of a bay sliding open
 observers.push(new ResizeObserver(() => { clearTimeout(relay); relay = setTimeout(layoutMachine, 90); }), new ResizeObserver(paintTeam));
-observers[1].observe(machine);
-observers[2].observe(team);
+observers[0].observe(machine);
+observers[1].observe(team);
 const stickWatcher = new ResizeObserver(paintCarts);
 observers.push(stickWatcher);
 for (const cart of carts) stickWatcher.observe(cart.querySelector(".stick"));
@@ -444,7 +285,6 @@ const onScreen = new Set();
 const watcher = new IntersectionObserver((entries) => {
 	for (const e of entries) e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target);
 });
-watcher.observe(about);
 watcher.observe(machine);
 
 let last = 0;
@@ -453,20 +293,11 @@ function tick(time) {
 	frameId = requestAnimationFrame(tick);
 	if (reducedMotion.matches || time - last < 50) return;
 	last = time;
-	// while the dive is running About is hidden behind it, so its board can rest
-	if (onScreen.has(about) && getComputedStyle(about).opacity !== "0") {
-		bob(Math.floor(time / 520) % 2);
-		paintBoard(time);
-		paintTrophy(time);
-	}
 	if (onScreen.has(machine)) paintMachine(time);
 }
 frameId = requestAnimationFrame(tick);
 const settle = () => {
 	if (!reducedMotion.matches) return;
-	bob(0);
-	paintTrophy(0);
-	paintBoard(0);
 	paintMachine(0);
 };
 reducedMotion.addEventListener("change", settle);

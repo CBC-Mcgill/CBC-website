@@ -8,7 +8,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { createDive } from "./dive.js?v=2";
+import { createDive } from "./dive.js?v=3";
 
 // Everything that outlives a mount registers a cleanup here; HackathonRuntime.tsx runs them on unmount.
 const cleanups = (window.__hackathonCleanups ??= []);
@@ -55,16 +55,16 @@ const POSE = {
 const PATH = {
 	plain: { turn: [0.03, 0.48], aim: [0.1, 0.74], dolly: (p) => smoothRange(p, 0.3, 0.92), labels: [0.015, 0.22] },
 	dive: {
-		length: 225,                  // total scroll; dive.css takes the journey height from this
+		length: 260,                  // total scroll; dive.css takes the journey height from this
 		turn: [3, 75], aim: [10, 95], labels: [1.5, 22],
 		// [scroll, zoom]: move in, ease to a slow creep as the first dots show (about 127), then accelerate
 		// through the break up. The last stop must come before the shader reaches 0.5 (about 187), where it
 		// holds the final frame.
 		dolly: (s) => glide(s, [[28, 0], [75, 0.2], [130, 0.27], [160, 0.62], [185, 1]]),
-		// [scroll, shader time]: tease and break up up to the red beam (0.535), then a quicker ending.
-		// The journey ends while the page is still visibly dithered (past about 0.84 it looks finished but is only
-		// a still copy). The live About section fades in over that frame, so what looks sharp is also moving.
-		transition: [[115, 0], [192.5, 0.535], [225, 0.815]],
+		// [scroll, shader time]: tease and break up up to the red beam (0.535), then resolve all the way. About opens
+		// still (the processor's cover is closed and nothing on it moves), so the shader's last frame, a copy of the
+		// section, matches the live section and the hand-off at the end of the journey is seamless.
+		transition: [[115, 0], [192.5, 0.535], [260, 0.98]],
 	},
 };
 
@@ -754,7 +754,8 @@ function makePond(envMap) {
 	return { group, water };
 }
 
-// pond backdrop: very dark gray; the water fades into it with distance (the fog), so there is no hard horizon
+// pond backdrop: very dark gray; the water fades into it with distance (the fog), so there is no hard horizon.
+// (The audience photo over the top of the hero is a page layer, .hero-photo in HackathonStage, not part of the scene.)
 function skyGradient() {
 	const c = document.createElement("canvas"); c.width = 4; c.height = 256;
 	const g = c.getContext("2d"), grd = g.createLinearGradient(0, 0, 0, 256);

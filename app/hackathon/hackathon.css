@@ -5,7 +5,7 @@
   and toggle the .scroll-ready and .dive classes on .hk. Colour and type tokens here are the scene's own.
 */
 .hk {
-	--screen: #20140f;
+	--screen: #151314;               /* charcoal, the same dark as the top of the hero */
 	--cream: #f9e2bb;
 	--amber: #ffb65e;
 	--hero-sans: var(--font-sans);
@@ -30,6 +30,20 @@
 .hk .screen-fill { position: absolute; inset: 0; pointer-events: none; }
 .hk .terminal-3d { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .8s; }
 .hk .stage.has-3d .terminal-3d { opacity: 1; }
+/* the still of the opening frame (HackathonStage) sits under the canvas; once the live scene has faded in over it,
+   it is dropped. Without WebGL, or if the model fails to load, it stays. */
+.hk .hero-still { position: absolute; inset: 0; pointer-events: none; }
+.hk .hero-still img { width: 100%; height: 100%; object-fit: cover; }
+.hk .stage.has-3d .hero-still { visibility: hidden; transition: visibility 0s .8s; }
+/* last year's audience over the top of the hero: a page layer (not in the 3D scene), screen-blended so it keeps the
+   photo's own colour on the dark sky, and masked into a long soft fade so it never shows an edge. It goes with the copy. */
+.hk .hero-photo {
+	position: absolute; inset: 0 0 auto; height: 52%; pointer-events: none;
+	mix-blend-mode: screen; opacity: calc(var(--scene-labels, 1) * .26);
+	-webkit-mask-image: linear-gradient(#000, #000 6%, #0007 30%, transparent 62%);
+	mask-image: linear-gradient(#000, #000 6%, #0007 30%, transparent 62%);
+}
+.hk .hero-photo img { object-fit: cover; object-position: 50% 55%; }
 
 /* the event name, date and apply command sit centred at the top of the scene and fade out as the camera moves in (--scene-labels) */
 .hk .hero-copy { position: relative; z-index: 2; width: min(100% - 2.5rem, 48rem); margin: 0 auto; padding-top: max(1.5rem, 9svh); text-align: center; color: #fff; opacity: var(--scene-labels, 1); }
@@ -41,6 +55,9 @@
 .hk .command { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 2.4rem; padding: .35rem .35rem .35rem .9rem; color: #ffd08a; transition: background-color .15s; }
 .hk .command::-webkit-details-marker { display: none; }
 .hk .command:hover { background: #2b170c; }
+/* the hover fill follows the box's rounded inside corners (its radius less the 2px border); open, the status line sits under it */
+.hk .command { border-radius: calc(.35rem - 2px); }
+.hk .apply[open] .command { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .hk .command:focus-visible { outline-color: var(--cream); outline-offset: 5px; }
 .hk .command-line { white-space: pre; }
 .hk .prompt { color: #f07a2c; }
@@ -49,8 +66,26 @@
 .hk .command:active kbd { transform: translateY(1px); }
 /* the reply wraps inside the box, so running the command never changes its width */
 .hk .apply-status { width: 0; min-width: 100%; margin: 0; padding: .55rem .9rem .65rem; border-top: 1px solid #5a3322; color: #fff; }
-.hk .scroll-link { position: absolute; z-index: 2; bottom: .85rem; right: .85rem; padding: .45rem .6rem; color: #ffe0ab; background: #2a1712e8; border-radius: .2rem; font: 11px var(--hero-mono); text-decoration: none; opacity: var(--scene-labels, 1); }
-.hk .stage[data-copy-hidden] :is(.scroll-link, .hero-copy) { visibility: hidden; }
+/* the scroll cue (ScrollCue.tsx): a mouse whose wheel rolls down, bottom centre. It fades in only once the visitor
+   has been idle a moment, and out again with the headline as the camera moves in. */
+.hk .scroll-cue {
+	position: absolute; z-index: 2; left: 50%; bottom: max(1.25rem, 3svh); translate: -50% 0;
+	display: grid; place-items: center; width: 44px; height: 56px; border-radius: 22px;
+	color: #fff4e6;
+	opacity: 0; transition: opacity .6s ease-out;
+}
+.hk .scroll-cue[data-idle="true"] { opacity: calc(var(--scene-labels, 1) * .85); }
+.hk .scroll-cue:focus-visible { opacity: 1; outline: 2px solid currentColor; outline-offset: 2px; }
+.hk .scroll-cue-mouse { position: relative; width: 24px; height: 38px; border: 2px solid currentColor; border-radius: 12px; }
+.hk .scroll-cue-wheel { position: absolute; left: 50%; top: 7px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: currentColor; animation: scroll-cue 1.6s cubic-bezier(.65, 0, .35, 1) infinite; }
+@keyframes scroll-cue {
+	0% { opacity: 0; transform: translateY(-3px); }
+	25% { opacity: 1; }
+	70% { opacity: 0; transform: translateY(9px); }
+	100% { opacity: 0; transform: translateY(9px); }
+}
+@media (prefers-reduced-motion: reduce) { .hk .scroll-cue-wheel { animation: none; } }
+.hk .stage[data-copy-hidden] :is(.scroll-cue, .hero-copy) { visibility: hidden; }
 @media (max-width: 700px) {
 	.hk .hero-copy { padding-top: 1.75rem; }
 	.hk .hero-copy h1 { font-size: clamp(2.25rem, 10vw, 4.25rem); }
@@ -64,7 +99,7 @@
 }
 
 /* the dither-fade transition (dive.js): journey length, and the About section overlapping the last screen */
-.hk.dive .journey { height: calc(var(--stage-h) + var(--dive-length, 225svh)); }
+.hk.dive .journey { height: calc(var(--stage-h) + var(--dive-length, 260svh)); }
 
 /* ---- style.css */
 
@@ -85,10 +120,12 @@
 /* ---- inside.css */
 /* Inside the computer: one continuous circuit board from About to the footer.
    About (processor) → Tracks (memory) → Last year (display and hatches) → Sponsors (chips) → FAQ (card trays) → Team (laptop interior).
-   Type: --hero-sans for reading, --hero-mono (a pixel face, sized in steps of 11px) for headings and labels. */
+   Type: --hero-sans for reading and section titles, --hero-mono (a pixel face, sized in steps of 11px) for smaller headings and labels. */
 
 .hk .inside { position: relative; font-family: var(--hero-sans); color: #f9e2bb; }
 .hk .inside :is(h2, h3, h4) { margin: 0; font-family: var(--hero-mono); font-weight: 400; letter-spacing: 0; text-wrap: balance; }
+/* section titles are set in the sans, like the hero headline; smaller labels keep the pixel face */
+.hk .inside h2 { font-family: var(--hero-sans); letter-spacing: -.035em; }
 .hk .inside p { margin: 0; line-height: 1.55; }
 .hk .inside h2 { font-size: 55px; line-height: 1.1; }
 .hk .inside ul { margin: 0; padding: 0; list-style: none; }
@@ -111,29 +148,45 @@
 .hk .port-link:hover { background: #ffc783; }
 .hk .port-link:active { transform: translateY(2px); }
 
-/* ---------------------------------------------------------------- About: processor */
-.hk .about.logic { overflow: hidden; display: flex; flex-direction: column; justify-content: center; min-height: max(100svh, 25rem); padding-block: clamp(2.5rem, 7svh, 5rem); background: #20140f; }
-.hk .board { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* ---------------------------------------------------------------- About: the Claude processor (inside-cpu.js) */
+.hk .about.logic { overflow: clip; background: var(--screen); --open: 1; --lift: 1; --swing: 1; }
+.hk .about-body { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: max(100svh, 25rem); padding-block: clamp(2.5rem, 7svh, 5rem); box-sizing: border-box; }
 .hk .logic-core { position: relative; width: 100%; max-width: 52rem; text-align: center; }
-.hk .mascot { display: flex; justify-content: center; margin-bottom: 52px; }   /* room for the processor drawn under its feet */
-.hk .mascot .sprite { --px: clamp(4px, .75svh, 7px); }
-.hk .logic h2 { max-width: 15em; width: fit-content; margin-inline: auto; padding-inline: .3em; }
-.hk .logic-copy { margin: 1.5rem auto 0; max-width: 39rem; color: #e4c9ab; font-size: 1.0625rem; text-wrap: pretty; }
-/* a solid backing keeps traces from running through the words */
-.hk .logic-copy p, .hk .logic h2 { background: #20140f; }
-/* the prize plate: flat fills and borders only, so the dive snapshot can draw it */
-.hk .prize { display: flex; align-items: center; gap: 1.25rem; width: fit-content; margin: 1.75rem auto 0; padding: .6rem 1.75rem .6rem 1rem; background: #2d1a10; border: 3px solid #d89a45; border-bottom: 8px solid #8c5a24; }
-.hk .trophy { --px: clamp(3px, .5svh, 4px); width: calc(28 * var(--px)); height: calc(28 * var(--px)); }
-.hk .prize p { display: flex; flex-direction: column; align-items: flex-start; text-align: left; font-family: var(--hero-mono); line-height: 1.1; }
-.hk .prize strong { font-weight: 400; font-size: 66px; color: #ffcf5c; }
-.hk .prize span { font-size: 22px; color: #f9e2bb; }
+.hk .logic h2 { max-width: 15em; width: fit-content; margin-inline: auto; padding-inline: .3em; font-size: clamp(2.25rem, min(4.6vw, 6.4svh), 3.5rem); font-weight: 500; line-height: 1.05; color: #fff3e0; }
+.hk .logic-copy { margin: 1rem auto 0; max-width: 32rem; color: #ebe3da; font-size: clamp(1.0625rem, 1.6vw, 1.25rem); line-height: 1.5; text-wrap: pretty; }
+
+/* the chip under a cover of two interlocking doors: they rise and part (--lift), then sink a layer (they shrink and
+   darken) and slide out to rest either side of the chip (--swing). Once it is uncovered the chip alone pops up a
+   little (--reveal); the doors keep their size.
+   All flat transforms, so the doors never cut through the chip. */
+.hk .cpu {
+	--size: clamp(170px, min(34svh, 42vw), 310px);
+	position: relative; width: var(--size); height: var(--size); margin: 0 auto clamp(1.25rem, 4svh, 2.5rem);
+}
+.hk .cpu canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hk .cpu-chip { transform: scale(calc(1 + var(--reveal, 0) * .08)); filter: drop-shadow(0 18px 26px #0009); }
+.hk .cpu-door {
+	--dir: -1;
+	transform: translateX(calc(var(--dir) * (var(--lift) * 4% + var(--swing) * 54%))) scale(calc(1 + var(--lift) * .02 - var(--swing) * .1));
+	filter: brightness(calc(1 - var(--swing) * .3));
+	will-change: transform;
+}
+.hk .cpu-door + .cpu-door { --dir: 1; }
+/* while dive.js copies About for its last frame, the cover is drawn shut, as the section first appears */
+.hk .about.is-snapshot { --open: 0 !important; --lift: 0 !important; --swing: 0 !important; --reveal: 0 !important; }
+
+/* the prize: a plain plate, flat fills and borders only, so the dive snapshot can draw it. Scoped to .logic so it
+   outranks the .inside paragraph reset and stays centred. */
+.hk .logic .prize { display: flex; align-items: baseline; justify-content: center; gap: .6rem; width: fit-content; margin: 1.4rem auto 0; padding: .55rem 1.2rem .6rem; background: #221d1c; border: 1px solid #6e4a2a; border-radius: 999px; }
+.hk .logic .prize strong { font: 600 1.6rem/1 var(--hero-sans); letter-spacing: -.02em; color: #ffcf5c; }
+.hk .logic .prize span { font-size: 1rem; color: #f2dcc0; }
 
 /* ---------------------------------------------------------------- the board under everything else */
 .hk .machine {
 	position: relative;
 	overflow: hidden;
 	/* the solder mask warms and cools slowly, with no hard edge between areas */
-	background: linear-gradient(#20140f 0, #291720 14%, #271721 28%, #20140f 44%, #261712 62%, #251520 80%, #1d110d 100%);
+	background: linear-gradient(#151314 0, #291720 14%, #271721 28%, #20140f 44%, #261712 62%, #251520 80%, #1d110d 100%);
 }
 .hk .traces { position: absolute; top: 0; left: 0; image-rendering: pixelated; pointer-events: none; }
 .hk .machine > section { padding-block: clamp(4.5rem, 8vw, 7rem) clamp(1.5rem, 3vw, 3rem); }
@@ -303,11 +356,6 @@
 	.hk .team .wide { width: calc(100% - 84px); }
 	.hk .crew .sprite { --px: 3px; }
 	.hk .logic-copy { font-size: 1rem; }
-	.hk .prize { gap: .75rem; padding-right: 1.1rem; }
-	.hk .trophy { --px: 3px; }
-	.hk .prize strong { font-size: 44px; }
-	.hk .prize span { font-size: 11px; }
-	.hk .mascot .sprite { --px: clamp(3px, .55svh, 5px); }
 	.hk .inside .hatches { grid-template-columns: 1fr; max-width: 24rem; }
 	.hk .inside .chip-bank ul { grid-template-columns: 1fr; max-width: 17rem; margin-inline: auto; }
 	.hk .ic .logo { height: 5.5rem; }
@@ -333,12 +381,8 @@
 	.hk .inside .cart h3 { min-height: 0; }
 }
 @media (max-height: 700px) and (min-width: 761px) {
-	.hk .logic h2 { font-size: 44px; }
-	.hk .logic-copy { margin-top: 1rem; font-size: 1rem; }
-	.hk .mascot .sprite { --px: 4px; }
-	.hk .prize { margin-top: 1rem; }
-	.hk .trophy { --px: 3px; }
-	.hk .prize strong { font-size: 44px; }
+	.hk .logic-copy { margin-top: .8rem; font-size: 1rem; }
+	.hk .logic .prize { margin-top: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
 	.hk .port-link, .hk .stick, .hk .latch, .hk .ic { transition: none; }
@@ -354,23 +398,25 @@
 /* one screen of stage, the scroll distance the camera move and transition play over (--dive-length comes from PATH.dive
    in site-3d.js, whose stops are measured along it), and the stretch under the intro while the frame opens (--lead) */
 
-/* About overlaps the last screen of the journey, so the shader's final frame and the real text line up */
+/* About overlaps the last screen of the journey, so the shader's final frame and the real text line up. It opens with
+   a short stretch of empty space (--cpu-lead); the processor then scrolls up into view and its cover opens as it rises
+   (inside-cpu.js sets --lift, --swing and --open from its place on screen). Nothing pins, so the scroll never stalls. */
 .hk.dive .about {
 	position: relative;
 	z-index: 1;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	min-height: var(--stage-h);
+	/* a short stretch of empty space first, so the dither lands on plain charcoal and the processor then scrolls up into view */
+	--cpu-lead: 35svh;
+	padding-top: var(--cpu-lead);
 	margin-top: calc(-1 * var(--stage-h));
-	padding-block: clamp(4rem, 9svh, 7rem);
 	background: var(--screen);
 	opacity: 0;
 	pointer-events: none;
+	--open: 0; --lift: 0; --swing: 0;
 }
-.hk.dive .about > .section-inner { width: 100%; }
+.hk.dive .about-body { min-height: var(--stage-h); padding-block: clamp(1.5rem, 6svh, 5rem); }
+.hk.dive .about .section-inner { width: 100%; }
 .hk.dive .about.is-arrived, .hk.dive .about:focus-within { opacity: 1; pointer-events: auto; }
 /* the last bit of the resolve: the real section, already animating, fades in over the shader's final frame.
    No transition on the way back, because the section moves off that frame as soon as the visitor scrolls up. */
-.hk.dive .about.is-arrived { transition: opacity .28s linear; }
+.hk.dive .about.is-arrived { transition: opacity .5s ease-out; }
 

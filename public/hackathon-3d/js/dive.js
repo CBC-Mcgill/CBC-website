@@ -101,7 +101,11 @@ export function createDive({ stage, source, about }) {
 			canvas.style.visibility = show ? "visible" : "hidden";
 			if (!show) return;
 			if (aboutStale) {
+				// the copy shows About as it first appears (the processor's cover shut), whatever its state right now:
+				// it can be retaken while the visitor is further down the page with the cover open
+				about.classList.add("is-snapshot");
 				paintSection(about, paper, canvas.width, canvas.height, stage.clientWidth);
+				about.classList.remove("is-snapshot");
 				upload(gl, 1, textures[1], paper);
 				aboutStale = false;
 			}
@@ -156,7 +160,7 @@ function paintSection(section, paper, width, height, cssWidth) {
 	paper.height = height;
 	const g = paper.getContext("2d");
 	const origin = section.getBoundingClientRect();
-	g.fillStyle = "#20140f";
+	g.fillStyle = "#151314";
 	g.fillRect(0, 0, width, height);
 	const scale = width / Math.max(1, cssWidth);
 	g.setTransform(scale, 0, 0, scale, 0, 0);
@@ -237,7 +241,7 @@ uniform float uT, uTime;
 out vec4 O;
 const float SPLIT = ${TUNING.colorSplit.toFixed(3)}, GLITCH = ${TUNING.glitch.toFixed(3)}, GRAIN = ${TUNING.grain.toFixed(3)};
 const float DIVE_TALL = ${TUNING.diveTall.toFixed(3)}, DIVE_WIDE = ${TUNING.diveWide.toFixed(3)}, DIVE_RUSH = ${TUNING.diveRush.toFixed(3)};
-const vec3 INK = vec3(.125, .078, .059);
+const vec3 INK = vec3(.082, .075, .078);   // the page's --screen charcoal
 const vec3 AMBER = vec3(1.0, .64, .24);
 
 float sat(float x){ return clamp(x, 0.0, 1.0); }

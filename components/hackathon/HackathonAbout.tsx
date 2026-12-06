@@ -1,18 +1,22 @@
+// About: the Claude processor. With the dive transition the section starts with a short stretch of empty space, and the socket
+// cover's two doors slide away as the processor scrolls up (public/hackathon-3d/js/inside-cpu.js). Otherwise it is a plain block.
 export function HackathonAbout() {
   return (
     <section className="about inside logic" id="about" aria-labelledby="about-title">
-      <canvas className="board" aria-hidden="true"></canvas>
-      <div className="section-inner logic-core">
-        <div className="mascot">
-          <canvas className="sprite" data-sprite="toque" role="img" aria-label="Pixel art Claude mascot wearing a red toque and scarf"></canvas>
-        </div>
-        <h2 id="about-title">One day to build with Claude</h2>
-        <div className="logic-copy">
-          <p>Claude Builder Club is a student-led community at McGill. We learn to build with AI through hands-on workshops, small project teams, and demo days. On April 7, we’ll bring that community together for a one-day hackathon. Take an idea, build a prototype with Claude, and share what you made.</p>
-        </div>
-        <div className="prize">
-          <canvas className="trophy" aria-hidden="true"></canvas>
-          <p><strong>$3k</strong> <span>worth of prizes</span></p>
+      <div className="about-body">
+        <div className="section-inner logic-core">
+          <div className="cpu">
+            <canvas className="cpu-chip" role="img" aria-label="A processor with the pixel Claude mascot engraved in its steel lid"></canvas>
+            <canvas className="cpu-door" aria-hidden="true"></canvas>
+            <canvas className="cpu-door" aria-hidden="true"></canvas>
+          </div>
+          <div className="about-text">
+            <h2 id="about-title">One day to build with Claude</h2>
+            <div className="logic-copy">
+              <p>A one-day hackathon at McGill on Wednesday, April 7. Pick one of four tracks, build a prototype with Claude, and present it at the end of the day.</p>
+            </div>
+            <p className="prize"><strong>$3k</strong> <span>worth of prizes</span></p>
+          </div>
         </div>
       </div>
     </section>
