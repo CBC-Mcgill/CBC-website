@@ -19,6 +19,7 @@
 .hk :where(h1, h2, h3, h4) { color: inherit; font-size: inherit; font-weight: inherit; font-stretch: 100%; line-height: inherit; letter-spacing: inherit; }
 .hk :where(ul, ol, dl) { padding: 0; list-style: none; }
 .hk :where(a) { color: inherit; }
+.hk :where(p) { max-width: none; text-wrap: initial; }
 
 /* ---- the 3D scene. Without script, WebGL or with reduced motion it is a plain picture-less dark panel with the copy on it;
    with scroll motion the stage pins under the header and the camera moves as the journey scrolls (site-3d.js). */
@@ -31,10 +32,10 @@
 .hk .stage.has-3d .terminal-3d { opacity: 1; }
 
 /* the event name, date and apply command sit centred at the top of the scene and fade out as the camera moves in (--scene-labels) */
-.hk .hero-copy { position: relative; z-index: 2; width: min(100% - 2.5rem, 48rem); margin: 0 auto; padding-top: max(1.5rem, 9svh); text-align: center; color: var(--cream); opacity: var(--scene-labels, 1); }
+.hk .hero-copy { position: relative; z-index: 2; width: min(100% - 2.5rem, 48rem); margin: 0 auto; padding-top: max(1.5rem, 9svh); text-align: center; color: #fff; opacity: var(--scene-labels, 1); }
 .hk .event-date { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .65rem; margin: 0 0 .85rem; font: 400 16.5px/1.4 var(--hero-mono); text-shadow: 0 1px 2px #1a0806, 0 0 10px #1a0806; }
 .hk .event-date > span { width: .29rem; height: .29rem; background: var(--amber); }
-.hk .hero-copy h1 { margin: 0; font-family: var(--hero-sans); font-weight: 400; font-size: clamp(2.75rem, min(6vw, 8svh), 5.5rem); line-height: .96; letter-spacing: -.045em; text-wrap: balance; text-shadow: 0 2px 24px #23100d88; }
+.hk .hero-copy h1 { margin: 0; color: #fff; font-family: var(--hero-sans); font-weight: 400; font-size: clamp(2.75rem, min(6vw, 8svh), 5.5rem); line-height: .96; letter-spacing: -.045em; text-wrap: balance; text-shadow: 0 2px 24px #23100d88; }
 /* Apply: a command line cut from the same glass as the terminal on the desk. Running it prints the reply inside. */
 .hk .apply { display: inline-block; margin-top: 1.25rem; text-align: left; font: 400 16.5px/1.2 var(--hero-mono); background: #150a06; border: 2px solid #c58a62; border-radius: .35rem; }
 .hk .command { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 2.4rem; padding: .35rem .35rem .35rem .9rem; color: #ffd08a; transition: background-color .15s; }
@@ -47,7 +48,7 @@
 .hk .command:hover kbd { background: #ffd08a; }
 .hk .command:active kbd { transform: translateY(1px); }
 /* the reply wraps inside the box, so running the command never changes its width */
-.hk .apply-status { width: 0; min-width: 100%; margin: 0; padding: .55rem .9rem .65rem; border-top: 1px solid #5a3322; color: var(--cream); }
+.hk .apply-status { width: 0; min-width: 100%; margin: 0; padding: .55rem .9rem .65rem; border-top: 1px solid #5a3322; color: #fff; }
 .hk .scroll-link { position: absolute; z-index: 2; bottom: .85rem; right: .85rem; padding: .45rem .6rem; color: #ffe0ab; background: #2a1712e8; border-radius: .2rem; font: 11px var(--hero-mono); text-decoration: none; opacity: var(--scene-labels, 1); }
 .hk .stage[data-copy-hidden] :is(.scroll-link, .hero-copy) { visibility: hidden; }
 @media (max-width: 700px) {
