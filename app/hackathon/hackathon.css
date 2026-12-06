@@ -30,17 +30,37 @@
 .hk .terminal-3d { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .8s; }
 .hk .stage.has-3d .terminal-3d { opacity: 1; }
 
-/* the event name, date and apply button sit over the scene and fade out as the camera moves in (--scene-labels) */
-.hk .stage-copy { position: absolute; z-index: 2; left: clamp(.85rem, 3vw, 2.5rem); bottom: clamp(.85rem, 3vw, 2.5rem); max-width: min(34rem, calc(100% - 1.7rem)); padding: 1rem 1.25rem 1.25rem; background: #2a1712e8; border-radius: var(--r-md); opacity: var(--scene-labels, 1); color: var(--cream); }
-.hk .stage-copy h1 { margin: 0; font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem); font-weight: 700; line-height: 1.02; letter-spacing: -.02em; color: #fff; text-wrap: balance; }
-.hk .stage-copy > p { margin: .6rem 0 0; font-size: 1rem; line-height: 1.45; }
-.hk .apply { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: 1rem; }
-.hk .apply summary { list-style: none; cursor: pointer; }
-.hk .apply summary::-webkit-details-marker { display: none; }
-.hk .apply-status { margin: 0; color: #e4c9ab; }
+/* the event name, date and apply command sit centred at the top of the scene and fade out as the camera moves in (--scene-labels) */
+.hk .hero-copy { position: relative; z-index: 2; width: min(100% - 2.5rem, 48rem); margin: 0 auto; padding-top: max(1.5rem, 9svh); text-align: center; color: var(--cream); opacity: var(--scene-labels, 1); }
+.hk .event-date { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .65rem; margin: 0 0 .85rem; font: 400 16.5px/1.4 var(--hero-mono); text-shadow: 0 1px 2px #1a0806, 0 0 10px #1a0806; }
+.hk .event-date > span { width: .29rem; height: .29rem; background: var(--amber); }
+.hk .hero-copy h1 { margin: 0; font-family: var(--hero-sans); font-weight: 400; font-size: clamp(2.75rem, min(6vw, 8svh), 5.5rem); line-height: .96; letter-spacing: -.045em; text-wrap: balance; text-shadow: 0 2px 24px #23100d88; }
+/* Apply: a command line cut from the same glass as the terminal on the desk. Running it prints the reply inside. */
+.hk .apply { display: inline-block; margin-top: 1.25rem; text-align: left; font: 400 16.5px/1.2 var(--hero-mono); background: #150a06; border: 2px solid #c58a62; border-radius: .35rem; }
+.hk .command { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 2.4rem; padding: .35rem .35rem .35rem .9rem; color: #ffd08a; transition: background-color .15s; }
+.hk .command::-webkit-details-marker { display: none; }
+.hk .command:hover { background: #2b170c; }
+.hk .command:focus-visible { outline-color: var(--cream); outline-offset: 5px; }
+.hk .command-line { white-space: pre; }
+.hk .prompt { color: #f07a2c; }
+.hk .command kbd { display: grid; place-items: center; width: 2.25rem; height: 1.9rem; font: inherit; color: #2a120a; background: #ffb65e; border-radius: .2rem; transition: background-color .15s; }
+.hk .command:hover kbd { background: #ffd08a; }
+.hk .command:active kbd { transform: translateY(1px); }
+/* the reply wraps inside the box, so running the command never changes its width */
+.hk .apply-status { width: 0; min-width: 100%; margin: 0; padding: .55rem .9rem .65rem; border-top: 1px solid #5a3322; color: var(--cream); }
 .hk .scroll-link { position: absolute; z-index: 2; bottom: .85rem; right: .85rem; padding: .45rem .6rem; color: #ffe0ab; background: #2a1712e8; border-radius: .2rem; font: 11px var(--hero-mono); text-decoration: none; opacity: var(--scene-labels, 1); }
-.hk .stage[data-copy-hidden] :is(.scroll-link, .stage-copy) { visibility: hidden; }
-@media (max-width: 700px) { .hk .stage-copy { bottom: 3.25rem; } }
+.hk .stage[data-copy-hidden] :is(.scroll-link, .hero-copy) { visibility: hidden; }
+@media (max-width: 700px) {
+	.hk .hero-copy { padding-top: 1.75rem; }
+	.hk .hero-copy h1 { font-size: clamp(2.25rem, 10vw, 4.25rem); }
+	.hk .event-date { gap: .45rem; font-size: 11px; }
+}
+@media (max-height: 630px) and (min-width: 701px) {
+	.hk .hero-copy { padding-top: .9rem; }
+	.hk .hero-copy h1 { font-size: min(7.5svh, 4.25rem); }
+	.hk .event-date { margin-bottom: .5rem; }
+	.hk .apply { margin-top: .9rem; }
+}
 
 /* the dither-fade transition (dive.js): journey length, and the About section overlapping the last screen */
 .hk.dive .journey { height: calc(var(--stage-h) + var(--dive-length, 225svh)); }
