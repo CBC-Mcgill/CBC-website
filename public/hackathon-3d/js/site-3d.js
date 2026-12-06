@@ -23,6 +23,10 @@ const smoothRange = (v, a, b) => ease(clamp((v - a) / (b - a)));
 const RAD = Math.PI / 180;
 const ASSET_V = "15";                    // bump after re-exporting the .glb (busts the browser cache)
 const DEBUG_NOPOST = new URLSearchParams(location.search).has("nopost");   // ?nopost = skip the paint filter (perf check)
+// Which hero: "pond" = the terminal alone on clean still water, lit from above; "desk" = the full desk scene.
+// ?hero=desk / ?hero=pond overrides it for a side-by-side check.
+const HERO = new URLSearchParams(location.search).get("hero") === "desk" ? "desk" : "pond";
+const POND = HERO === "pond";
 // Render budget. The picture is low-res by design (2 px blocks), so it needs far fewer pixels than a retina screen has.
 const QUALITY = {
 	output: 1.5,       // most canvas pixels per CSS px
@@ -131,7 +135,8 @@ function init() {
 	canvas.addEventListener("webglcontextrestored", () => { renderer.shadowMap.needsUpdate = true; });
 
 	const scene = new THREE.Scene();
-	scene.background = new THREE.Color("#241018");
+	scene.background = POND ? skyGradient() : new THREE.Color("#241018");
+	if (POND) scene.fog = new THREE.Fog("#161314", 1.0, 3.2);     // the water runs off into the dark gray at the top
 	const pmrem = new THREE.PMREMGenerator(renderer);
 	scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 	scene.environmentIntensity = 0.1;              // just enough for a rim on curved things; the lamp does the lighting
@@ -144,8 +149,16 @@ function init() {
 	root.style.setProperty("--dive-length", `${PATH.dive.length}svh`);
 	const dive = createDive({ stage, source: canvas, about: document.getElementById("about") });
 
+	let pond = null;
+	if (POND) {
+		const lights = pondLights();
+		scene.add(...lights);
+		pond = makePond(scene.environment);
+		scene.add(pond.group);
+		pond.light = lights[0];
+	}
 	// lights: warm hemisphere, the desk lamp as a shadow-casting spot, a red-orange fill from the right, soft front fill
-	scene.add(new THREE.HemisphereLight(0xffb98a, 0x3c1626, 0.46));
+	if (!POND) scene.add(new THREE.HemisphereLight(0xffb98a, 0x3c1626, 0.46));
 	const lamp = new THREE.SpotLight(0xffc670, 14, 3.2, 0.95, 1.0, 1.2);
 	lamp.castShadow = true;
 	lamp.shadow.mapSize.set(2048, 2048);
@@ -154,18 +167,22 @@ function init() {
 	lamp.shadow.radius = 3.5;
 	lamp.shadow.camera.near = 0.05;
 	lamp.shadow.camera.far = 2.5;
-	scene.add(lamp, lamp.target);
-	const fill = new THREE.DirectionalLight(0xa86a78, 0.42);
-	fill.position.set(1.2, 0.6, 0.8);
-	scene.add(fill);
-	const front = new THREE.DirectionalLight(0xffc48e, 0.36);
-	front.position.set(-0.2, 0.5, 1.5);
-	scene.add(front);
+	if (!POND) {
+		scene.add(lamp, lamp.target);
+		const fill = new THREE.DirectionalLight(0xa86a78, 0.42);
+		fill.position.set(1.2, 0.6, 0.8);
+		scene.add(fill);
+		const front = new THREE.DirectionalLight(0xffc48e, 0.36);
+		front.position.set(-0.2, 0.5, 1.5);
+		scene.add(front);
+	}
 
 	new GLTFLoader().load(`/hackathon-3d/assets/cbc-desk-scene.glb?v=${ASSET_V}`, (gltf) => {
 		const model = gltf.scene;
 		const term = model.getObjectByName("Terminal");
 		const mats = makeMaterials(brush, screen, model);
+		// pond: keep only the terminal (the desk, wall and props stay out of the scene)
+		if (POND) for (const o of [...model.children]) if (o !== term) model.remove(o);
 		model.traverse((o) => {
 			if (!o.isMesh) return;
 			o.castShadow = true;
@@ -178,6 +195,8 @@ function init() {
 		model.updateMatrixWorld(true);
 		renderer.shadowMap.needsUpdate = true;
 
+		if (!POND) addDesk();
+		function addDesk() {
 		// the wall: painted brick plane at the desk's back edge
 		const bulbPos = model.getObjectByName("Lamp_Bulb").getWorldPosition(new THREE.Vector3());
 		const wall = makeWall(model.getObjectByName("Wall_Anchor").getWorldPosition(new THREE.Vector3()).z, brush);
@@ -201,6 +220,7 @@ function init() {
 			blob.position.set((bb.min.x + bb.max.x) / 2, bb.min.y + 0.0009, (bb.min.z + bb.max.z) / 2);
 			scene.add(blob);
 		});
+		}
 
 		// terminal contact shadow rides with the terminal
 		const tb = new THREE.Box3().setFromObject(term);
@@ -268,6 +288,18 @@ function init() {
 		camera.setViewOffset(view.w, view.h, -view.x, -view.y - shift * view.h, W, H);
 		post.uniforms.uFrame.value.set(view.x / W, 1 - (view.y + view.h) / H, view.w / W, view.h / H);
 		camera.updateProjectionMatrix();
+		if (POND) {
+			// fog starts just past the terminal however far back the camera sits (it sits further back on narrow
+			// screens), so the terminal and the bright water round it look the same at every width
+			const toTarget = camera.position.distanceTo(target);
+			scene.fog.near = toTarget + 0.25;
+			scene.fog.far = toTarget + 2.0;
+			// live values from the DialKit panel in development (components/hackathon/HackathonDials.tsx), else the defaults
+			const dials = pondDials();
+			pond.water.color.set(dials.scene.water);
+			pond.light.intensity = dials.scene.light;
+			post.uniforms.uWarm.value = dials.scene.warmth;
+		}
 
 		const labels = 1 - smoothRange(at, ...path.labels);
 		stage.style.setProperty("--scene-labels", labels);
@@ -280,9 +312,11 @@ function init() {
 			post.uniforms.uSpread.value = POSE.paint * GRAIN * (1 - Math.pow(dolly, 0.6));
 			const retro = 1 - smoothRange(dolly, 0.35, 0.8);
 			post.uniforms.uRetro.value = retro;
-			post.uniforms.uPix.value = retro > 0.5 ? Math.max(1, Math.round(POSE.pixel * OUT)) : 1;
+			// the pond hero is drawn clean: no pixel grid, no reduced palette
+			const pixelArt = !POND && retro > 0.5;
+			post.uniforms.uPix.value = pixelArt ? Math.max(1, Math.round(POSE.pixel * OUT)) : 1;
 			// a canvas smaller than the screen is scaled up hard-edged while it is pixel art, smoothly once it is not
-			const scaling = retro > 0.5 ? "pixelated" : "auto";
+			const scaling = pixelArt ? "pixelated" : "auto";
 			if (canvas.style.imageRendering !== scaling) canvas.style.imageRendering = scaling;
 			// keep the terminal glass crisp: its on-screen bounds (uv space) skip the pixel grid
 			const b = state.screenBox, r = post.uniforms.uSharp.value.set(1, 1, 0, 0), v = new THREE.Vector3();
@@ -653,6 +687,82 @@ function makeWall(z, brush) {
 	return { mesh };
 }
 
+// the DialKit panel's values, section by section over the shipped defaults
+const POND_DIALS = {
+	scene: {
+		water: "#e8330c",
+		light: 7.5,           // the spot above the terminal
+		warmth: 0.45,         // how much of the warm colour grade reaches the picture
+	},
+};
+function pondDials() {
+	const live = window.__pondDials;
+	if (!live) return POND_DIALS;
+	const out = {};
+	for (const k of Object.keys(POND_DIALS)) out[k] = { ...POND_DIALS[k], ...(live[k] || {}) };
+	return out;
+}
+
+/* ------------------------------------------------------------------ pond: the terminal alone on a still, green pond */
+// One shadow-casting spot above the terminal, a soft warm sky fill and a dim front fill so the keys read.
+function pondLights() {
+	// a little behind and to the left, so the terminal throws its shadow forward-right across the water, towards the camera
+	const top = new THREE.SpotLight(0xfff1dc, 7.5, 3, 0.75, 0.9, 1.1);
+	top.position.set(-0.4, 1.15, -0.35);
+	top.target.position.set(0.05, 0, 0.08);
+	top.castShadow = true;
+	top.shadow.mapSize.set(2048, 2048);
+	top.shadow.bias = -0.0002;
+	top.shadow.normalBias = 0.0015;
+	top.shadow.radius = 4;
+	top.shadow.camera.near = 0.4;
+	top.shadow.camera.far = 2.4;
+	const sky = new THREE.HemisphereLight(0xffd2b8, 0x3a1410, 0.32);
+	const front = new THREE.DirectionalLight(0xffc48e, 0.32);
+	front.position.set(-0.2, 0.5, 1.5);
+	return [top, top.target, sky, front];
+}
+
+// Clean, still water: one wide glossy plane, nothing else in the scene but the terminal.
+function makePond(envMap) {
+	const group = new THREE.Group();
+
+	// water: a bright orange-red, glossy, brighter in the lamp's pool and fading into the fog
+	const water = new THREE.MeshStandardMaterial({ color: "#e8330c", roughness: 0.3, metalness: 0, envMap, envMapIntensity: 0.35 });
+	water.onBeforeCompile = (sh) => {
+		sh.vertexShader = sh.vertexShader
+			.replace("#include <common>", "#include <common>\nvarying vec3 vPondP;")
+			.replace("#include <begin_vertex>", "#include <begin_vertex>\nvPondP = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+		sh.fragmentShader = sh.fragmentShader
+			.replace("#include <common>", "#include <common>\nvarying vec3 vPondP;")
+			.replace("#include <opaque_fragment>", `{
+	float r = length(vPondP.xz - vec2(0.0, 0.02));
+	outgoingLight *= mix(1.0, 0.85, smoothstep(0.3, 1.5, r));
+	// a soft sheen of the sky behind, so the surface reads as water and not as floor
+	vec3 V = normalize(cameraPosition - vPondP);
+	vec3 R = reflect(-V, vec3(0.0, 1.0, 0.0));
+	outgoingLight += vec3(1.0, 0.72, 0.5) * pow(max(dot(R, normalize(vec3(0.0, 0.25, -1.0))), 0.0), 3.0) * 0.05;
+}
+#include <opaque_fragment>`);
+	};
+	water.customProgramCacheKey = () => "pond-water";
+	const surface = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), water);
+	surface.rotation.x = -Math.PI / 2;
+	surface.receiveShadow = true;
+	group.add(surface);
+
+	return { group, water };
+}
+
+// pond backdrop: very dark gray; the water fades into it with distance (the fog), so there is no hard horizon
+function skyGradient() {
+	const c = document.createElement("canvas"); c.width = 4; c.height = 256;
+	const g = c.getContext("2d"), grd = g.createLinearGradient(0, 0, 0, 256);
+	grd.addColorStop(0, "#121112"); grd.addColorStop(1, "#1a1615");
+	g.fillStyle = grd; g.fillRect(0, 0, 4, 256);
+	return tex(c, { flip: true });
+}
+
 /* ------------------------------------------------------------------ post: Kuwahara paint filter + paper grain */
 function makePost() {
 	const target = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: QUALITY.samples });
@@ -670,6 +780,8 @@ function makePost() {
 		uTime: { value: 0 },
 		uPix: { value: 1 },        // retro pixel block, in canvas px (1 = off)
 		uRetro: { value: 1 },      // strength of the warm grade / haze / dither (fades out on the dive)
+		uWarm: { value: POND ? 0.45 : 1 },   // how much of the warm split-tone and orange veil (the pond is already orange)
+		uDither: { value: POND ? 0 : 1 },   // the retro ordered dither into a reduced palette (off for the pond)
 		uSharp: { value: new THREE.Vector4(1, 1, 0, 0) },   // uv rect of the terminal glass, rendered without the retro grid
 	};
 	const vertexShader = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
@@ -713,7 +825,7 @@ function makePost() {
 			float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 			float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
 				return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
-			uniform float uPix; uniform float uRetro; uniform vec4 uSharp;
+			uniform float uPix; uniform float uRetro; uniform vec4 uSharp; uniform float uWarm; uniform float uDither;
 			float bayer2(vec2 a){ a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
 			float bayer4(vec2 a){ return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 			void main(){
@@ -730,13 +842,13 @@ function makePost() {
 				float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
 				// split-tone (matches the Figma colour study): shadows lean plum/maroon, lit areas golden-orange
 				vec3 tone = mix(vec3(0.97, 0.98, 1.18), vec3(1.08, 0.99, 0.6), smoothstep(0.012, 0.12, lum));
-				col *= mix(vec3(1.0), tone, uRetro);
+				col *= mix(vec3(1.0), tone, uRetro * uWarm);
 				col = max(mix(vec3(lum), col, 1.0 + 0.26 * uRetro), 0.0);             // richer colour in the light
-				col += vec3(0.013, 0.008, 0.011) * air * uRetro;                     // plum lift: shadows never go black or brown
+				col += vec3(0.013, 0.008, 0.011) * air * uRetro * uWarm;                     // plum lift: shadows never go black or brown
 				float dk = 1.0 - smoothstep(0.0, 0.07, lum);                         // the darks: muted, plum (not brown) like the colour study
-				col = mix(col, vec3(lum) * vec3(1.12, 0.96, 1.04), 0.4 * dk * uRetro);
+				col = mix(col, vec3(lum) * vec3(1.12, 0.96, 1.04), 0.4 * dk * uRetro * uWarm);
 				col += vec3(0.0045, 0.0035, 0.0075) * dk * uRetro;
-				col = mix(col, vec3(0.46, 0.22, 0.07), 0.05 * air * uRetro);           // orange air: a thin warm veil over everything
+				col = mix(col, vec3(0.46, 0.22, 0.07), 0.05 * air * uRetro * uWarm);           // orange air: a thin warm veil over everything
 
 				// a whisper of tooth + grain, warm vignette
 				vec2 p = vUv * uRes;
@@ -750,9 +862,9 @@ function makePost() {
 				#include <tonemapping_fragment>
 				#include <colorspace_fragment>
 				// display-space retro finish: ordered dither into a reduced palette, faint pixel seams
-				float levels = mix(255.0, mix(28.0, 96.0, sharp), uRetro);
+				float levels = mix(255.0, mix(28.0, 96.0, sharp), uRetro * uDither);
 				float th = bayer4(cell) - 0.5;
-				gl_FragColor.rgb = floor(gl_FragColor.rgb * levels + 0.5 + th * 0.9) / levels;
+				gl_FragColor.rgb = floor(gl_FragColor.rgb * levels + 0.5 + th * 0.9 * uDither) / levels;
 				vec2 f = fract(vUv * uRes / pix);
 				float seam = (pix > 1.5) ? step(pix - 1.0, f.x * pix) + step(pix - 1.0, f.y * pix) : 0.0;
 				gl_FragColor.rgb *= 1.0 - 0.045 * min(seam, 1.0) * uRetro;
