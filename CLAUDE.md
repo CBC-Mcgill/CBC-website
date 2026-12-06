@@ -12,7 +12,7 @@ Live at https://www.claudebuildersmcgill.ca (canonical) and https://cbc-website-
 
 ## Design system
 
-The look is a workbench: white paper, black type, one brand blue, flat colour bands with hard edges, and real artefacts (product screenshots and club photography) doing the visual work.
+The look is a workbench (the hackathon page is the one creative exception, see below): white paper, black type, one brand blue, flat colour bands with hard edges, and real artefacts (product screenshots and club photography) doing the visual work.
 No gradients, glass, glows, or decorative art.
 
 ### Tokens (`app/globals.css`)
@@ -34,12 +34,12 @@ Shape: `--r-sm` 4px (chips), `--r-md` 6px (buttons), `--r-lg` 10px (frames). Not
 
 ### Typography
 
-One family, Bricolage Grotesque, loaded in `app/layout.tsx` with the `opsz` and `wdth` axes as `--font-bricolage`.
-Headings are condensed poster type: `h1` and `.display` at weight 800 with `font-stretch` 84 to 88%, `h2` at weight 700 and 92%; body is weight 400 at full width.
+Two families. Switzer (`--font-sans`, from Fontshare, linked in `app/layout.tsx`) is the text face: headings at weight 700, body at 400. Departure Mono (`--font-mono`, self-hosted in `public/fonts/`, declared in `app/globals.css`) is for small labels: chips, stickers, footer column headings, and the hackathon page headings.
+Switzer has no width axis, so do not use `font-stretch`.
 The header wordmark and the giant footer wordmark are plain text, "Claude Builder Club McGill". There is no logo mark; the favicon is just the letters CBC.
 Clawd, the Claude mascot, appears as a small orange figure in a few places (hero bench, hero footnote, footer, 404). It is a sticker, not a logo: keep it small and never put it in the header.
 Do not italicize or recolour a single word in a heading.
-Do not add eyebrow labels, all-caps labels, numbered `01 / 02 / 03` markers, or monospace labels.
+Do not add eyebrow labels, all-caps labels, or numbered `01 / 02 / 03` markers. Use the mono face only for the small labels listed above.
 Join metadata with plain words or spacing, not middle dots.
 Do not append arrows to link or button text.
 
@@ -77,3 +77,14 @@ Check every route at 360px, 768px and 1440px after layout changes.
 - Keep club-supplied names, roles, taglines and numbers; never invent replacements.
 - Project screenshots live in `public/assets/projects/` and are real captures of the products. Club photos live in `public/assets/hackathon_26_photos/` and `public/assets/people/`. No stock or generated imagery.
 - There is no logo. The wordmark is text, and `app/icon.svg` is the letters CBC on marigold. The only Claude branding is Clawd in `--claude` orange, used as a small sticker.
+
+## Hackathon page (`/hackathon`)
+
+The one deliberately different page: a 3D desk scene that fills the screen under the header, then pixel-art sections. It reuses the site header, footer, fonts and `.btn`; everything else is its own.
+
+- `app/hackathon/page.tsx` composes the page. Sections are components in `components/hackathon/` (`HackathonStage`, `HackathonAbout`, `HackathonTracks`, `HackathonRecap`, `HackathonSponsors`, `HackathonFaq`, `HackathonTeam`). The markup is server-rendered; the scene is drawn by plain scripts.
+- `components/hackathon/HackathonRuntime.tsx` is the only client component. It loads the scripts after mount and runs their cleanups on unmount, so client-side navigation in and out of the page works.
+- `public/hackathon-3d/` is the served runtime, not bundled and excluded from lint: `js/` (scene, dither-fade transition, pixel sections), `vendor/three/`, `assets/` (model, textures, sponsor logos, photo). Credits are in `public/hackathon-3d/CREDITS.md`.
+- `app/hackathon/hackathon.css` is scoped under `.hk` and must stay scoped. The scripts toggle `scroll-ready` and `dive` on `.hk`. Do not add rules for bare elements there.
+- `/hackathon/2026` is the earlier recap page (`app/hackathon/2026/`), kept as it was; `/hackathon26` redirects to it.
+- The Next.js `Image` allow-list in `next.config.ts` includes `/hackathon-3d/assets/**`.

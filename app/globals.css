@@ -1,6 +1,12 @@
+@font-face {
+  font-family: "Departure Mono";
+  src: url("/fonts/departure-mono.woff2") format("woff2");
+  font-display: swap;
+}
+
 /*
   Claude Builder Club design system.
-  One typeface (Bricolage Grotesque), five colours, flat colour bands, real imagery.
+  Switzer for text and Departure Mono for small labels, five colours, flat colour bands, real imagery.
   Page layouts live in CSS modules next to each page; shared vocabulary lives here.
 */
 
@@ -23,7 +29,8 @@
   --surface: var(--white);
 
   /* Type */
-  --font-sans: var(--font-bricolage), "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Switzer", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Departure Mono", "Courier New", monospace;
   --text-display: clamp(3rem, 1.4rem + 6.4vw, 7.5rem);
   --text-h1: clamp(2.75rem, 1.6rem + 4.2vw, 5.25rem);
   --text-h2: clamp(2rem, 1.3rem + 2.8vw, 4rem);
@@ -116,8 +123,7 @@ h4 {
 
 h1 {
   font-size: var(--text-h1);
-  font-weight: 800;
-  font-stretch: 88%;
+  font-weight: 700;
   line-height: 0.98;
   letter-spacing: -0.02em;
 }
@@ -125,7 +131,6 @@ h1 {
 h2 {
   font-size: var(--text-h2);
   font-weight: 700;
-  font-stretch: 92%;
   line-height: 1.02;
 }
 
@@ -276,8 +281,7 @@ button {
 /* Type helpers */
 .display {
   font-size: var(--text-display);
-  font-weight: 800;
-  font-stretch: 84%;
+  font-weight: 700;
   line-height: 0.92;
   letter-spacing: -0.025em;
 }
@@ -419,8 +423,9 @@ button {
   height: 26px;
   padding: 0 10px;
   border-radius: var(--r-sm);
+  font-family: var(--font-mono);
   font-size: var(--text-tiny);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1;
   white-space: nowrap;
 }
@@ -497,8 +502,7 @@ button {
   gap: 0.45em;
   color: var(--ink);
   text-decoration: none;
-  font-weight: 800;
-  font-stretch: 90%;
+  font-weight: 700;
   font-size: 1.25rem;
   letter-spacing: -0.02em;
   line-height: 1;
@@ -512,7 +516,6 @@ button {
 .logo small {
   font-size: 0.875rem;
   font-weight: 500;
-  font-stretch: 100%;
   letter-spacing: 0;
   color: var(--ink-3);
 }
@@ -634,8 +637,7 @@ button {
   margin: 0 0 var(--s-8);
   color: var(--white);
   font-size: clamp(2.75rem, 11.2vw, 10.5rem);
-  font-weight: 800;
-  font-stretch: 78%;
+  font-weight: 700;
   line-height: 0.88;
   letter-spacing: -0.035em;
   text-decoration: none;
@@ -751,8 +753,9 @@ button {
 }
 
 .footer-grid h3 {
+  font-family: var(--font-mono);
   font-size: var(--text-small);
-  font-weight: 600;
+  font-weight: 400;
   color: rgba(255, 255, 255, 0.56);
   margin-bottom: var(--s-2);
 }
