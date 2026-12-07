@@ -8,7 +8,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { createDive } from "./dive.js?v=6";
+import { createDive } from "./dive.js?v=7";
 
 // Everything that outlives a mount registers a cleanup here; HackathonRuntime.tsx runs them on unmount.
 const cleanups = (window.__hackathonCleanups ??= []);
@@ -55,7 +55,7 @@ const POSE = {
 const PATH = {
 	plain: { turn: [0.03, 0.48], aim: [0.1, 0.74], dolly: (p) => smoothRange(p, 0.3, 0.92), labels: [0.015, 0.22] },
 	dive: {
-		length: 260,                  // total scroll; dive.css takes the journey height from this
+		length: 228,                  // total scroll; dive.css takes the journey height from this
 		turn: [3, 75], aim: [10, 95], labels: [1.5, 22],
 		// [scroll, zoom]: move in, ease to a slow creep as the first dots show (about 127), then accelerate
 		// through the break up. The last stop must come before the shader reaches 0.5 (about 187), where it
@@ -64,7 +64,9 @@ const PATH = {
 		// [scroll, shader time]: tease and break up up to the red beam (0.535), then resolve all the way. About opens
 		// still (the processor's cover is closed and nothing on it moves), so the shader's last frame, a copy of the
 		// section, matches the live section and the hand-off at the end of the journey is seamless.
-		transition: [[115, 0], [192.5, 0.535], [260, 0.98]],
+		// The last stretch is kept short: the frame is pinned while About resolves, so a long one reads as the scroll
+		// stalling before the section starts to move.
+		transition: [[115, 0], [192.5, 0.535], [228, 0.98]],
 	},
 };
 

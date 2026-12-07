@@ -50,6 +50,15 @@ for (const face of document.querySelectorAll(".bay-face")) {
 const about = document.getElementById("about");
 createCpu(about);
 
+/* ------------------------------------------------------------------ the ruled background */
+// The hatched strips down the sides are drawn per section from a 10px tile (hackathon.css, "rails"). Shift the tile in
+// the sections under About by About's height, so the stripes carry on across the seam instead of starting over.
+const machine = document.querySelector(".machine");
+const alignHatch = () => machine?.style.setProperty("--hatch-y", `${-about.offsetHeight}px`);
+const hatchWatcher = new ResizeObserver(alignHatch);
+hatchWatcher.observe(about);
+alignHatch();
+
 /* ------------------------------------------------------------------ Tracks: the sticks stack as you scroll */
 // Each stick is position: sticky (hackathon.css), so the next one slides over it and leaves its light bar showing.
 // This only lights a stick's bar once it is well on screen.
@@ -84,6 +93,7 @@ reducedMotion.addEventListener("change", layoutTracks);
 (window.__hackathonCleanups ??= []).push(() => {
 	cancelAnimationFrame(queued);
 	teamWatcher.disconnect();
+	hatchWatcher.disconnect();
 	window.removeEventListener("scroll", onScroll);
 	window.removeEventListener("resize", layoutTracks);
 	reducedMotion.removeEventListener("change", layoutTracks);

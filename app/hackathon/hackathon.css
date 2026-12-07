@@ -99,7 +99,7 @@
 }
 
 /* the dither-fade transition (dive.js): journey length, and the About section overlapping the last screen */
-.hk.dive .journey { height: calc(var(--stage-h) + var(--dive-length, 260svh)); }
+.hk.dive .journey { height: calc(var(--stage-h) + var(--dive-length, 228svh)); }
 
 /* ---- style.css */
 
@@ -216,24 +216,27 @@
 	--gutter-x: clamp(24px, 4vw, 48px);
 	--col: min(100% - 2 * var(--gutter-x), 1200px);
 	--g: calc((100% - var(--col)) / 2);           /* the gutter either side of the column */
-	--strip: min(40px, var(--g));                  /* the hatched strip against the column */
+	--strip: min(40px, var(--gutter-x));           /* the hatched strip against the column (never wider than the gutter; no %, so it means the same everywhere) */
 	--rule: #2a2a2f; --hatch: #ffffff0e;           /* one solid rule colour, so lines read the same on any fill */
+	--hatch-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M-1 1L1-1M0 10L10 0M9 11L11 9' stroke='%23ffffff' stroke-opacity='.055' stroke-width='1'/%3E%3C/svg%3E");
 	--head-gap: .9rem;                             /* heading to its copy, in every section */
 }
 .hk .about, .hk .machine { position: relative; isolation: isolate; }
-.hk .about::before, .hk .machine::before {
-	content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-	background: repeating-linear-gradient(-45deg, var(--hatch) 0 1px, transparent 1px 9px);
-	-webkit-mask: linear-gradient(90deg, #0000 calc(var(--g) - var(--strip)), #000 0 var(--g), #0000 0 calc(100% - var(--g)), #000 0 calc(100% - var(--g) + var(--strip)), #0000 0);
-	mask: linear-gradient(90deg, #0000 calc(var(--g) - var(--strip)), #000 0 var(--g), #0000 0 calc(100% - var(--g)), #000 0 calc(100% - var(--g) + var(--strip)), #0000 0);
+/* The rails are real borders on boxes centred the same way as the content column (absolute, margin-inline: auto), so
+   they round to the same pixel as the panels and the board: ::after is the column itself, its border the inner rails;
+   ::before is the column plus a strip either side, its border the outer rails, hatched in the strips only. */
+.hk .about::before, .hk .about::after, .hk .machine::before, .hk .machine::after {
+	content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: 0; margin-inline: auto; z-index: -1; pointer-events: none;
+	box-sizing: border-box; border-inline: 1px solid var(--rule);
 }
-.hk .about::after, .hk .machine::after {
-	content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-	background:
-		linear-gradient(var(--rule) 0 0) calc(var(--g) - var(--strip)) 0 / 1px 100% no-repeat,
-		linear-gradient(var(--rule) 0 0) var(--g) 0 / 1px 100% no-repeat,
-		linear-gradient(var(--rule) 0 0) calc(100% - var(--g) - 1px) 0 / 1px 100% no-repeat,
-		linear-gradient(var(--rule) 0 0) calc(100% - var(--g) + var(--strip) - 1px) 0 / 1px 100% no-repeat;
+.hk .about::after, .hk .machine::after { width: var(--col); }
+.hk .about::before, .hk .machine::before {
+	width: calc(var(--col) + 2 * var(--strip));
+	/* a seamless 10px tile, shifted down the page by --hatch-y (inside.js) so the stripes run on unbroken from
+	   About into the sections under it */
+	background: var(--hatch-tile) 0 var(--hatch-y, 0px) / 10px 10px;
+	-webkit-mask: linear-gradient(90deg, #000 var(--strip), #0000 0 calc(100% - var(--strip)), #000 0);
+	mask: linear-gradient(90deg, #000 var(--strip), #0000 0 calc(100% - var(--strip)), #000 0);
 }
 /* hairlines above and below each heading and paragraph, carried out to the page edges (the sections clip them) */
 .hk .section-head h2, .hk .section-head > p:not(.notice), .hk .about-text h2, .hk .logic-copy p {
@@ -242,9 +245,9 @@
 .hk .machine > section { position: relative; }
 .hk .machine > section::before {
 	/* between the rails only, so it never crosses the hatched strips down the sides; its rules still run full width */
-	content: ""; position: absolute; left: var(--g); right: var(--g); top: 0; z-index: 1; height: 28px; pointer-events: none;
+	content: ""; position: absolute; left: 0; right: 0; margin-inline: auto; width: var(--col); top: 0; z-index: 1; height: 28px; pointer-events: none;
 	border-image: linear-gradient(var(--rule) 0 1px, #0000 0 calc(100% - 1px), var(--rule) 0) fill 0 / 0 / 0 100vw;
-	background: repeating-linear-gradient(-45deg, var(--hatch) 0 1px, transparent 1px 9px);
+	background: var(--hatch-tile) 0 0 / 10px 10px;
 }
 
 /* ---------------------------------------------------------------- everything under About: the same plain charcoal */

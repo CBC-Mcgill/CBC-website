@@ -1,4 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <!-- a mounting hole: a thin metal ring round a dark hole -->
-  <circle cx="20" cy="20" r="15" fill="#0a0a0b" stroke="#4a4b51" stroke-width="3"/>
+  <!-- a mounting point: a plain muted dot -->
+  <circle cx="20" cy="20" r="15" fill="#2a2a2f"/>
 </svg>

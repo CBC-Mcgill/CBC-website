@@ -18,6 +18,7 @@ const TUNING = {
 	maxDpr: 1.25,            // canvas pixels per CSS px: the effect is chunky, and its shader is costly
 	phoneMaxDpr: 1.5,
 };
+const SHARP_FROM = 0.94;    // About has fully resolved (see the shader timeline): draw at full resolution from here
 const SHOW_FROM = 0.06;      // below this the shader output equals the 3D frame, so the layer stays hidden
 
 export function createDive({ stage, source, about }) {
@@ -44,6 +45,7 @@ export function createDive({ stage, source, about }) {
 
 	const paper = document.createElement("canvas");      // snapshot of the About section
 	let enabled = true, lost = false, capturedKey = "", aboutStale = true;
+	let low = [1, 1], high = [1, 1], sharp = null;   // canvas sizes: cheap while the effect runs, full once About has resolved
 	const active = () => enabled && !lost && !reducedMotion.matches;
 
 	// the real section takes over once its top reaches the top of the screen
@@ -83,8 +85,11 @@ export function createDive({ stage, source, about }) {
 		resize() {
 			const dpr = source.width / Math.max(1, stage.clientWidth);
 			const scale = Math.min(1, (stage.clientWidth < 700 ? TUNING.phoneMaxDpr : TUNING.maxDpr) / dpr);
-			canvas.width = Math.max(1, Math.round(source.width * scale));
-			canvas.height = Math.max(1, Math.round(source.height * scale));
+			low = [Math.max(1, Math.round(source.width * scale)), Math.max(1, Math.round(source.height * scale))];
+			// full screen resolution, for the snapshot and for the last stretch once About has resolved
+			const full = window.devicePixelRatio || 1;
+			high = [Math.max(1, Math.round(stage.clientWidth * full)), Math.max(1, Math.round(stage.clientHeight * full))];
+			sharp = null;
 			capturedKey = "";
 			repaint();
 		},
@@ -100,11 +105,19 @@ export function createDive({ stage, source, about }) {
 			const show = active() && t > SHOW_FROM && capturedKey !== "";
 			canvas.style.visibility = show ? "visible" : "hidden";
 			if (!show) return;
+			// The effect is chunky and costly, so it runs at a reduced resolution; once About has fully resolved (the
+			// shader then shows only the snapshot) switch to full resolution, so the last frame is as sharp as the live
+			// section that replaces it and the hand-off shows no change.
+			const wantSharp = t >= SHARP_FROM;
+			if (wantSharp !== sharp) {
+				sharp = wantSharp;
+				[canvas.width, canvas.height] = sharp ? high : low;
+			}
 			if (aboutStale) {
 				// the copy shows About as it first appears (the processor's cover shut), whatever its state right now:
 				// it can be retaken while the visitor is further down the page with the cover open
 				about.classList.add("is-snapshot");
-				paintSection(about, paper, canvas.width, canvas.height, stage.clientWidth);
+				paintSection(about, paper, high[0], high[1], stage.clientWidth);
 				about.classList.remove("is-snapshot");
 				upload(gl, 1, textures[1], paper);
 				aboutStale = false;
