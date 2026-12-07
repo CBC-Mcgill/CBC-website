@@ -154,7 +154,7 @@ function upload(gl, unit, texture, image) {
 
 /* ------------------------------------------------------------------ About snapshot */
 // A shader cannot read live page text, so redraw the section from its own layout: boxes first, then each word
-// where the browser put it. Handles text, backgrounds, borders, underlines and canvases (not images or SVG).
+// where the browser put it. Handles text, backgrounds, borders, underlines, canvases and images (SVG files included; not inline SVG).
 function paintSection(section, paper, width, height, cssWidth) {
 	paper.width = width;
 	paper.height = height;
@@ -172,6 +172,18 @@ function paintSection(section, paper, width, height, cssWidth) {
 			const x = r.left - origin.left, y = r.top - origin.top;
 			if (visibleColor(s.backgroundColor)) { g.fillStyle = s.backgroundColor; g.fillRect(x, y, r.width, r.height); }
 			if (el instanceof HTMLCanvasElement && el.width && el.height) g.drawImage(el, x, y, r.width, r.height);
+			if (el instanceof HTMLImageElement && el.complete && el.naturalWidth && s.visibility !== "hidden" && +s.opacity > 0) {
+				// crop to the nearest clipping box, as the page does (the CPU traces run past the bay)
+				g.save();
+				for (let box = el.parentElement; box && box !== section.parentElement; box = box.parentElement) {
+					if (getComputedStyle(box).overflow === "visible") continue;
+					const c = box.getBoundingClientRect();
+					g.beginPath(); g.rect(c.left - origin.left, c.top - origin.top, c.width, c.height); g.clip();
+					break;
+				}
+				g.drawImage(el, x, y, r.width, r.height);
+				g.restore();
+			}
 			for (const side of ["Top", "Right", "Bottom", "Left"]) {
 				const w = parseFloat(s[`border${side}Width`]);
 				if (!w || !visibleColor(s[`border${side}Color`])) continue;

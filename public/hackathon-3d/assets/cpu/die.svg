@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <!-- The Claude die, on the same 1000-unit frame as housing.svg so the two line up. It pops up on its own. -->
+  <defs>
+    <linearGradient id="die" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b2c30"/>
+      <stop offset=".55" stop-color="#141517"/>
+      <stop offset="1" stop-color="#0b0b0d"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".12"/>
+      <stop offset=".45" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f4f6"/>
+      <stop offset="1" stop-color="#a4a5ab"/>
+    </linearGradient>
+  </defs>
+  <rect x="160" y="160" width="680" height="680" rx="22" fill="url(#die)" stroke="#3b3c42" stroke-width="2.5"/>
+  <rect x="160" y="160" width="680" height="680" rx="22" fill="url(#sheen)"/>
+  <path d="M184 162 H816" stroke="#ffffff" stroke-opacity=".16" stroke-width="2"/>
+
+  <!-- Claude: 24 x 16 cells (body, arms, four legs), eyes cut out. 17 units a cell, centred. -->
+  <path id="claude" transform="translate(296 364) scale(17)" fill="url(#mark)" fill-rule="evenodd"
+    d="M4 0H20V4H24V8H20V16H18V12H16V16H14V12H10V16H8V12H6V16H4V8H0V4H4Z M6 2V4H8V2Z M16 2V4H18V2Z"/>
+</svg>

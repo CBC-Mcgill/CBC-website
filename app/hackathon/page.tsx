@@ -24,7 +24,6 @@ export default function HackathonPage() {
       <HackathonStage />
       <HackathonAbout />
       <div className="machine">
-        <canvas className="traces" aria-hidden="true"></canvas>
         <HackathonTracks />
         <HackathonRecap />
         <HackathonSponsors />

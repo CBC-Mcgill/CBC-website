@@ -9,19 +9,19 @@ export function HackathonRecap() {
           <h2 id="recap-title">Last year at CBC</h2>
           <p>On <time dateTime="2026-04-04">April 4, 2026</time>, students at McGill built AI projects for social impact across four tracks, from health and education to creative flourishing.</p>
         </div>
-        <dl className="readouts" data-wire="both">
+        <dl className="readouts">
           <div><dt>Participants</dt><dd>125</dd></div>
           <div><dt>Tracks</dt><dd>4</dd></div>
         </dl>
         <figure className="monitor">
           <canvas className="sprite perch" data-sprite="winner" aria-hidden="true"></canvas>
-          <div className="monitor-frame" data-wire="both">
+          <div className="monitor-frame">
             <Image src="/hackathon-3d/assets/club-photo.webp" alt="About a hundred students in a McGill lecture hall smiling and giving thumbs up at the 2026 hackathon." width="697" height="261" />
           </div>
           <figcaption>The 2026 hackathon at McGill</figcaption>
         </figure>
         <h3 className="sub">Projects from 2026</h3>
-        <ul className="hatches" data-wire="both">
+        <ul className="hatches">
           <li className="hatch-box">
             <span className="lid" aria-hidden="true"></span>
             <div className="well">
