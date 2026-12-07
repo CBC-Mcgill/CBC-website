@@ -172,6 +172,7 @@
 .hk .about-text { padding: clamp(.75rem, 2vw, 1.25rem) clamp(.5rem, 2.5vw, 1.75rem) clamp(1rem, 3vw, 1.75rem); text-align: left; }
 .hk .logic h2 { max-width: 15em; font-size: clamp(2rem, min(4.2vw, 6svh), 3.25rem); font-weight: 500; line-height: 1.05; color: #f4efe8; }
 .hk .logic-copy { margin-top: var(--head-gap); max-width: 40rem; color: #c9c6c1; font-size: clamp(1rem, 1.4vw, 1.125rem); line-height: 1.6; text-wrap: pretty; }
+.hk .logic-copy strong { font-weight: 600; color: #f4efe8; }
 
 /* the chip under a flat cover of two halves: they rise and part (--lift), then sink a layer (they shrink and darken)
    and slide out to rest either side of the chip (--swing). Once it is uncovered the chip alone pops up a little and
@@ -185,11 +186,12 @@
 .hk .cpu-chip { left: 0; width: 100%; transform: scale(calc(1 + var(--reveal, 0) * .06)); }
 .hk .cpu-door {
 	--dir: -1;
-	left: 0; width: 50%;
+	/* each half reaches a hair past the middle, so the cut between them never shows as a hairline */
+	left: 0; width: calc(50% + 1px);
 	transform: translateX(calc(var(--dir) * (var(--lift) * 8% + var(--swing) * 108%))) scale(calc(1 + var(--lift) * .02 - var(--swing) * .1));
 	filter: brightness(calc(1 - var(--swing) * .3));
 }
-.hk .cpu-door.right { --dir: 1; left: 50%; }
+.hk .cpu-door.right { --dir: 1; left: calc(50% - 1px); }
 
 /* the glow: an orange gradient turning slowly round the die, between the housing and the die. It swells in with the
    pop, then only turns. */

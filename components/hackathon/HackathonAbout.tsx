@@ -27,9 +27,9 @@ export function HackathonAbout() {
               <h2 id="about-title">One day to build with Claude</h2>
               <div className="logic-copy">
                 <p>
-                  Claude Builders AI Hackathon is the McGill community&apos;s premier AI hackathon. The top 150 selected
-                  hackers form teams to build and ship real-world projects in just 10 hours. Hackers get support from
-                  mentors and exclusive workshops, and the best projects win prizes. If you&apos;re excited or curious
+                  Claude Builders AI Hackathon is the McGill community&apos;s premier AI hackathon. The top <strong>150 selected
+                  hackers</strong> form teams to build and ship real-world projects in just <strong>10 hours</strong>. Hackers get support from
+                  mentors and exclusive workshops, and the best projects <strong>win prizes</strong>. If you&apos;re excited or curious
                   about building with frontier AI, we&apos;d love for you to apply.
                 </p>
               </div>

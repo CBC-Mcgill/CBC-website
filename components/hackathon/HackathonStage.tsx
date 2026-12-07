@@ -27,7 +27,7 @@ export function HackathonStage() {
         <canvas className="terminal-3d" aria-hidden="true"></canvas>
         {/* last year's audience as a warm duotone with grain (baked into the jpg), screen-blended over the top of the scene and gone before the headline ends */}
         <div className="hero-photo" aria-hidden="true">
-          <Image src="/assets/hackathon_26_photos/2U3A6008-duotone.jpg" alt="" fill sizes="100vw" />
+          <Image src="/assets/hackathon_26_photos/2U3A6008-duotone.jpg" alt="" fill sizes="100vw" loading="eager" unoptimized />
         </div>
         <div className="screen-fill" aria-hidden="true"></div>
         <div className="hero-copy">
