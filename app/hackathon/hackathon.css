@@ -154,12 +154,15 @@
    redraw it; the art is SVG files in public/hackathon-3d/assets/cpu. */
 .hk .about.logic { overflow: clip; background: var(--screen); --open: 1; --lift: 1; --swing: 1; --reveal: 1; }
 .hk .about-body { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: max(100svh, 25rem); padding-block: clamp(2.5rem, 7svh, 5rem); box-sizing: border-box; }
-.hk .logic-core { position: relative; width: 100%; max-width: 56rem; }
-.hk .board { position: relative; background: #0f0f11; border: 1px solid #2a2a2f; border-radius: 14px; padding: clamp(.75rem, 2vw, 1.25rem); }
+.hk .about .logic-core { position: relative; width: var(--col); max-width: none; padding-inline: 0; margin-inline: auto; }
+.hk .board { position: relative; background: #0f0f11; border: 1px solid var(--rule); padding: clamp(.75rem, 2vw, 1.25rem); }
+/* the board's top and bottom edges carry on across the page, so it ties into the rails either side */
+.hk .board::before, .hk .board::after { content: ""; position: absolute; left: -100vw; right: -100vw; height: 0; border-top: 1px solid var(--rule); pointer-events: none; }
+.hk .board::before { top: -1px; } .hk .board::after { bottom: -1px; }
 .hk .bay {
 	position: relative; display: grid; place-items: center; overflow: clip;
 	padding-block: clamp(1.75rem, 5svh, 3rem);
-	background: #08080a; border: 1px solid #26262b; border-radius: 10px;
+	background: #08080a; border: 1px solid var(--rule);
 	box-shadow: inset 0 2px 18px #000c;
 }
 .hk .bay .mount { position: absolute; width: clamp(14px, 1.8vw, 20px); height: auto; }
@@ -168,7 +171,7 @@
 .hk .board-bus { display: block; width: clamp(8rem, 22%, 12rem); height: auto; margin: 0 0 0 clamp(1.25rem, 4vw, 2.5rem); }
 .hk .about-text { padding: clamp(.75rem, 2vw, 1.25rem) clamp(.5rem, 2.5vw, 1.75rem) clamp(1rem, 3vw, 1.75rem); text-align: left; }
 .hk .logic h2 { max-width: 15em; font-size: clamp(2rem, min(4.2vw, 6svh), 3.25rem); font-weight: 500; line-height: 1.05; color: #f4efe8; }
-.hk .logic-copy { margin-top: 1rem; max-width: 40rem; color: #c9c6c1; font-size: clamp(1rem, 1.4vw, 1.125rem); line-height: 1.6; text-wrap: pretty; }
+.hk .logic-copy { margin-top: var(--head-gap); max-width: 40rem; color: #c9c6c1; font-size: clamp(1rem, 1.4vw, 1.125rem); line-height: 1.6; text-wrap: pretty; }
 
 /* the chip under a flat cover of two halves: they rise and part (--lift), then sink a layer (they shrink and darken)
    and slide out to rest either side of the chip (--swing). Once it is uncovered the chip alone pops up a little and
@@ -204,28 +207,72 @@
 /* while dive.js copies About for its last frame, the cover is drawn shut, as the section first appears */
 .hk .about.is-snapshot { --open: 0 !important; --lift: 0 !important; --swing: 0 !important; --reveal: 0 !important; }
 
+/* ---------------------------------------------------------------- rails: one column, ruled, from About down */
+/* In the manner of the Tailwind CSS site: every section below the hero shares one column (--col, the same as .wide).
+   A narrow hatched strip runs down each side of it, ruled on both edges, the whole way down; headings and paragraphs
+   carry hairlines above and below that run the full width of the page; and a hatched band marks each seam between
+   sections. All of it is faint, so the page reads as one ruled sheet. */
+.hk {
+	--gutter-x: clamp(24px, 4vw, 48px);
+	--col: min(100% - 2 * var(--gutter-x), 1200px);
+	--g: calc((100% - var(--col)) / 2);           /* the gutter either side of the column */
+	--strip: min(40px, var(--g));                  /* the hatched strip against the column */
+	--rule: #2a2a2f; --hatch: #ffffff0e;           /* one solid rule colour, so lines read the same on any fill */
+	--head-gap: .9rem;                             /* heading to its copy, in every section */
+}
+.hk .about, .hk .machine { position: relative; isolation: isolate; }
+.hk .about::before, .hk .machine::before {
+	content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+	background: repeating-linear-gradient(-45deg, var(--hatch) 0 1px, transparent 1px 9px);
+	-webkit-mask: linear-gradient(90deg, #0000 calc(var(--g) - var(--strip)), #000 0 var(--g), #0000 0 calc(100% - var(--g)), #000 0 calc(100% - var(--g) + var(--strip)), #0000 0);
+	mask: linear-gradient(90deg, #0000 calc(var(--g) - var(--strip)), #000 0 var(--g), #0000 0 calc(100% - var(--g)), #000 0 calc(100% - var(--g) + var(--strip)), #0000 0);
+}
+.hk .about::after, .hk .machine::after {
+	content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+	background:
+		linear-gradient(var(--rule) 0 0) calc(var(--g) - var(--strip)) 0 / 1px 100% no-repeat,
+		linear-gradient(var(--rule) 0 0) var(--g) 0 / 1px 100% no-repeat,
+		linear-gradient(var(--rule) 0 0) calc(100% - var(--g) - 1px) 0 / 1px 100% no-repeat,
+		linear-gradient(var(--rule) 0 0) calc(100% - var(--g) + var(--strip) - 1px) 0 / 1px 100% no-repeat;
+}
+/* hairlines above and below each heading and paragraph, carried out to the page edges (the sections clip them) */
+.hk .section-head h2, .hk .section-head > p:not(.notice), .hk .about-text h2, .hk .logic-copy p {
+	border-image: linear-gradient(var(--rule) 0 1px, #0000 0 calc(100% - 1px), var(--rule) 0) fill 0 / 0 / 0 100vw;
+}
+.hk .machine > section { position: relative; }
+.hk .machine > section::before {
+	/* between the rails only, so it never crosses the hatched strips down the sides; its rules still run full width */
+	content: ""; position: absolute; left: var(--g); right: var(--g); top: 0; z-index: 1; height: 28px; pointer-events: none;
+	border-image: linear-gradient(var(--rule) 0 1px, #0000 0 calc(100% - 1px), var(--rule) 0) fill 0 / 0 / 0 100vw;
+	background: repeating-linear-gradient(-45deg, var(--hatch) 0 1px, transparent 1px 9px);
+}
+
 /* ---------------------------------------------------------------- everything under About: the same plain charcoal */
 /* clip, not hidden: the tracks pin themselves with position: sticky */
 .hk .machine { position: relative; overflow: clip; background: var(--screen); }
 .hk .machine > section { padding-block: clamp(4.5rem, 8vw, 7rem) clamp(1.5rem, 3vw, 3rem); }
 .hk .machine > section:last-child { padding-bottom: clamp(6rem, 10vw, 9rem); }
-.hk .section-head { position: relative; width: fit-content; max-width: 40rem; margin: 0 0 clamp(2.5rem, 5vw, 3.5rem); padding: .5rem 0; text-align: left; }
-.hk .section-head p { margin-top: 1rem; font-size: 1.125rem; color: #c9c6c1; }
-.hk .section-head .notice { display: inline-block; margin-top: 1.5rem; padding: .8rem 1.25rem .8rem 2.6rem; text-align: left; font-size: .9375rem; color: #1c1405; background: radial-gradient(circle at 1.3rem 50%, #c2301c 0 5px, transparent 6px), var(--marigold, #ffc928); border-radius: 10px; }
+/* every section opens with a panel like the About text: the same board fill and rule, heading, a line of copy
+   close under it, then any notice */
+.hk .section-head { position: relative; display: flex; flex-direction: column; align-items: flex-start; width: 100%; max-width: none; gap: 0; margin: 0 0 clamp(2rem, 5svh, 3rem); padding: clamp(1.25rem, 3vw, 2rem) clamp(1.25rem, 3vw, 2.25rem); text-align: left; background: #0f0f11; border: 1px solid var(--rule); }
+.hk .inside .section-head h2 { font-size: clamp(2rem, min(4.2vw, 6svh), 3.25rem); font-weight: 500; line-height: 1.05; }
+.hk .section-head p { margin-top: var(--head-gap); max-width: 40rem; font-size: clamp(1rem, 1.4vw, 1.125rem); line-height: 1.6; color: #c9c6c1; }
+/* the notice: a square brand-yellow plate plugged in at its left like a part on a board: a dark connector block with
+   gold pins running out of it into the panel */
+.hk .section-head .notice {
+	position: relative; margin: 1.25rem 0 0 10px; padding: .75rem 1.25rem .75rem 2.5rem; font-size: .9375rem; line-height: 1.5; color: #1c1405;
+	background: linear-gradient(#141416 0 0) 0 0 / 1.25rem 100% no-repeat, var(--marigold, #ffc928);
+}
+.hk .section-head .notice::before {
+	content: ""; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 10px;
+	background: repeating-linear-gradient(#c9a45a 0 3px, #0000 0 8px);
+}
 .hk .notice strong { font-weight: 700; }
 
 /* ---------------------------------------------------------------- Tracks: four RAM sticks seen from above, one per row */
 /* Each stick is sticky, a little lower than the one before, so as you scroll the next slides over it and leaves its
    light bar and a sliver of its body showing (--peek). inside.js lights a bar once its stick is on screen. */
 .hk .machine > section.tracks { padding-block: clamp(5rem, 9vw, 8rem) clamp(3rem, 6vw, 5rem); }
-.hk .tracks .section-head { width: 100%; max-width: none; margin-bottom: clamp(2.5rem, 6svh, 4rem); padding-block: 0; }
-@media (min-width: 800px) {
-	.hk .tracks .section-head { row-gap: 0; }
-	.hk .tracks .section-head h2 { grid-row: 1 / span 2; }
-	.hk .tracks .section-head p { grid-column: 2; justify-self: end; width: 100%; max-width: 44ch; }
-}
-.hk .tracks .section-head p { margin-top: 1rem; font-size: 1.0625rem; }
-.hk .tracks .section-head .notice { margin-top: 1.5rem; }
 .hk .inside .bank { --peek: 40px; display: grid; gap: clamp(1.5rem, 4svh, 2.5rem); width: 100%; padding-bottom: 12svh; }
 
 .hk .ram { position: sticky; top: calc(var(--header-h) + 1.5rem + var(--i, 0) * var(--peek)); filter: drop-shadow(0 -6px 14px #0009) drop-shadow(0 8px 8px #0008); }
@@ -418,9 +465,6 @@
 	.hk .ram-art { order: -1; height: 140px; }
 	.hk .inside .ram h3 { font-size: 16.5px; }
 }
-@media (max-height: 950px) and (min-width: 761px) {
-	.hk .tracks h2 { font-size: 44px; }
-}
 @media (max-height: 700px) and (min-width: 761px) {
 	.hk .logic-copy { margin-top: .8rem; font-size: 1rem; }
 }
@@ -456,7 +500,7 @@
 	--open: 0; --lift: 0; --swing: 0; --reveal: 0;
 }
 .hk.dive .about-body { min-height: var(--stage-h); padding-block: clamp(1.5rem, 6svh, 5rem); }
-.hk.dive .about .section-inner { width: 100%; }
+.hk.dive .about .section-inner { width: var(--col); }
 .hk.dive .about.is-arrived, .hk.dive .about:focus-within { opacity: 1; pointer-events: auto; }
 /* the last bit of the resolve: the real section, already animating, fades in over the shader's final frame.
    No transition on the way back, because the section moves off that frame as soon as the visitor scrolls up. */

@@ -153,6 +153,33 @@ function upload(gl, unit, texture, image) {
 }
 
 /* ------------------------------------------------------------------ About snapshot */
+// The ruled background (hackathon.css, "rails"): hatched strips either side of the column, a rule on each edge of
+// them, and full-width hairlines along the board's edges and above and below the headings and copy. CSS draws these
+// with pseudo-elements and border images, which the painter below cannot read, so they are drawn here to match.
+function paintRules(g, section, origin, w, h) {
+	const css = getComputedStyle(section);
+	const rule = css.getPropertyValue("--rule").trim() || "#2a2a2f";
+	const hatch = css.getPropertyValue("--hatch").trim() || "#ffffff0e";
+	const col = section.querySelector(".logic-core")?.getBoundingClientRect();
+	if (!col) return;
+	const left = col.left - origin.left, right = col.right - origin.left, strip = Math.min(40, left);
+	g.save();
+	g.strokeStyle = hatch; g.lineWidth = 1;
+	for (const x0 of [left - strip, right]) {
+		g.save();
+		g.beginPath(); g.rect(x0, 0, strip, h); g.clip();
+		g.beginPath();
+		for (let d = -h; d < strip + h; d += 9 * Math.SQRT2) { g.moveTo(x0 + d, 0); g.lineTo(x0 + d - h, h); }
+		g.stroke();
+		g.restore();
+	}
+	g.fillStyle = rule;
+	for (const x of [left - strip, left, right - 1, right + strip - 1]) g.fillRect(x, 0, 1, h);
+	const lines = (el) => { const r = el.getBoundingClientRect(); g.fillRect(0, r.top - origin.top, w, 1); g.fillRect(0, r.bottom - origin.top - 1, w, 1); };
+	section.querySelectorAll(".board, .about-text h2, .logic-copy p").forEach(lines);
+	g.restore();
+}
+
 // A shader cannot read live page text, so redraw the section from its own layout: boxes first, then each word
 // where the browser put it. Handles text, backgrounds, borders, underlines, canvases and images (SVG files included; not inline SVG).
 function paintSection(section, paper, width, height, cssWidth) {
@@ -171,6 +198,7 @@ function paintSection(section, paper, width, height, cssWidth) {
 		for (const r of el.getClientRects()) {
 			const x = r.left - origin.left, y = r.top - origin.top;
 			if (visibleColor(s.backgroundColor)) { g.fillStyle = s.backgroundColor; g.fillRect(x, y, r.width, r.height); }
+			if (el === section) paintRules(g, section, origin, r.width, r.height);
 			if (el instanceof HTMLCanvasElement && el.width && el.height) g.drawImage(el, x, y, r.width, r.height);
 			if (el instanceof HTMLImageElement && el.complete && el.naturalWidth && s.visibility !== "hidden" && +s.opacity > 0) {
 				// crop to the nearest clipping box, as the page does (the CPU traces run past the bay)

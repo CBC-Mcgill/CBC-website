@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5000 1000">
   <!-- Copper rows on the board around the processor. The frame is five chips wide and one chip tall, centred on the
        chip (housing edges at x 2040 and 2960); the bay crops whatever runs past its edges. -->
-  <g fill="none" stroke="#303137" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="none" stroke="#2a2a2f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
     <path d="M0 170 L1150 170 L1190 210 L2040 210"/><path d="M5000 170 L3850 170 L3810 210 L2960 210"/><path d="M0 192 L1150 192 L1190 232 L2040 232"/><path d="M5000 192 L3850 192 L3810 232 L2960 232"/><path d="M0 330 L2040 330"/><path d="M5000 330 L2960 330"/><path d="M0 352 L2040 352"/><path d="M5000 352 L2960 352"/><path d="M0 470 L1150 470 L1190 430 L2040 430"/><path d="M5000 470 L3850 470 L3810 430 L2960 430"/><path d="M0 492 L1150 492 L1190 452 L2040 452"/><path d="M5000 492 L3850 492 L3810 452 L2960 452"/><path d="M0 640 L1150 640 L1190 680 L2040 680"/><path d="M5000 640 L3850 640 L3810 680 L2960 680"/><path d="M0 662 L1150 662 L1190 702 L2040 702"/><path d="M5000 662 L3850 662 L3810 702 L2960 702"/><path d="M0 800 L2040 800"/><path d="M5000 800 L2960 800"/><path d="M0 822 L2040 822"/><path d="M5000 822 L2960 822"/>
   </g>
-  <g fill="#3a3b41">
+  <g fill="#2a2a2f">
     <circle cx="2040" cy="210" r="9"/><circle cx="2960" cy="210" r="9"/><circle cx="2040" cy="232" r="9"/><circle cx="2960" cy="232" r="9"/><circle cx="2040" cy="330" r="9"/><circle cx="2960" cy="330" r="9"/><circle cx="2040" cy="352" r="9"/><circle cx="2960" cy="352" r="9"/><circle cx="2040" cy="430" r="9"/><circle cx="2960" cy="430" r="9"/><circle cx="2040" cy="452" r="9"/><circle cx="2960" cy="452" r="9"/><circle cx="2040" cy="680" r="9"/><circle cx="2960" cy="680" r="9"/><circle cx="2040" cy="702" r="9"/><circle cx="2960" cy="702" r="9"/><circle cx="2040" cy="800" r="9"/><circle cx="2960" cy="800" r="9"/><circle cx="2040" cy="822" r="9"/><circle cx="2960" cy="822" r="9"/>
   </g>
 </svg>

@@ -27,7 +27,7 @@
   </defs>
 
   <!-- package -->
-  <rect x="40" y="40" width="920" height="920" rx="30" fill="url(#substrate)" stroke="#34353a" stroke-width="3"/>
+  <rect x="40" y="40" width="920" height="920" rx="30" fill="url(#substrate)" stroke="#2a2a2f" stroke-width="3.6"/>
 
   <!-- capacitors in the margin round the die -->
   <g id="capacitors">

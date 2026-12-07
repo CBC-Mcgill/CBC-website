@@ -7,7 +7,7 @@
     </linearGradient>
   </defs>
   <g transform="translate(500 0) scale(-1 1)">
-    <path d="M58 26 H500 V974 H58 A32 32 0 0 1 26 942 V58 A32 32 0 0 1 58 26 Z" fill="url(#plate)" stroke="#3a3b40" stroke-width="3"/>
+    <path d="M58 26 H500 V974 H58 A32 32 0 0 1 26 942 V58 A32 32 0 0 1 58 26 Z" fill="url(#plate)" stroke="#2a2a2f" stroke-width="3.6"/>
     <path d="M58 29 H498" stroke="#ffffff" stroke-opacity=".14" stroke-width="2"/>
     <!-- recessed panel -->
     <rect x="96" y="120" width="340" height="760" rx="14" fill="#1a1b1e" stroke="#0e0e10" stroke-width="3"/>
