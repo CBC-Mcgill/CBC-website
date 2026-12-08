@@ -149,27 +149,32 @@
 .hk .port-link:active { transform: translateY(2px); }
 
 /* ---------------------------------------------------------------- About: the Claude processor (inside-cpu.js) */
-/* A dark logic board, like the inside of a laptop: the processor sits in a recessed bay at the top and the text is on
-   the same board below it, joined by a run of traces. Flat fills and borders only, so the dive snapshot (dive.js) can
-   redraw it; the art is SVG files in public/hackathon-3d/assets/cpu. */
+/* A dark logic board, like the inside of a laptop, drawn the way the cover SVGs are: warm charcoal plates lit from
+   the top, a faint white edge, and recessed panels with soft inner shadows. The processor sits in a recessed bay at
+   the top with its modules and traces either side (board-art.svg); the text is in a second recess under it, joined
+   by a run of gold pins. Fills are flat or plain top-to-bottom gradients with rounded corners, which the dive
+   snapshot (dive.js) knows how to redraw, shadows included. */
 .hk .about.logic { overflow: clip; background: var(--screen); --open: 1; --lift: 1; --swing: 1; --reveal: 1; }
 .hk .about-body { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: max(100svh, 25rem); padding-block: clamp(2.5rem, 7svh, 5rem); box-sizing: border-box; }
 .hk .about .logic-core { position: relative; width: var(--col); max-width: none; padding-inline: 0; margin-inline: auto; }
-.hk .board { position: relative; background: #0f0f11; border: 1px solid var(--rule); padding: clamp(.75rem, 2vw, 1.25rem); }
-/* the board's top and bottom edges carry on across the page, so it ties into the rails either side */
-.hk .board::before, .hk .board::after { content: ""; position: absolute; left: -100vw; right: -100vw; height: 0; border-top: 1px solid var(--rule); pointer-events: none; }
-.hk .board::before { top: -1px; } .hk .board::after { bottom: -1px; }
-.hk .bay {
-	position: relative; display: grid; place-items: center; overflow: clip;
-	padding-block: clamp(1.75rem, 5svh, 3rem);
-	background: #08080a; border: 1px solid var(--rule);
-	box-shadow: inset 0 2px 18px #000c;
+.hk .board {
+	--plate: linear-gradient(#2b2b2a, #1c1d1a);
+	--recess: linear-gradient(#1d1d1b, #151513);
+	position: relative; padding: clamp(.6rem, 1.6vw, 1rem);
+	background: var(--plate); border: 1px solid #ffffff1a; border-radius: clamp(14px, 2vw, 22px);
+	box-shadow: 0 12px 30px #0000005a;
 }
+/* the two recesses: a dark rim, and shadow along the top and right of the inside, as on the cover's panel */
+.hk .bay, .hk .about-text {
+	background: var(--recess); border: 2px solid #00000066; border-radius: clamp(8px, 1.2vw, 14px);
+	box-shadow: inset 4px 0 8px #00000040, inset -4px -6px 8px #00000040;
+}
+.hk .bay { position: relative; display: grid; place-items: center; overflow: clip; padding-block: clamp(1.75rem, 5svh, 3rem); }
 .hk .bay .mount { position: absolute; width: clamp(14px, 1.8vw, 20px); height: auto; }
 .hk .mount.tl { top: 12px; left: 12px; } .hk .mount.tr { top: 12px; right: 12px; }
 .hk .mount.bl { bottom: 12px; left: 12px; } .hk .mount.br { bottom: 12px; right: 12px; }
 .hk .board-bus { display: block; width: clamp(8rem, 22%, 12rem); height: auto; margin: 0 0 0 clamp(1.25rem, 4vw, 2.5rem); }
-.hk .about-text { padding: clamp(.75rem, 2vw, 1.25rem) clamp(.5rem, 2.5vw, 1.75rem) clamp(1rem, 3vw, 1.75rem); text-align: left; }
+.hk .about-text { padding: clamp(1rem, 2.5vw, 1.75rem) clamp(1rem, 3vw, 2.25rem) clamp(1.25rem, 3vw, 2rem); text-align: left; }
 .hk .logic h2 { max-width: 15em; font-size: clamp(2rem, min(4.2vw, 6svh), 3.25rem); font-weight: 500; line-height: 1.05; color: #f4efe8; }
 .hk .logic-copy { margin-top: var(--head-gap); max-width: 40rem; color: #c9c6c1; font-size: clamp(1rem, 1.4vw, 1.125rem); line-height: 1.6; text-wrap: pretty; }
 .hk .logic-copy strong { font-weight: 600; color: #f4efe8; }
@@ -179,19 +184,22 @@
    an orange glow comes on behind it (--reveal). All flat transforms, so the halves never cut through the chip. */
 .hk .cpu { --size: clamp(160px, min(30svh, 38vw), 280px); position: relative; width: var(--size); height: var(--size); }
 .hk .cpu img { position: absolute; top: 0; height: 100%; user-select: none; -webkit-user-drag: none; }
-/* rows of copper running out to the board edges: five chips wide, centred, cropped by the bay */
-.hk .cpu .cpu-traces { left: -200%; width: 500%; max-width: none; }
+/* the modules and traces either side: five chips wide, centred on the chip, cropped by the bay */
+.hk .cpu .cpu-parts { left: -200%; width: 500%; max-width: none; }
 .hk .cpu-housing { left: 0; width: 100%; filter: drop-shadow(0 14px 22px #000b); }
 /* the die alone pops up off its housing */
 .hk .cpu-chip { left: 0; width: 100%; transform: scale(calc(1 + var(--reveal, 0) * .06)); }
 .hk .cpu-door {
 	--dir: -1;
-	/* each half reaches a hair past the middle, so the cut between them never shows as a hairline */
-	left: 0; width: calc(50% + 1px);
+	/* the cover is a 208 square sitting on the 256 base's ledge (24 in from each side); each half reaches a hair past
+	   the middle, so the cut between them never shows as a hairline */
+	left: 9.375%; width: calc(40.625% + 1px);
 	transform: translateX(calc(var(--dir) * (var(--lift) * 8% + var(--swing) * 108%))) scale(calc(1 + var(--lift) * .02 - var(--swing) * .1));
 	filter: brightness(calc(1 - var(--swing) * .3));
 }
 .hk .cpu-door.right { --dir: 1; left: calc(50% - 1px); }
+/* (.cpu img sets every layer full height; the cover is shorter, so say so as specifically) */
+.hk .cpu .cpu-door { top: 9.375%; height: 81.25%; }
 
 /* the glow: an orange gradient turning slowly round the die, between the housing and the die. It swells in with the
    pop, then only turns. */
@@ -209,47 +217,13 @@
 /* while dive.js copies About for its last frame, the cover is drawn shut, as the section first appears */
 .hk .about.is-snapshot { --open: 0 !important; --lift: 0 !important; --swing: 0 !important; --reveal: 0 !important; }
 
-/* ---------------------------------------------------------------- rails: one column, ruled, from About down */
-/* In the manner of the Tailwind CSS site: every section below the hero shares one column (--col, the same as .wide).
-   A narrow hatched strip runs down each side of it, ruled on both edges, the whole way down; headings and paragraphs
-   carry hairlines above and below that run the full width of the page; and a hatched band marks each seam between
-   sections. All of it is faint, so the page reads as one ruled sheet. */
+/* ---------------------------------------------------------------- shared column */
+/* every section below the hero shares one column (--col, the same as .wide) */
 .hk {
 	--gutter-x: clamp(24px, 4vw, 48px);
 	--col: min(100% - 2 * var(--gutter-x), 1200px);
-	--g: calc((100% - var(--col)) / 2);           /* the gutter either side of the column */
-	--strip: min(40px, var(--gutter-x));           /* the hatched strip against the column (never wider than the gutter; no %, so it means the same everywhere) */
-	--rule: #2a2a2f; --hatch: #ffffff0e;           /* one solid rule colour, so lines read the same on any fill */
-	--hatch-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M-1 1L1-1M0 10L10 0M9 11L11 9' stroke='%23ffffff' stroke-opacity='.055' stroke-width='1'/%3E%3C/svg%3E");
+	--rule: #2a2a2f;                               /* panel edges under About */
 	--head-gap: .9rem;                             /* heading to its copy, in every section */
-}
-.hk .about, .hk .machine { position: relative; isolation: isolate; }
-/* The rails are real borders on boxes centred the same way as the content column (absolute, margin-inline: auto), so
-   they round to the same pixel as the panels and the board: ::after is the column itself, its border the inner rails;
-   ::before is the column plus a strip either side, its border the outer rails, hatched in the strips only. */
-.hk .about::before, .hk .about::after, .hk .machine::before, .hk .machine::after {
-	content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: 0; margin-inline: auto; z-index: -1; pointer-events: none;
-	box-sizing: border-box; border-inline: 1px solid var(--rule);
-}
-.hk .about::after, .hk .machine::after { width: var(--col); }
-.hk .about::before, .hk .machine::before {
-	width: calc(var(--col) + 2 * var(--strip));
-	/* a seamless 10px tile, shifted down the page by --hatch-y (inside.js) so the stripes run on unbroken from
-	   About into the sections under it */
-	background: var(--hatch-tile) 0 var(--hatch-y, 0px) / 10px 10px;
-	-webkit-mask: linear-gradient(90deg, #000 var(--strip), #0000 0 calc(100% - var(--strip)), #000 0);
-	mask: linear-gradient(90deg, #000 var(--strip), #0000 0 calc(100% - var(--strip)), #000 0);
-}
-/* hairlines above and below each heading and paragraph, carried out to the page edges (the sections clip them) */
-.hk .section-head h2, .hk .section-head > p:not(.notice), .hk .about-text h2, .hk .logic-copy p {
-	border-image: linear-gradient(var(--rule) 0 1px, #0000 0 calc(100% - 1px), var(--rule) 0) fill 0 / 0 / 0 100vw;
-}
-.hk .machine > section { position: relative; }
-.hk .machine > section::before {
-	/* between the rails only, so it never crosses the hatched strips down the sides; its rules still run full width */
-	content: ""; position: absolute; left: 0; right: 0; margin-inline: auto; width: var(--col); top: 0; z-index: 1; height: 28px; pointer-events: none;
-	border-image: linear-gradient(var(--rule) 0 1px, #0000 0 calc(100% - 1px), var(--rule) 0) fill 0 / 0 / 0 100vw;
-	background: var(--hatch-tile) 0 0 / 10px 10px;
 }
 
 /* ---------------------------------------------------------------- everything under About: the same plain charcoal */

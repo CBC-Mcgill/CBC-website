@@ -1,6 +1,7 @@
-// About: the Claude processor (a housing and the die on it, two layers) on a dark logic board, with the text on the board below it. The chip, the two halves of
-// its cover and the board trim are SVG files in public/hackathon-3d/assets/cpu, so they can be edited in any vector
-// tool. With the dive transition the cover opens on a timed trigger (public/hackathon-3d/js/inside-cpu.js).
+// About: the Claude processor on a dark logic board, with the text on the same board below it. The processor is layers
+// of SVG in public/hackathon-3d/assets/cpu, so each can be edited in any vector tool: the base (cpu-base.svg), the
+// glow, the Claude die (die.svg) and the two halves of its cover (cpu-cover-left/right.svg). board-art.svg is the
+// modules and traces around it. With the dive transition the cover opens on a timed trigger (public/hackathon-3d/js/inside-cpu.js).
 const ART = "/hackathon-3d/assets/cpu";
 
 export function HackathonAbout() {
@@ -14,12 +15,12 @@ export function HackathonAbout() {
                 <img key={c} className={`mount ${c}`} src={`${ART}/mount.svg`} alt="" aria-hidden="true" />
               ))}
               <div className="cpu">
-                <img className="cpu-traces" src={`${ART}/traces.svg`} alt="" aria-hidden="true" />
-                <img className="cpu-housing" src={`${ART}/housing.svg`} alt="" aria-hidden="true" />
+                <img className="cpu-parts" src={`${ART}/board-art.svg`} alt="" aria-hidden="true" />
+                <img className="cpu-housing" src={`${ART}/cpu-base.svg`} alt="" aria-hidden="true" />
                 <div className="cpu-glow" aria-hidden="true"></div>
                 <img className="cpu-chip" src={`${ART}/die.svg`} alt="A dark processor with the pixel Claude mascot on its die" />
-                <img className="cpu-door" src={`${ART}/door-left.svg`} alt="" aria-hidden="true" />
-                <img className="cpu-door right" src={`${ART}/door-right.svg`} alt="" aria-hidden="true" />
+                <img className="cpu-door" src={`${ART}/cpu-cover-left.svg`} alt="" aria-hidden="true" />
+                <img className="cpu-door right" src={`${ART}/cpu-cover-right.svg`} alt="" aria-hidden="true" />
               </div>
             </div>
             <img className="board-bus" src={`${ART}/bus.svg`} alt="" aria-hidden="true" />

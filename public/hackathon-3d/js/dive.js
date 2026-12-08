@@ -166,32 +166,37 @@ function upload(gl, unit, texture, image) {
 }
 
 /* ------------------------------------------------------------------ About snapshot */
-// The ruled background (hackathon.css, "rails"): hatched strips either side of the column, a rule on each edge of
-// them, and full-width hairlines along the board's edges and above and below the headings and copy. CSS draws these
-// with pseudo-elements and border images, which the painter below cannot read, so they are drawn here to match.
-function paintRules(g, section, origin, w, h) {
-	const css = getComputedStyle(section);
-	const rule = css.getPropertyValue("--rule").trim() || "#2a2a2f";
-	const hatch = css.getPropertyValue("--hatch").trim() || "#ffffff0e";
-	const col = section.querySelector(".logic-core")?.getBoundingClientRect();
-	if (!col) return;
-	const left = col.left - origin.left, right = col.right - origin.left, strip = Math.min(40, left);
-	g.save();
-	g.strokeStyle = hatch; g.lineWidth = 1;
-	for (const x0 of [left - strip, right]) {
-		g.save();
-		g.beginPath(); g.rect(x0, 0, strip, h); g.clip();
-		g.beginPath();
-		for (let d = -h; d < strip + h; d += 9 * Math.SQRT2) { g.moveTo(x0 + d, 0); g.lineTo(x0 + d - h, h); }
-		g.stroke();
-		g.restore();
+// Boxes on the About board are rounded and some are filled with a plain top-to-bottom gradient (hackathon.css,
+// "About"). Read both, so the copy matches: the radius from the top-left corner, the gradient's colour stops in order.
+const COLOR = /rgba?\([^)]*\)/g;
+function boxFill(g, s, y, h) {
+	const image = s.backgroundImage;
+	if (image.startsWith("linear-gradient(") && !image.includes("deg") && !image.includes(" to ")) {
+		const stops = image.match(COLOR);
+		if (stops && stops.length > 1) {
+			const grad = g.createLinearGradient(0, y, 0, y + h);
+			stops.forEach((c, i) => grad.addColorStop(i / (stops.length - 1), c));
+			return grad;
+		}
 	}
-	g.fillStyle = rule;
-	for (const x of [left - strip, left, right - 1, right + strip - 1]) g.fillRect(x, 0, 1, h);
-	const lines = (el) => { const r = el.getBoundingClientRect(); g.fillRect(0, r.top - origin.top, w, 1); g.fillRect(0, r.bottom - origin.top - 1, w, 1); };
-	section.querySelectorAll(".board, .about-text h2, .logic-copy p").forEach(lines);
-	g.restore();
+	return null;
 }
+
+// Shadows, read from the computed style: box-shadow ("rgba(...) 0px 12px 30px 0px" with "inset" on the inner ones)
+// and drop-shadow() in a filter. Canvas shadows ignore the transform, so offsets and blur are scaled by hand; its
+// shadowBlur and CSS blur both mean twice the standard deviation, so they carry over as they are.
+function readShadows(value) {
+	if (!value || value === "none") return [];
+	return value.split(/,(?![^(]*\))/).map((part) => {
+		const color = part.match(COLOR)?.[0] || "#000";
+		const [dx = 0, dy = 0, blur = 0] = (part.replace(COLOR, "").match(/-?[\d.]+px/g) || []).map(parseFloat);
+		return { color, dx, dy, blur, inset: /\binset\b/.test(part) };
+	});
+}
+function setShadow(g, sh, scale) {
+	g.shadowColor = sh.color; g.shadowOffsetX = sh.dx * scale; g.shadowOffsetY = sh.dy * scale; g.shadowBlur = sh.blur * scale;
+}
+const dropShadows = (filter) => [...(filter || "").matchAll(/drop-shadow\(([^()]*(?:\([^)]*\)[^()]*)*)\)/g)].flatMap((m) => readShadows(m[1]));
 
 // A shader cannot read live page text, so redraw the section from its own layout: boxes first, then each word
 // where the browser put it. Handles text, backgrounds, borders, underlines, canvases and images (SVG files included; not inline SVG).
@@ -210,8 +215,29 @@ function paintSection(section, paper, width, height, cssWidth) {
 		const s = getComputedStyle(el);
 		for (const r of el.getClientRects()) {
 			const x = r.left - origin.left, y = r.top - origin.top;
-			if (visibleColor(s.backgroundColor)) { g.fillStyle = s.backgroundColor; g.fillRect(x, y, r.width, r.height); }
-			if (el === section) paintRules(g, section, origin, r.width, r.height);
+			const radius = Math.min(parseFloat(s.borderTopLeftRadius) || 0, r.width / 2, r.height / 2);
+			const gradient = boxFill(g, s, y, r.height);
+			const shadows = readShadows(s.boxShadow);
+			if (gradient || visibleColor(s.backgroundColor)) {
+				g.fillStyle = gradient || s.backgroundColor;
+				// outer shadows first, cast by the box's own fill
+				for (const sh of shadows.filter((sh) => !sh.inset)) {
+					g.save(); setShadow(g, sh, scale);
+					g.beginPath(); g.roundRect(x, y, r.width, r.height, radius); g.fill();
+					g.restore();
+				}
+				g.beginPath(); g.roundRect(x, y, r.width, r.height, radius); g.fill();
+			}
+			// inner shadows: a frame round the box, outside the clip, so only its shadow falls inside
+			for (const sh of shadows.filter((sh) => sh.inset)) {
+				g.save();
+				g.beginPath(); g.roundRect(x, y, r.width, r.height, radius); g.clip();
+				setShadow(g, sh, scale); g.fillStyle = "#000";
+				const m = sh.blur * 2 + Math.abs(sh.dx) + Math.abs(sh.dy) + 50;
+				g.beginPath(); g.rect(x - m, y - m, r.width + 2 * m, r.height + 2 * m); g.roundRect(x, y, r.width, r.height, radius);
+				g.fill("evenodd");
+				g.restore();
+			}
 			if (el instanceof HTMLCanvasElement && el.width && el.height) g.drawImage(el, x, y, r.width, r.height);
 			if (el instanceof HTMLImageElement && el.complete && el.naturalWidth && s.visibility !== "hidden" && +s.opacity > 0) {
 				// crop to the nearest clipping box, as the page does (the CPU traces run past the bay)
@@ -222,8 +248,18 @@ function paintSection(section, paper, width, height, cssWidth) {
 					g.beginPath(); g.rect(c.left - origin.left, c.top - origin.top, c.width, c.height); g.clip();
 					break;
 				}
-				g.drawImage(el, x, y, r.width, r.height);
+				g.globalAlpha = +s.opacity;
+				const drops = dropShadows(s.filter);
+				for (const sh of drops) { g.save(); setShadow(g, sh, scale); g.drawImage(el, x, y, r.width, r.height); g.restore(); }
+				if (!drops.length) g.drawImage(el, x, y, r.width, r.height);
 				g.restore();
+			}
+			// a rounded box with one border all round: stroke it on the curve
+			const bw = parseFloat(s.borderTopWidth);
+			if (radius && bw && visibleColor(s.borderTopColor) && ["Right", "Bottom", "Left"].every((d) => s[`border${d}Width`] === s.borderTopWidth && s[`border${d}Color`] === s.borderTopColor)) {
+				g.strokeStyle = s.borderTopColor; g.lineWidth = bw;
+				g.beginPath(); g.roundRect(x + bw / 2, y + bw / 2, r.width - bw, r.height - bw, Math.max(0, radius - bw / 2)); g.stroke();
+				continue;
 			}
 			for (const side of ["Top", "Right", "Bottom", "Left"]) {
 				const w = parseFloat(s[`border${side}Width`]);
