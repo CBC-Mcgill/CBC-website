@@ -2,12 +2,13 @@
 // About: the Claude processor on a dark logic board, with the text floating on the page below it. The processor is
 // layers of SVG in public/hackathon-3d/assets/cpu, so each can be edited in any vector tool: the base (cpu-base.svg),
 // the glow, the Claude die (die.svg) and the two halves of its cover (cpu-cover-left/right.svg). board-art.svg is the
-// traces around it and bay-texture.svg the grime on the bay floor. The bay is framed like the cover art: a top bar
-// with two ports on it (top-edge.svg, top-part.svg), a notched bottom bar with a clip standing on it (bottom-edge.svg,
-// clip.svg), and side rails that are the top bar turned on its side (rail-left/right.svg), with a screw in each
-// rounded corner. The frame is laid out in the bars' own 1039-wide units, so it scales with the board. Brass header
-// pins (pins.svg) hang from the bottom bar. With the dive transition the cover opens on a timed trigger
-// (public/hackathon-3d/js/inside-cpu.js).
+// traces around it and bay-texture.svg the grime on the bay floor. The bay is framed by a top bar (top-edge.svg), a
+// notched bottom bar (bottom-edge.svg) and side rails that are the top bar turned on its side (rail-left/right.svg),
+// running under both bars so the corners join. The parts on the frame are deliberately lopsided: two different ports
+// on the top bar (top-part-left.svg with a thumbwheel, top-part-right.svg with a latch), a screw inside each corner
+// (mount.svg), brass header pins standing through the bottom bar on the left (pins.svg) and a clip standing on it
+// on the right (clip.svg). The frame is laid out in the bars' own 1039-wide units, so it scales with the board.
+// With the dive transition the cover opens on a timed trigger (public/hackathon-3d/js/inside-cpu.js).
 const ART = "/hackathon-3d/assets/cpu";
 
 export function HackathonAbout() {
@@ -33,13 +34,13 @@ export function HackathonAbout() {
                 <img className="rail right" src={`${ART}/rail-right.svg`} alt="" />
                 <img className="bar-top" src={`${ART}/top-edge.svg`} alt="" />
                 <img className="bar-bottom" src={`${ART}/bottom-edge.svg`} alt="" />
-                <img className="port one" src={`${ART}/top-part.svg`} alt="" />
-                <img className="port two" src={`${ART}/top-part.svg`} alt="" />
-                <img className="bar-clip" src={`${ART}/clip.svg`} alt="" />
-                <img className="pins" src={`${ART}/pins.svg`} alt="" />
+                <img className="port left" src={`${ART}/top-part-left.svg`} alt="" />
+                <img className="port right" src={`${ART}/top-part-right.svg`} alt="" />
                 {["tl", "tr", "bl", "br"].map((c) => (
                   <img key={c} className={`mount ${c}`} src={`${ART}/mount.svg`} alt="" />
                 ))}
+                <img className="bar-clip" src={`${ART}/clip.svg`} alt="" />
+                <img className="pins" src={`${ART}/pins.svg`} alt="" />
               </div>
             </div>
           </div>

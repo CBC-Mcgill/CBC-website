@@ -170,8 +170,11 @@
 	box-shadow: inset 4px 0 8px #00000040, inset -4px -6px 8px #00000040;
 }
 /* the bay's frame, in the units of the bar art (1039 wide): --u is one of them (the board's inside is the bars' full
-   width), so every bar, port, rail and the pins keep the proportions of the SVGs at any width. The bars sit over the bay's edges; the ports stand 12 up out of the top bar,
-   the bottom bar's notch hangs 33 below the bay, and the rails run under both bars so the corners join. */
+   width), so every bar, port and part keeps the proportions of the SVGs at any width. The top bar sits over the bay's
+   top edge, the bottom bar's notch hangs 33 below the bay, and the side rails run under both bars so the corners
+   join. The parts on them follow the Figma frame (Claude-Builder-Club, "Group 11") and are lopsided on purpose: the
+   ports differ and sit off-centre, a screw sits inside each corner, the pins stand on the left and the clip on the right. Top parts are placed from the top bar,
+   bottom parts from the bottom bar, so the bay can grow with the chip between them. */
 /* no plate round the frame: the bars are the board's edge */
 .hk .board { container-type: inline-size; padding: 0; background: none; border: 0; box-shadow: none; }
 .hk .board > * { --u: calc(100cqw / 1039); --bar: calc(var(--u) * 33); }
@@ -179,24 +182,29 @@
 .hk .bay { position: relative; display: grid; place-items: center; overflow: clip; border-radius: calc(var(--u) * 14); padding-block: calc(var(--u) * 70 + clamp(1rem, 4svh, 2.5rem)) calc(var(--bar) + clamp(1.5rem, 5svh, 3rem)); }
 /* grime on the bay floor, under everything in it */
 .hk .bay .bay-texture { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: .45; pointer-events: none; }
-/* one shadow for the whole frame, so the corners where the bars meet the rails cast it as one piece */
+/* one shadow for the whole frame, so every part casts it with its bar */
 .hk .frame-bars { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 6px 9px #0008); }
-/* a screw through each corner, where a bar crosses a rail */
-.hk .frame-bars .mount { --at: calc(var(--bar) / 2 - var(--u) * 10); width: calc(var(--u) * 20); height: calc(var(--u) * 20); }
-.hk .mount.tl { top: var(--at); left: var(--at); } .hk .mount.tr { top: var(--at); right: var(--at); }
-.hk .mount.bl { bottom: var(--at); left: var(--at); } .hk .mount.br { bottom: var(--at); right: var(--at); }
 .hk .frame-bars img { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
 .hk .frame-bars .rail { top: 0; bottom: 0; width: var(--bar); height: 100%; border-radius: calc(var(--u) * 14); }
 .hk .rail.left { left: 0; } .hk .rail.right { right: 0; }
 /* the outer corners are rounded: the top bar's by its box, the bottom bar's in its SVG */
 .hk .bar-top { top: 0; left: 0; width: 100%; height: var(--bar); border-radius: calc(var(--u) * 14) calc(var(--u) * 14) 0 0; }
 .hk .bar-bottom { bottom: calc(var(--bar) * -1); left: 0; width: 100%; height: calc(var(--u) * 66); }
-.hk .port { top: calc(var(--u) * -12); width: calc(var(--u) * 140); height: calc(var(--u) * 82); }
-.hk .port.one { left: calc(var(--u) * 247); } .hk .port.two { left: calc(var(--u) * 654); }
-.hk .bar-clip { bottom: var(--bar); left: calc(var(--u) * 850); width: calc(var(--u) * 99); height: calc(var(--u) * 86); }
-/* brass header pins hang from the bottom bar, left of its notch (which starts 259 along) */
-.hk .frame-bars .pins { top: 100%; left: calc(var(--u) * 44); width: calc(var(--u) * 200); height: auto; }
-/* no panel: the text floats on the page, clear of the pins (about 6% of the column deep) */
+/* the ports stand up out of the top bar: the left one (with its thumbwheel and tab) 18 above it, the right one 13 */
+.hk .port.left { top: calc(var(--u) * -18); left: calc(var(--u) * 220); width: calc(var(--u) * 166); height: calc(var(--u) * 88); }
+.hk .port.right { top: calc(var(--u) * -13); left: calc(var(--u) * 653); width: calc(var(--u) * 150); height: calc(var(--u) * 82); }
+/* a screw inside each corner of the bay, clear of the rails and bars; the bottom pair sits high enough to clear the
+   pins standing on the bottom bar */
+.hk .frame-bars .mount { width: calc(var(--u) * 24); height: calc(var(--u) * 24); }
+.hk .mount.tl, .hk .mount.tr { top: calc(var(--bar) + var(--u) * 18); }
+.hk .mount.bl, .hk .mount.br { bottom: calc(var(--bar) + var(--u) * 34); }
+.hk .mount.tl, .hk .mount.bl { left: calc(var(--u) * 50); }
+.hk .mount.tr, .hk .mount.br { right: calc(var(--u) * 50); }
+/* the clip stands on the bottom bar towards the right, well clear of the right rail and its corner screw */
+.hk .bar-clip { bottom: var(--bar); left: calc(var(--u) * 740); width: calc(var(--u) * 149); height: calc(var(--u) * 86); }
+/* brass header pins stand through the bottom bar on the left: 26 above it, their feet 3 below it */
+.hk .frame-bars .pins { bottom: calc(var(--u) * -3); left: calc(var(--u) * 53); width: calc(var(--u) * 84); height: calc(var(--u) * 62); }
+/* no panel: the text floats on the page, clear of the bottom bar's notch */
 .hk .about-text { margin-top: calc(6% + clamp(1.75rem, 4vw, 3.5rem)); padding-inline: clamp(.75rem, 4.5%, 3.5rem); text-align: left; }
 .hk .logic h2 { max-width: 15em; font-size: clamp(2rem, min(4.2vw, 6svh), 3.25rem); font-weight: 500; line-height: 1.05; color: #f4efe8; }
 .hk .logic-copy { margin-top: var(--head-gap); max-width: 40rem; color: #c9c6c1; font-size: clamp(1rem, 1.4vw, 1.125rem); line-height: 1.6; text-wrap: pretty; }
