@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { Reveal } from "@/components/motion/Reveal";
+import { AgentationToolbar } from "@/components/dev/AgentationToolbar";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.claudebuildersmcgill.ca"),
@@ -55,6 +56,7 @@ export default function RootLayout({
         </main>
         <SiteFooter />
         <Reveal />
+        {process.env.NODE_ENV === "development" && <AgentationToolbar />}
       </body>
     </html>
   );
