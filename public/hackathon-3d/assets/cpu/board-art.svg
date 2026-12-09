@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5000 1000">
-  <!-- The parts around the Claude CPU on the About board, drawn like the cover (cpu-cover-left.svg): five CPU widths
+  <!-- The traces around the Claude CPU (the side modules were taken out; the grooves run straight to the frame) on the About board, drawn like the cover (cpu-cover-left.svg): five CPU widths
        wide with the CPU at x 2000-3000, centred on it and cropped by the bay.
        Each side is the same group mirrored; the grime reuses the cover brush shape. -->
   <defs>
@@ -24,148 +24,12 @@
   </defs>
   <g>
   <!-- traces: engraved grooves, each a dark cut with a faint lit lip under it -->
-  <path d="M1060 300 H820 l-130 -130 H-20 M1460 300 H2060 M1060 324 H796 l-130 -130 H-20 M1460 324 H2060 M1060 348 H772 l-130 -130 H-20 M1460 348 H2060 M1060 372 H748 l-130 -130 H-20 M1460 372 H2060 M1060 628 H748 l-130 130 H-20 M1460 628 H2060 M1060 652 H772 l-130 130 H-20 M1460 652 H2060 M1060 676 H796 l-130 130 H-20 M1460 676 H2060 M1060 700 H820 l-130 130 H-20 M1460 700 H2060" transform="translate(0 4)" stroke="#ffffff" stroke-opacity=".06" stroke-width="3" fill="none" stroke-linejoin="round"/>
-  <path d="M1060 300 H820 l-130 -130 H-20 M1460 300 H2060 M1060 324 H796 l-130 -130 H-20 M1460 324 H2060 M1060 348 H772 l-130 -130 H-20 M1460 348 H2060 M1060 372 H748 l-130 -130 H-20 M1460 372 H2060 M1060 628 H748 l-130 130 H-20 M1460 628 H2060 M1060 652 H772 l-130 130 H-20 M1460 652 H2060 M1060 676 H796 l-130 130 H-20 M1460 676 H2060 M1060 700 H820 l-130 130 H-20 M1460 700 H2060" stroke="#0b0b0a" stroke-width="7" fill="none" stroke-linejoin="round"/>
-  <g fill="#3a3934"><rect x="1044" y="294" width="16" height="12" rx="2"/><rect x="1460" y="294" width="16" height="12" rx="2"/><rect x="1044" y="318" width="16" height="12" rx="2"/><rect x="1460" y="318" width="16" height="12" rx="2"/><rect x="1044" y="342" width="16" height="12" rx="2"/><rect x="1460" y="342" width="16" height="12" rx="2"/><rect x="1044" y="366" width="16" height="12" rx="2"/><rect x="1460" y="366" width="16" height="12" rx="2"/><rect x="1044" y="622" width="16" height="12" rx="2"/><rect x="1460" y="622" width="16" height="12" rx="2"/><rect x="1044" y="646" width="16" height="12" rx="2"/><rect x="1460" y="646" width="16" height="12" rx="2"/><rect x="1044" y="670" width="16" height="12" rx="2"/><rect x="1460" y="670" width="16" height="12" rx="2"/><rect x="1044" y="694" width="16" height="12" rx="2"/><rect x="1460" y="694" width="16" height="12" rx="2"/></g>
-  <!-- the module -->
-  <g transform="translate(1060 170)">
-    <rect width="400" height="660" rx="36" fill="url(#plate)"/>
-    <rect x="1.5" y="1.5" width="397" height="657" rx="34.5" stroke="#fff" stroke-opacity=".1" stroke-width="3" fill="none"/>
-    <g filter="url(#inset)">
-      <rect x="34" y="34" width="332" height="592" rx="18" fill="url(#plate)"/>
-      <rect x="34" y="34" width="332" height="592" rx="18" fill="#000" fill-opacity=".2"/>
-    </g>
-    <rect x="31" y="31" width="338" height="598" rx="21" stroke="#000" stroke-opacity=".4" stroke-width="5" fill="none"/>
-    <g clip-path="url(#module)">
-      <g opacity=".1" fill="#3A3A34" transform="translate(0 0) scale(1.92)">
-<use href="#grime" transform="translate(274.556 -24.292) scale(0.227498) rotate(113.392)"/>
-<use href="#grime" transform="translate(176.98 21.4324) scale(0.117175) rotate(-86.5591)"/>
-<use href="#grime" transform="translate(173.77 -21.8508) scale(0.132061) rotate(36.9579)"/>
-<use href="#grime" transform="translate(171.101 39.2765) scale(0.126845) rotate(-165.038)"/>
-<use href="#grime" transform="translate(121.83 45.7118) scale(0.126004) rotate(-106.295)"/>
-<use href="#grime" transform="translate(186.426 43.5039) scale(0.312394) rotate(133.106)"/>
-<use href="#grime" transform="translate(50.0585 56.6231) scale(0.22866) rotate(-15.375)"/>
-<use href="#grime" transform="translate(30.8084 143.748) scale(0.24015) rotate(-104.483)"/>
-<use href="#grime" transform="translate(63.2799 44.2791) scale(0.157394) rotate(87.5537)"/>
-<use href="#grime" transform="translate(-10.8298 53.6207) scale(0.181921) rotate(-60.2083)"/>
-<use href="#grime" transform="translate(-25.7963 -21.381) scale(0.253246) rotate(24.5339)"/>
-<use href="#grime" transform="translate(-80.6836 59.1933) scale(0.204352) rotate(-42.1251)"/>
-</g><g opacity=".1" fill="#141010" transform="translate(0 0) scale(1.92)">
-<use href="#grime" transform="translate(290.564 137.572) scale(0.210137) rotate(-178.526)"/>
-<use href="#grime" transform="translate(160.928 158.772) scale(0.312756) rotate(-89.2073)"/>
-<use href="#grime" transform="translate(174.8 158.692) scale(0.118641) rotate(-104.292)"/>
-<use href="#grime" transform="translate(224.661 194.201) scale(0.195494) rotate(179.178)"/>
-<use href="#grime" transform="translate(134.332 178.062) scale(0.183099) rotate(-32.5024)"/>
-<use href="#grime" transform="translate(201.64 156.232) scale(0.30582) rotate(110.721)"/>
-<use href="#grime" transform="translate(119.842 232.417) scale(0.204734) rotate(-165.211)"/>
-<use href="#grime" transform="translate(32.2319 261.787) scale(0.253731) rotate(-102.704)"/>
-<use href="#grime" transform="translate(13.5661 238.47) scale(0.205242) rotate(-109.993)"/>
-<use href="#grime" transform="translate(4.78041 217.479) scale(0.170047) rotate(-130.732)"/>
-<use href="#grime" transform="translate(0.597004 196.606) scale(0.129145) rotate(-170.117)"/>
-<use href="#grime" transform="translate(-20.7468 199.675) scale(0.118682) rotate(-171.75)"/>
-<use href="#grime" transform="translate(-88.3696 123.995) scale(0.310674) rotate(11.6537)"/>
-</g><g opacity=".1" fill="#3A3A34" transform="translate(0 260) scale(1.92)">
-<use href="#grime" transform="translate(274.556 -24.292) scale(0.227498) rotate(113.392)"/>
-<use href="#grime" transform="translate(176.98 21.4324) scale(0.117175) rotate(-86.5591)"/>
-<use href="#grime" transform="translate(173.77 -21.8508) scale(0.132061) rotate(36.9579)"/>
-<use href="#grime" transform="translate(171.101 39.2765) scale(0.126845) rotate(-165.038)"/>
-<use href="#grime" transform="translate(121.83 45.7118) scale(0.126004) rotate(-106.295)"/>
-<use href="#grime" transform="translate(186.426 43.5039) scale(0.312394) rotate(133.106)"/>
-<use href="#grime" transform="translate(50.0585 56.6231) scale(0.22866) rotate(-15.375)"/>
-<use href="#grime" transform="translate(30.8084 143.748) scale(0.24015) rotate(-104.483)"/>
-<use href="#grime" transform="translate(63.2799 44.2791) scale(0.157394) rotate(87.5537)"/>
-<use href="#grime" transform="translate(-10.8298 53.6207) scale(0.181921) rotate(-60.2083)"/>
-<use href="#grime" transform="translate(-25.7963 -21.381) scale(0.253246) rotate(24.5339)"/>
-<use href="#grime" transform="translate(-80.6836 59.1933) scale(0.204352) rotate(-42.1251)"/>
-</g><g opacity=".1" fill="#141010" transform="translate(0 260) scale(1.92)">
-<use href="#grime" transform="translate(290.564 137.572) scale(0.210137) rotate(-178.526)"/>
-<use href="#grime" transform="translate(160.928 158.772) scale(0.312756) rotate(-89.2073)"/>
-<use href="#grime" transform="translate(174.8 158.692) scale(0.118641) rotate(-104.292)"/>
-<use href="#grime" transform="translate(224.661 194.201) scale(0.195494) rotate(179.178)"/>
-<use href="#grime" transform="translate(134.332 178.062) scale(0.183099) rotate(-32.5024)"/>
-<use href="#grime" transform="translate(201.64 156.232) scale(0.30582) rotate(110.721)"/>
-<use href="#grime" transform="translate(119.842 232.417) scale(0.204734) rotate(-165.211)"/>
-<use href="#grime" transform="translate(32.2319 261.787) scale(0.253731) rotate(-102.704)"/>
-<use href="#grime" transform="translate(13.5661 238.47) scale(0.205242) rotate(-109.993)"/>
-<use href="#grime" transform="translate(4.78041 217.479) scale(0.170047) rotate(-130.732)"/>
-<use href="#grime" transform="translate(0.597004 196.606) scale(0.129145) rotate(-170.117)"/>
-<use href="#grime" transform="translate(-20.7468 199.675) scale(0.118682) rotate(-171.75)"/>
-<use href="#grime" transform="translate(-88.3696 123.995) scale(0.310674) rotate(11.6537)"/>
-</g>
-    </g>
-  </g>
+  <path d="M1460 300 H820 l-130 -130 H-20 M1460 300 H2060 M1460 324 H796 l-130 -130 H-20 M1460 324 H2060 M1460 348 H772 l-130 -130 H-20 M1460 348 H2060 M1460 372 H748 l-130 -130 H-20 M1460 372 H2060 M1460 628 H748 l-130 130 H-20 M1460 628 H2060 M1460 652 H772 l-130 130 H-20 M1460 652 H2060 M1460 676 H796 l-130 130 H-20 M1460 676 H2060 M1460 700 H820 l-130 130 H-20 M1460 700 H2060" transform="translate(0 4)" stroke="#ffffff" stroke-opacity=".06" stroke-width="3" fill="none" stroke-linejoin="round"/>
+  <path d="M1460 300 H820 l-130 -130 H-20 M1460 300 H2060 M1460 324 H796 l-130 -130 H-20 M1460 324 H2060 M1460 348 H772 l-130 -130 H-20 M1460 348 H2060 M1460 372 H748 l-130 -130 H-20 M1460 372 H2060 M1460 628 H748 l-130 130 H-20 M1460 628 H2060 M1460 652 H772 l-130 130 H-20 M1460 652 H2060 M1460 676 H796 l-130 130 H-20 M1460 676 H2060 M1460 700 H820 l-130 130 H-20 M1460 700 H2060" stroke="#0b0b0a" stroke-width="7" fill="none" stroke-linejoin="round"/>
   </g>
   <g transform="translate(5000 0) scale(-1 1)">
   <!-- traces: engraved grooves, each a dark cut with a faint lit lip under it -->
-  <path d="M1060 300 H820 l-130 -130 H-20 M1460 300 H2060 M1060 324 H796 l-130 -130 H-20 M1460 324 H2060 M1060 348 H772 l-130 -130 H-20 M1460 348 H2060 M1060 372 H748 l-130 -130 H-20 M1460 372 H2060 M1060 628 H748 l-130 130 H-20 M1460 628 H2060 M1060 652 H772 l-130 130 H-20 M1460 652 H2060 M1060 676 H796 l-130 130 H-20 M1460 676 H2060 M1060 700 H820 l-130 130 H-20 M1460 700 H2060" transform="translate(0 4)" stroke="#ffffff" stroke-opacity=".06" stroke-width="3" fill="none" stroke-linejoin="round"/>
-  <path d="M1060 300 H820 l-130 -130 H-20 M1460 300 H2060 M1060 324 H796 l-130 -130 H-20 M1460 324 H2060 M1060 348 H772 l-130 -130 H-20 M1460 348 H2060 M1060 372 H748 l-130 -130 H-20 M1460 372 H2060 M1060 628 H748 l-130 130 H-20 M1460 628 H2060 M1060 652 H772 l-130 130 H-20 M1460 652 H2060 M1060 676 H796 l-130 130 H-20 M1460 676 H2060 M1060 700 H820 l-130 130 H-20 M1460 700 H2060" stroke="#0b0b0a" stroke-width="7" fill="none" stroke-linejoin="round"/>
-  <g fill="#3a3934"><rect x="1044" y="294" width="16" height="12" rx="2"/><rect x="1460" y="294" width="16" height="12" rx="2"/><rect x="1044" y="318" width="16" height="12" rx="2"/><rect x="1460" y="318" width="16" height="12" rx="2"/><rect x="1044" y="342" width="16" height="12" rx="2"/><rect x="1460" y="342" width="16" height="12" rx="2"/><rect x="1044" y="366" width="16" height="12" rx="2"/><rect x="1460" y="366" width="16" height="12" rx="2"/><rect x="1044" y="622" width="16" height="12" rx="2"/><rect x="1460" y="622" width="16" height="12" rx="2"/><rect x="1044" y="646" width="16" height="12" rx="2"/><rect x="1460" y="646" width="16" height="12" rx="2"/><rect x="1044" y="670" width="16" height="12" rx="2"/><rect x="1460" y="670" width="16" height="12" rx="2"/><rect x="1044" y="694" width="16" height="12" rx="2"/><rect x="1460" y="694" width="16" height="12" rx="2"/></g>
-  <!-- the module -->
-  <g transform="translate(1060 170)">
-    <rect width="400" height="660" rx="36" fill="url(#plate)"/>
-    <rect x="1.5" y="1.5" width="397" height="657" rx="34.5" stroke="#fff" stroke-opacity=".1" stroke-width="3" fill="none"/>
-    <g filter="url(#inset)">
-      <rect x="34" y="34" width="332" height="592" rx="18" fill="url(#plate)"/>
-      <rect x="34" y="34" width="332" height="592" rx="18" fill="#000" fill-opacity=".2"/>
-    </g>
-    <rect x="31" y="31" width="338" height="598" rx="21" stroke="#000" stroke-opacity=".4" stroke-width="5" fill="none"/>
-    <g clip-path="url(#module)">
-      <g opacity=".1" fill="#3A3A34" transform="translate(0 0) scale(1.92)">
-<use href="#grime" transform="translate(274.556 -24.292) scale(0.227498) rotate(113.392)"/>
-<use href="#grime" transform="translate(176.98 21.4324) scale(0.117175) rotate(-86.5591)"/>
-<use href="#grime" transform="translate(173.77 -21.8508) scale(0.132061) rotate(36.9579)"/>
-<use href="#grime" transform="translate(171.101 39.2765) scale(0.126845) rotate(-165.038)"/>
-<use href="#grime" transform="translate(121.83 45.7118) scale(0.126004) rotate(-106.295)"/>
-<use href="#grime" transform="translate(186.426 43.5039) scale(0.312394) rotate(133.106)"/>
-<use href="#grime" transform="translate(50.0585 56.6231) scale(0.22866) rotate(-15.375)"/>
-<use href="#grime" transform="translate(30.8084 143.748) scale(0.24015) rotate(-104.483)"/>
-<use href="#grime" transform="translate(63.2799 44.2791) scale(0.157394) rotate(87.5537)"/>
-<use href="#grime" transform="translate(-10.8298 53.6207) scale(0.181921) rotate(-60.2083)"/>
-<use href="#grime" transform="translate(-25.7963 -21.381) scale(0.253246) rotate(24.5339)"/>
-<use href="#grime" transform="translate(-80.6836 59.1933) scale(0.204352) rotate(-42.1251)"/>
-</g><g opacity=".1" fill="#141010" transform="translate(0 0) scale(1.92)">
-<use href="#grime" transform="translate(290.564 137.572) scale(0.210137) rotate(-178.526)"/>
-<use href="#grime" transform="translate(160.928 158.772) scale(0.312756) rotate(-89.2073)"/>
-<use href="#grime" transform="translate(174.8 158.692) scale(0.118641) rotate(-104.292)"/>
-<use href="#grime" transform="translate(224.661 194.201) scale(0.195494) rotate(179.178)"/>
-<use href="#grime" transform="translate(134.332 178.062) scale(0.183099) rotate(-32.5024)"/>
-<use href="#grime" transform="translate(201.64 156.232) scale(0.30582) rotate(110.721)"/>
-<use href="#grime" transform="translate(119.842 232.417) scale(0.204734) rotate(-165.211)"/>
-<use href="#grime" transform="translate(32.2319 261.787) scale(0.253731) rotate(-102.704)"/>
-<use href="#grime" transform="translate(13.5661 238.47) scale(0.205242) rotate(-109.993)"/>
-<use href="#grime" transform="translate(4.78041 217.479) scale(0.170047) rotate(-130.732)"/>
-<use href="#grime" transform="translate(0.597004 196.606) scale(0.129145) rotate(-170.117)"/>
-<use href="#grime" transform="translate(-20.7468 199.675) scale(0.118682) rotate(-171.75)"/>
-<use href="#grime" transform="translate(-88.3696 123.995) scale(0.310674) rotate(11.6537)"/>
-</g><g opacity=".1" fill="#3A3A34" transform="translate(0 260) scale(1.92)">
-<use href="#grime" transform="translate(274.556 -24.292) scale(0.227498) rotate(113.392)"/>
-<use href="#grime" transform="translate(176.98 21.4324) scale(0.117175) rotate(-86.5591)"/>
-<use href="#grime" transform="translate(173.77 -21.8508) scale(0.132061) rotate(36.9579)"/>
-<use href="#grime" transform="translate(171.101 39.2765) scale(0.126845) rotate(-165.038)"/>
-<use href="#grime" transform="translate(121.83 45.7118) scale(0.126004) rotate(-106.295)"/>
-<use href="#grime" transform="translate(186.426 43.5039) scale(0.312394) rotate(133.106)"/>
-<use href="#grime" transform="translate(50.0585 56.6231) scale(0.22866) rotate(-15.375)"/>
-<use href="#grime" transform="translate(30.8084 143.748) scale(0.24015) rotate(-104.483)"/>
-<use href="#grime" transform="translate(63.2799 44.2791) scale(0.157394) rotate(87.5537)"/>
-<use href="#grime" transform="translate(-10.8298 53.6207) scale(0.181921) rotate(-60.2083)"/>
-<use href="#grime" transform="translate(-25.7963 -21.381) scale(0.253246) rotate(24.5339)"/>
-<use href="#grime" transform="translate(-80.6836 59.1933) scale(0.204352) rotate(-42.1251)"/>
-</g><g opacity=".1" fill="#141010" transform="translate(0 260) scale(1.92)">
-<use href="#grime" transform="translate(290.564 137.572) scale(0.210137) rotate(-178.526)"/>
-<use href="#grime" transform="translate(160.928 158.772) scale(0.312756) rotate(-89.2073)"/>
-<use href="#grime" transform="translate(174.8 158.692) scale(0.118641) rotate(-104.292)"/>
-<use href="#grime" transform="translate(224.661 194.201) scale(0.195494) rotate(179.178)"/>
-<use href="#grime" transform="translate(134.332 178.062) scale(0.183099) rotate(-32.5024)"/>
-<use href="#grime" transform="translate(201.64 156.232) scale(0.30582) rotate(110.721)"/>
-<use href="#grime" transform="translate(119.842 232.417) scale(0.204734) rotate(-165.211)"/>
-<use href="#grime" transform="translate(32.2319 261.787) scale(0.253731) rotate(-102.704)"/>
-<use href="#grime" transform="translate(13.5661 238.47) scale(0.205242) rotate(-109.993)"/>
-<use href="#grime" transform="translate(4.78041 217.479) scale(0.170047) rotate(-130.732)"/>
-<use href="#grime" transform="translate(0.597004 196.606) scale(0.129145) rotate(-170.117)"/>
-<use href="#grime" transform="translate(-20.7468 199.675) scale(0.118682) rotate(-171.75)"/>
-<use href="#grime" transform="translate(-88.3696 123.995) scale(0.310674) rotate(11.6537)"/>
-</g>
-    </g>
-  </g>
+  <path d="M1460 300 H820 l-130 -130 H-20 M1460 300 H2060 M1460 324 H796 l-130 -130 H-20 M1460 324 H2060 M1460 348 H772 l-130 -130 H-20 M1460 348 H2060 M1460 372 H748 l-130 -130 H-20 M1460 372 H2060 M1460 628 H748 l-130 130 H-20 M1460 628 H2060 M1460 652 H772 l-130 130 H-20 M1460 652 H2060 M1460 676 H796 l-130 130 H-20 M1460 676 H2060 M1460 700 H820 l-130 130 H-20 M1460 700 H2060" transform="translate(0 4)" stroke="#ffffff" stroke-opacity=".06" stroke-width="3" fill="none" stroke-linejoin="round"/>
+  <path d="M1460 300 H820 l-130 -130 H-20 M1460 300 H2060 M1460 324 H796 l-130 -130 H-20 M1460 324 H2060 M1460 348 H772 l-130 -130 H-20 M1460 348 H2060 M1460 372 H748 l-130 -130 H-20 M1460 372 H2060 M1460 628 H748 l-130 130 H-20 M1460 628 H2060 M1460 652 H772 l-130 130 H-20 M1460 652 H2060 M1460 676 H796 l-130 130 H-20 M1460 676 H2060 M1460 700 H820 l-130 130 H-20 M1460 700 H2060" stroke="#0b0b0a" stroke-width="7" fill="none" stroke-linejoin="round"/>
   </g>
 </svg>

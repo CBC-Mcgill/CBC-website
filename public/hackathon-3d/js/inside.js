@@ -60,7 +60,26 @@ function stackSticks() {
 	const view = window.innerHeight;
 	for (const stick of sticks) stick.classList.toggle("is-seated", stick.getBoundingClientRect().top < view * 0.8);
 }
-const layoutTracks = stackSticks;
+// A sticky stick lets go once the bank's end reaches the bottom of its margin box. Each stick but the last gets a
+// bottom margin (--release, cancelled by the next stick's negative top margin, so the spacing is unchanged) that makes
+// it let go at the moment the last stick settles into its slot. The whole stack then scrolls away together instead of
+// the last stick riding up over the others.
+function releaseTogether() {
+	if (!sticks.length) return;
+	for (const stick of sticks) stick.style.removeProperty("--release");
+	const last = sticks[sticks.length - 1];
+	const endOf = (stick) => parseFloat(getComputedStyle(stick).top) + stick.offsetHeight;
+	const end = endOf(last);
+	sticks.slice(0, -1).forEach((stick, i) => {
+		const release = Math.max(0, end - endOf(stick));
+		stick.style.setProperty("--release", `${release}px`);
+		sticks[i + 1].style.setProperty("--release-prev", `${release}px`);
+	});
+}
+const layoutTracks = () => { releaseTogether(); stackSticks(); };
+const stickWatcher = new ResizeObserver(releaseTogether);
+for (const stick of sticks) stickWatcher.observe(stick);
+
 
 let queued = 0;
 const onScroll = () => {
@@ -84,6 +103,7 @@ reducedMotion.addEventListener("change", layoutTracks);
 (window.__hackathonCleanups ??= []).push(() => {
 	cancelAnimationFrame(queued);
 	teamWatcher.disconnect();
+	stickWatcher.disconnect();
 	window.removeEventListener("scroll", onScroll);
 	window.removeEventListener("resize", layoutTracks);
 	reducedMotion.removeEventListener("change", layoutTracks);

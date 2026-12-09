@@ -151,8 +151,8 @@
 /* ---------------------------------------------------------------- About: the Claude processor (inside-cpu.js) */
 /* A dark logic board, like the inside of a laptop, drawn the way the cover SVGs are: warm charcoal plates lit from
    the top, a faint white edge, and recessed panels with soft inner shadows. The processor sits in a recessed bay at
-   the top with its modules and traces either side (board-art.svg); the text is in a second recess under it, joined
-   by a run of gold pins. Fills are flat or plain top-to-bottom gradients with rounded corners, which the dive
+   the top with its modules and traces either side (board-art.svg); brass pins hang from its bottom bar, and the text
+   floats on the page under them. Fills are flat or plain top-to-bottom gradients with rounded corners, which the dive
    snapshot (dive.js) knows how to redraw, shadows included. */
 .hk .about.logic { overflow: clip; background: var(--screen); --open: 1; --lift: 1; --swing: 1; --reveal: 1; }
 .hk .about-body { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: max(100svh, 25rem); padding-block: clamp(2.5rem, 7svh, 5rem); box-sizing: border-box; }
@@ -164,17 +164,40 @@
 	background: var(--plate); border: 1px solid #ffffff1a; border-radius: clamp(14px, 2vw, 22px);
 	box-shadow: 0 12px 30px #0000005a;
 }
-/* the two recesses: a dark rim, and shadow along the top and right of the inside, as on the cover's panel */
-.hk .bay, .hk .about-text {
+/* the recess: a dark rim, and shadow along the top and right of the inside, as on the cover's panel */
+.hk .bay {
 	background: var(--recess); border: 2px solid #00000066; border-radius: clamp(8px, 1.2vw, 14px);
 	box-shadow: inset 4px 0 8px #00000040, inset -4px -6px 8px #00000040;
 }
-.hk .bay { position: relative; display: grid; place-items: center; overflow: clip; padding-block: clamp(1.75rem, 5svh, 3rem); }
-.hk .bay .mount { position: absolute; width: clamp(14px, 1.8vw, 20px); height: auto; }
-.hk .mount.tl { top: 12px; left: 12px; } .hk .mount.tr { top: 12px; right: 12px; }
-.hk .mount.bl { bottom: 12px; left: 12px; } .hk .mount.br { bottom: 12px; right: 12px; }
-.hk .board-bus { display: block; width: clamp(8rem, 22%, 12rem); height: auto; margin: 0 0 0 clamp(1.25rem, 4vw, 2.5rem); }
-.hk .about-text { padding: clamp(1rem, 2.5vw, 1.75rem) clamp(1rem, 3vw, 2.25rem) clamp(1.25rem, 3vw, 2rem); text-align: left; }
+/* the bay's frame, in the units of the bar art (1039 wide): --u is one of them (the board's inside is the bars' full
+   width), so every bar, port, rail and the pins keep the proportions of the SVGs at any width. The bars sit over the bay's edges; the ports stand 12 up out of the top bar,
+   the bottom bar's notch hangs 33 below the bay, and the rails run under both bars so the corners join. */
+/* no plate round the frame: the bars are the board's edge */
+.hk .board { container-type: inline-size; padding: 0; background: none; border: 0; box-shadow: none; }
+.hk .board > * { --u: calc(100cqw / 1039); --bar: calc(var(--u) * 33); }
+.hk .bay-frame { position: relative; }
+.hk .bay { position: relative; display: grid; place-items: center; overflow: clip; border-radius: calc(var(--u) * 14); padding-block: calc(var(--u) * 70 + clamp(1rem, 4svh, 2.5rem)) calc(var(--bar) + clamp(1.5rem, 5svh, 3rem)); }
+/* grime on the bay floor, under everything in it */
+.hk .bay .bay-texture { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: .45; pointer-events: none; }
+/* one shadow for the whole frame, so the corners where the bars meet the rails cast it as one piece */
+.hk .frame-bars { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 6px 9px #0008); }
+/* a screw through each corner, where a bar crosses a rail */
+.hk .frame-bars .mount { --at: calc(var(--bar) / 2 - var(--u) * 10); width: calc(var(--u) * 20); height: calc(var(--u) * 20); }
+.hk .mount.tl { top: var(--at); left: var(--at); } .hk .mount.tr { top: var(--at); right: var(--at); }
+.hk .mount.bl { bottom: var(--at); left: var(--at); } .hk .mount.br { bottom: var(--at); right: var(--at); }
+.hk .frame-bars img { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
+.hk .frame-bars .rail { top: 0; bottom: 0; width: var(--bar); height: 100%; border-radius: calc(var(--u) * 14); }
+.hk .rail.left { left: 0; } .hk .rail.right { right: 0; }
+/* the outer corners are rounded: the top bar's by its box, the bottom bar's in its SVG */
+.hk .bar-top { top: 0; left: 0; width: 100%; height: var(--bar); border-radius: calc(var(--u) * 14) calc(var(--u) * 14) 0 0; }
+.hk .bar-bottom { bottom: calc(var(--bar) * -1); left: 0; width: 100%; height: calc(var(--u) * 66); }
+.hk .port { top: calc(var(--u) * -12); width: calc(var(--u) * 140); height: calc(var(--u) * 82); }
+.hk .port.one { left: calc(var(--u) * 247); } .hk .port.two { left: calc(var(--u) * 654); }
+.hk .bar-clip { bottom: var(--bar); left: calc(var(--u) * 850); width: calc(var(--u) * 99); height: calc(var(--u) * 86); }
+/* brass header pins hang from the bottom bar, left of its notch (which starts 259 along) */
+.hk .frame-bars .pins { top: 100%; left: calc(var(--u) * 44); width: calc(var(--u) * 200); height: auto; }
+/* no panel: the text floats on the page, clear of the pins (about 6% of the column deep) */
+.hk .about-text { margin-top: calc(6% + clamp(1.75rem, 4vw, 3.5rem)); padding-inline: clamp(.75rem, 4.5%, 3.5rem); text-align: left; }
 .hk .logic h2 { max-width: 15em; font-size: clamp(2rem, min(4.2vw, 6svh), 3.25rem); font-weight: 500; line-height: 1.05; color: #f4efe8; }
 .hk .logic-copy { margin-top: var(--head-gap); max-width: 40rem; color: #c9c6c1; font-size: clamp(1rem, 1.4vw, 1.125rem); line-height: 1.6; text-wrap: pretty; }
 .hk .logic-copy strong { font-weight: 600; color: #f4efe8; }
@@ -238,9 +261,22 @@
 .hk .section-head p { margin-top: var(--head-gap); max-width: 40rem; font-size: clamp(1rem, 1.4vw, 1.125rem); line-height: 1.6; color: #c9c6c1; }
 /* the notice: a square brand-yellow plate plugged in at its left like a part on a board: a dark connector block with
    gold pins running out of it into the panel */
+/* It is built like a track RAM stick: a rusty ochre board (ram/grime.svg blended hard-light over the paint) with a
+   painted plate set into it, a small screw in each of the plate's corners. */
 .hk .section-head .notice {
-	position: relative; margin: 1.25rem 0 0 10px; padding: .75rem 1.25rem .75rem 2.5rem; font-size: .9375rem; line-height: 1.5; color: #1c1405;
-	background: linear-gradient(#141416 0 0) 0 0 / 1.25rem 100% no-repeat, var(--marigold, #ffc928);
+	--shell: #84601c;
+	position: relative; isolation: isolate; margin: 1.25rem 0 0 10px; padding: 1rem 1.75rem 1rem 3.1rem; font-size: .9375rem; line-height: 1.5; color: #f6ece0; text-shadow: 0 1px 2px #0d0503b3;
+	border-radius: 0 5px 5px 0;
+	background: linear-gradient(#141416 0 0) 0 0 / 1.25rem 100% no-repeat, url("/hackathon-3d/assets/ram/grime.svg") center / 100% 100%, linear-gradient(#0000002e, #00000073), var(--shell);
+	background-blend-mode: normal, hard-light, normal, normal;
+	box-shadow: inset 0 2px 0 color-mix(in srgb, var(--shell), #ffb070 45%), inset 0 0 0 1px #0006, inset 0 0 16px #120603b3;
+}
+.hk .section-head .notice::after {
+	content: ""; position: absolute; inset: 6px 8px 6px calc(1.25rem + 7px); z-index: -1; border-radius: 4px; border: 1px solid #0000008c;
+	--screw: url("/hackathon-3d/assets/ram/screw.svg");
+	background: var(--screw) left 5px top 5px / 9px no-repeat, var(--screw) right 5px top 5px / 9px no-repeat, var(--screw) left 5px bottom 5px / 9px no-repeat, var(--screw) right 5px bottom 5px / 9px no-repeat,
+		radial-gradient(120% 90% at 20% 0, #ffffff17, #fff0 60%), color-mix(in srgb, var(--shell), #0000 30%);
+	box-shadow: inset 0 1px 0 #ffffff26, inset 0 0 12px #0000004d, 0 2px 4px #0000008c;
 }
 .hk .section-head .notice::before {
 	content: ""; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 10px;
@@ -254,7 +290,11 @@
 .hk .machine > section.tracks { padding-block: clamp(5rem, 9vw, 8rem) clamp(3rem, 6vw, 5rem); }
 .hk .inside .bank { --peek: 40px; display: grid; gap: clamp(1.5rem, 4svh, 2.5rem); width: 100%; padding-bottom: 12svh; }
 
-.hk .ram { position: sticky; top: calc(var(--header-h) + 1.5rem + var(--i, 0) * var(--peek)); filter: drop-shadow(0 -6px 14px #0009) drop-shadow(0 8px 8px #0008); }
+.hk .ram {
+	position: sticky; top: calc(var(--header-h) + 1.5rem + var(--i, 0) * var(--peek)); filter: drop-shadow(0 -6px 14px #0009) drop-shadow(0 8px 8px #0008);
+	/* inside.js: --release lets every stick go when the last one settles, so the stack scrolls away as one */
+	margin-top: calc(var(--release-prev, 0px) * -1); margin-bottom: var(--release, 0px);
+}
 .hk .bank > .ram:nth-child(2) { --i: 1; } .hk .bank > .ram:nth-child(3) { --i: 2; } .hk .bank > .ram:nth-child(4) { --i: 3; }
 /* the light bar along the top edge: frosted, with its colours drifting sideways */
 .hk .rgb { position: relative; height: 14px; margin-inline: 22px; overflow: hidden; border-radius: 9px 9px 0 0; background: #4a3a36; }
@@ -263,38 +303,70 @@
 .hk .ram.is-seated .rgb i { opacity: 1; animation: drift 7s linear infinite; }
 @keyframes drift { to { translate: -50% 0; } }
 /* the glow the bar throws upwards */
-.hk .ram::before { content: ""; position: absolute; left: 30px; right: 30px; top: -6px; height: 18px; background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3)); filter: blur(11px); opacity: 0; transition: opacity .35s; }
-.hk .ram.is-seated::before { opacity: .75; }
+.hk .ram::before { content: ""; position: absolute; left: 22%; right: 22%; top: -6px; height: 18px; background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3)); filter: blur(11px); mix-blend-mode: hard-light; opacity: 0; transition: opacity .35s; }
+.hk .ram.is-seated::before { opacity: .375; }
 .hk .ram-health { --c1: #ff3b5c; --c2: #ff9a3d; --c3: #ff5fc4; }
 .hk .ram-mind { --c1: #8a4dff; --c2: #ff5fd2; --c3: #3fd0ff; }
 .hk .ram-learning { --c1: #ffd22e; --c2: #3fd8ff; --c3: #ff7a3d; }
 .hk .ram-creative { --c1: #20e6b0; --c2: #d8f53d; --c3: #3d9bff; }
 
-/* the heat spreader: a plain plate */
+/* the stick: a rusty outer board (the paint, --shell, darkened, with ram/grime.svg blended over it hard-light like
+   the CPU bay's bars), with latch notches bitten out of both sides. On it sits a painted plate (.ram-plate, the same
+   grime laid on soft-light) with a corroded screw in each corner, three status lights, and the art window set into
+   it. Moss creeps over two corners. */
 .hk .ram-body {
-	position: relative; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2.5rem);
-	min-height: clamp(150px, 20svh, 200px); padding: clamp(1.25rem, 3svh, 1.75rem) clamp(1.25rem, 2.5vw, 1.75rem) clamp(1.25rem, 3svh, 1.75rem) clamp(1.5rem, 3vw, 2.25rem);
-	color: #fff7ea; border-radius: 8px 8px 3px 3px;
-	background: linear-gradient(115deg, #ffffff2e, #fff0 32%, #0000 62%, #0000004d), var(--shell);
-	box-shadow: inset 0 2px 0 #ffffff59, inset 0 -3px 0 #00000040;
+	--notch: 8px; --pad-l: clamp(2rem, 3.4vw, 2.75rem); --pad-r: clamp(1.75rem, 3vw, 2.4rem); --gap: clamp(1.25rem, 3vw, 2.5rem);
+	position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--gap);
+	min-height: clamp(150px, 20svh, 200px); padding: clamp(1.75rem, 3.6svh, 2.25rem) var(--pad-r) clamp(1.75rem, 3.6svh, 2.25rem) var(--pad-l);
+	color: #f6ece0; border-radius: 6px 6px 2px 2px;
+	background: linear-gradient(#0000002e, #00000073), var(--shell);
+	box-shadow: inset 0 2px 0 color-mix(in srgb, var(--shell), #ffb070 45%), inset 0 0 0 1px #0006, inset 0 0 22px #120603b3;
+	--m-l: radial-gradient(circle var(--notch) at 0 55%, #0000 96%, #000) top left / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 0 45%, #0000 96%, #000) bottom left / 51% 51% no-repeat;
+	--m-r: radial-gradient(circle var(--notch) at 100% 55%, #0000 96%, #000) top right / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 100% 45%, #0000 96%, #000) bottom right / 51% 51% no-repeat;
+	-webkit-mask: var(--m-l), var(--m-r); mask: var(--m-l), var(--m-r);
 }
-.hk .ram-text { align-self: center; min-width: 0; text-shadow: 0 1px 2px #1a070880; }
+.hk .ram-body::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; background: url("/hackathon-3d/assets/ram/grime.svg") center / 100% 100%; mix-blend-mode: hard-light; opacity: 1; pointer-events: none; }
+.hk .ram-wear { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.hk .ram-plate {
+	position: absolute; inset: 12px 16px 11px 18px; border-radius: 5px; border: 1px solid #0000008c;
+	isolation: isolate; background: radial-gradient(120% 90% at 20% 0, #ffffff14, #fff0 60%), linear-gradient(#fff0 40%, #00000038), var(--shell);
+	box-shadow: inset 0 1px 0 #ffffff26, inset 0 0 18px #0000004d, 0 2px 5px #0000008c;
+}
+.hk .ram-plate::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: url("/hackathon-3d/assets/ram/grime.svg") center / 100% 100%; mix-blend-mode: soft-light; opacity: .55; }
+.hk .ram-wear img { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
+.hk .ram-wear .moss { opacity: .9; }
+.hk .ram-wear .moss.tl { top: 0; left: 0; width: clamp(130px, 17%, 200px); height: auto; }
+.hk .ram-wear .moss.br { right: 0; bottom: 0; width: clamp(130px, 17%, 200px); height: auto; opacity: .6; }
+.hk .ram-wear .screw { width: 11px; height: 11px; filter: brightness(.7) drop-shadow(0 1px 1px #0008); }
+.hk .screw.tl { top: 18px; left: 24px; } .hk .screw.tr { top: 18px; right: 22px; }
+.hk .screw.bl { bottom: 17px; left: 24px; } .hk .screw.br { bottom: 17px; right: 22px; }
+/* three status lights at the top of the plate, just left of the art window */
+.hk .ram-wear .dots { position: absolute; top: 20px; right: calc(var(--pad-r) + (100% - var(--pad-l) - var(--pad-r) - var(--gap)) / 2.6 + 14px); display: flex; gap: 6px; }
+.hk .ram-wear .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--d, #888); box-shadow: inset 0 -1px 1px #0006, 0 0 6px color-mix(in srgb, var(--d, #888), #0000 40%); }
+.hk .ram-wear .dots i:nth-child(1) { --d: var(--d1); } .hk .ram-wear .dots i:nth-child(2) { --d: var(--d2); } .hk .ram-wear .dots i:nth-child(3) { --d: var(--d3); }
+.hk .ram-health { --d1: #f0a040; --d2: #e5553a; --d3: #8a6a3a; }
+.hk .ram-mind { --d1: #a678c8; --d2: #d870b8; --d3: #7a8a3a; }
+.hk .ram-learning { --d1: #f2c84a; --d2: #e88a3a; --d3: #7a8a3a; }
+.hk .ram-creative { --d1: #5fd0b0; --d2: #d8e05a; --d3: #8a6a3a; }
+.hk .ram-text { position: relative; align-self: center; min-width: 0; text-shadow: 0 1px 2px #0d0503b3; }
 .hk .inside .ram h3 { font-size: 22px; line-height: 1.2; }
 .hk .ram p { margin-top: .6rem; font-size: 1rem; line-height: 1.45; }
 .hk .inside .ram ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1rem; }
-.hk .ram ul li { padding: .3rem .8rem .35rem; font-size: .875rem; line-height: 1.4; background: #00000033; border-radius: 999px; }
-.hk .ram-learning .ram-body { color: #26130b; }
-.hk .ram-learning .ram-text { text-shadow: none; }
-.hk .ram-learning ul li { background: #fff6dc99; }
-/* the window on the right: a colourful scene with that track's Claw'd in it, in one thin dark frame */
-.hk .ram-art { position: relative; overflow: hidden; border-radius: 6px; border: 2px solid #00000080; }
-.hk .scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hk .ram ul li { padding: .3rem .85rem .35rem; font-size: .875rem; line-height: 1.4; color: #eee2d6; background: #0000004d; border: 1px solid #ffffff14; border-radius: 999px; box-shadow: inset 0 1px 2px #0006; }
+/* the window on the right: a colourful scene with that track's Claw'd in it, set into the plate in a dark bezel */
+.hk .ram-art { position: relative; overflow: hidden; border-radius: 10px; border: 5px solid #1a100c; box-shadow: 0 0 0 1px #ffffff1a, 0 0 0 3px #0000004d, inset 0 0 14px #000a; }
+.hk .scene { position: absolute; inset: 0; width: 100%; height: 100%; filter: saturate(.75) brightness(.88); }
 .hk .ram-art .sprite { --px: clamp(3px, .5svh, 4px); position: absolute; bottom: 2px; left: 68%; translate: -50% 0; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px #fff8); }
-/* gold edge contacts, split by the key notch */
-.hk .contacts { display: flex; justify-content: center; gap: 12px; height: 11px; margin-inline: 26px; }
-.hk .contacts i { background: repeating-linear-gradient(90deg, #f6cf7e 0 5px, #a8722c 5px 6px, #1d100c 6px 9px); border-top: 2px solid #12302a; }
-.hk .contacts i:first-child { flex: 11; }
-.hk .contacts i:last-child { flex: 9; }
+/* the board edge under the stick: a full row of gold contact fingers, split near the middle by the key notch */
+.hk .contacts { display: flex; justify-content: center; gap: 18px; height: 20px; margin-inline: 14px; }
+.hk .contacts i {
+	position: relative; border-radius: 0 0 2px 2px; background:
+		repeating-linear-gradient(90deg, #0000 0 1px, #5e3f12 1px 2px, #c99a4a 2px 3px, #ecc982 3px 4px, #b8873a 4px 6px, #6e4a16 6px 7px, #0000 7px 9px) 0 3px / 100% 16px no-repeat,
+		linear-gradient(color-mix(in srgb, var(--shell), #000 55%), #0d0805);
+	box-shadow: inset 0 3px 3px #0009;
+}
+.hk .contacts i:first-child { flex: 10; }
+.hk .contacts i:last-child { flex: 11; }
 
 /* ---------------------------------------------------------------- Last year: counters, display, hatches */
 .hk .inside .readouts { display: flex; justify-content: center; gap: 1rem; width: fit-content; margin: 0 auto; }
@@ -439,7 +511,9 @@
 	.hk .bay-tray { margin-inline: 18px; }
 }
 @media (max-width: 620px) {
-	.hk .ram-body { grid-template-columns: minmax(0, 1fr); padding: 20px 20px 18px; }
+	.hk .ram-body { grid-template-columns: minmax(0, 1fr); padding: 34px 26px 28px; }
+	.hk .ram-wear .dots { top: 16px; right: 40px; }
+	.hk .ram-wear .moss.tl { width: 120px; } .hk .ram-wear .moss.br { width: 120px; }
 	.hk .inside .bank { --peek: 30px; }
 	.hk .ram-art { order: -1; height: 140px; }
 	.hk .inside .ram h3 { font-size: 16.5px; }

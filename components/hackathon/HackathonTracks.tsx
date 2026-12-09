@@ -1,4 +1,24 @@
+/* eslint-disable @next/next/no-img-element -- layered SVG art positioned by CSS, not photos for next/image */
 import type { CSSProperties } from "react";
+
+// The weathering on each stick, drawn like the CPU board's grime (public/hackathon-3d/assets/ram): a rusty outer board
+// with a painted plate inset on it, moss on two corners, a corroded screw in each corner of the plate and three
+// status lights.
+const ART = "/hackathon-3d/assets/ram";
+
+function RamWear() {
+  return (
+    <div className="ram-wear" aria-hidden="true">
+      <div className="ram-plate"></div>
+      <img className="moss tl" src={`${ART}/moss-top-left.svg`} alt="" />
+      <img className="moss br" src={`${ART}/moss-bottom-right.svg`} alt="" />
+      {["tl", "tr", "bl", "br"].map((c) => (
+        <img key={c} className={`screw ${c}`} src={`${ART}/screw.svg`} alt="" />
+      ))}
+      <span className="dots"><i></i><i></i><i></i></span>
+    </div>
+  );
+}
 
 export function HackathonTracks() {
   return (
@@ -10,9 +30,10 @@ export function HackathonTracks() {
           <p className="notice"><strong>Not confirmed yet.</strong> The four below are last year’s tracks. The 2027 tracks will be announced closer to the event.</p>
         </div>
         <ul className="bank">
-          <li className="ram ram-health" style={{ "--shell": "#c63d45" } as CSSProperties}>
+          <li className="ram ram-health" style={{ "--shell": "#6e2a22" } as CSSProperties}>
             <div className="rgb" aria-hidden="true"><i></i></div>
             <div className="ram-body">
+              <RamWear />
               <div className="ram-text">
                 <h3>Biology and Physical Health</h3>
                 <p>Care is expensive, and medical knowledge hides behind jargon and paywalls.</p>
@@ -25,9 +46,10 @@ export function HackathonTracks() {
             </div>
             <div className="contacts" aria-hidden="true"><i></i><i></i></div>
           </li>
-          <li className="ram ram-mind" style={{ "--shell": "#6a3fa8" } as CSSProperties}>
+          <li className="ram ram-mind" style={{ "--shell": "#4b2f60" } as CSSProperties}>
             <div className="rgb" aria-hidden="true"><i></i></div>
             <div className="ram-body">
+              <RamWear />
               <div className="ram-text">
                 <h3>Neuroscience and Mental Health</h3>
                 <p>Too few therapists, plus stigma, cost and distance in the way of care.</p>
@@ -40,9 +62,10 @@ export function HackathonTracks() {
             </div>
             <div className="contacts" aria-hidden="true"><i></i><i></i></div>
           </li>
-          <li className="ram ram-learning" style={{ "--shell": "#c98a14" } as CSSProperties}>
+          <li className="ram ram-learning" style={{ "--shell": "#7c5a1a" } as CSSProperties}>
             <div className="rgb" aria-hidden="true"><i></i></div>
             <div className="ram-body">
+              <RamWear />
               <div className="ram-text">
                 <h3>Economic Empowerment and Education</h3>
                 <p>Access to good education and opportunity is still unequal.</p>
@@ -55,9 +78,10 @@ export function HackathonTracks() {
             </div>
             <div className="contacts" aria-hidden="true"><i></i><i></i></div>
           </li>
-          <li className="ram ram-creative" style={{ "--shell": "#147c72" } as CSSProperties}>
+          <li className="ram ram-creative" style={{ "--shell": "#1f5550" } as CSSProperties}>
             <div className="rgb" aria-hidden="true"><i></i></div>
             <div className="ram-body">
+              <RamWear />
               <div className="ram-text">
                 <h3>Creative Flourishing</h3>
                 <p>As AI takes on routine work, questions of purpose and creativity get urgent.</p>
