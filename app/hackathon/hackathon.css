@@ -296,6 +296,23 @@
 /* Each stick is sticky, a little lower than the one before, so as you scroll the next slides over it and leaves its
    light bar and a sliver of its body showing (--peek). inside.js lights a bar once its stick is on screen. */
 .hk .machine > section.tracks { padding-block: clamp(5rem, 9vw, 8rem) clamp(3rem, 6vw, 5rem); }
+/* the board the sticks plug into: rusted dark steel blue. From the bottom up: the paint, the engraved traces and parts
+   (tracks/traces.svg, a seamless tile), a shadow pooled under the column so the sticks stay the brightest thing, the
+   connectors along the top edge (tracks/connectors.svg, cropped from the middle on narrow screens), then the grime
+   tile (tracks/grime.svg) over everything, like ram/grime.svg on the sticks. A shadow along the top and bottom seats
+   the board in the charcoal page. */
+.hk .machine > section.tracks {
+	--tile: clamp(420px, 42vw, 600px);
+	background:
+		linear-gradient(#000000a6, #0000 2.5rem) top / 100% 3rem no-repeat,
+		linear-gradient(#0000, #000000a6) bottom / 100% 3rem no-repeat,
+		url("/hackathon-3d/assets/tracks/grime.svg") center top / var(--tile) var(--tile) repeat,
+		url("/hackathon-3d/assets/tracks/connectors.svg") top center / max(100%, 1100px) auto no-repeat,
+		radial-gradient(60% 70% at 50% 50%, #04080b99 20%, #0000 100%),
+		url("/hackathon-3d/assets/tracks/traces.svg") center top / var(--tile) var(--tile) repeat,
+		linear-gradient(#182a34, #101d25 40%, #0f1b22);
+	box-shadow: inset 0 1px 0 #9fd0e01f;
+}
 .hk .inside .bank { --peek: 40px; display: grid; gap: clamp(1.5rem, 4svh, 2.5rem); width: 100%; padding-bottom: 12svh; }
 
 .hk .ram {
