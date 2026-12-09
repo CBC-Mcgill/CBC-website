@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 180">
+  <!-- A doodled cat. A paper note taped to the backdrop (site-3d.js). -->
+  <path d="M6 10L152 4L156 168L130 176L120 170L10 174Z" fill="#cfc3a0"/>
+  <ellipse cx="115.2" cy="7" rx="17.9" ry="5.2" fill="#7a5a2c" opacity="0.1"/><ellipse cx="77" cy="87.6" rx="10.2" ry="8.2" fill="#7a5a2c" opacity="0.1"/><ellipse cx="31.2" cy="15" rx="24.6" ry="11.6" fill="#7a5a2c" opacity="0.1"/><ellipse cx="140.8" cy="58.3" rx="24" ry="8.6" fill="#7a5a2c" opacity="0.1"/><ellipse cx="84.2" cy="149.7" rx="20" ry="4.2" fill="#7a5a2c" opacity="0.1"/><ellipse cx="49.7" cy="168.6" rx="26" ry="10.7" fill="#7a5a2c" opacity="0.1"/><ellipse cx="24.7" cy="66.2" rx="24.8" ry="4" fill="#7a5a2c" opacity="0.1"/><ellipse cx="76.5" cy="155.4" rx="21.7" ry="14.9" fill="#7a5a2c" opacity="0.1"/><ellipse cx="93.5" cy="104.7" rx="7.8" ry="10" fill="#7a5a2c" opacity="0.1"/><ellipse cx="134.2" cy="74.3" rx="18.1" ry="11.9" fill="#7a5a2c" opacity="0.1"/>
+  <g fill="none" stroke="#3a3022" stroke-width="4" stroke-linejoin="round">
+    <path d="M40 120V60L56 40L68 58H92L104 40L120 60V120Z"/><path d="M62 84h1M98 84h1" stroke-width="9"/><path d="M74 100l6 6 6-6"/>
+  </g>
+  <rect x="54" y="-4" width="52" height="18" fill="#c9b27a" opacity=".85" transform="rotate(-4 80 4)"/>
+</svg>

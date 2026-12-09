@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 180">
+  <!-- A to-do list, two of four ticked. A paper note taped to the backdrop (site-3d.js). -->
+  <path d="M6 10L152 4L156 168L130 176L120 170L10 174Z" fill="#cfc3a0"/>
+  <ellipse cx="25" cy="112.5" rx="13.8" ry="15.1" fill="#7a5a2c" opacity="0.1"/><ellipse cx="71.9" cy="147.4" rx="12.2" ry="12.1" fill="#7a5a2c" opacity="0.1"/><ellipse cx="82.3" cy="13.2" rx="20.8" ry="7.5" fill="#7a5a2c" opacity="0.1"/><ellipse cx="152.8" cy="124.8" rx="8.4" ry="6" fill="#7a5a2c" opacity="0.1"/><ellipse cx="89" cy="79.9" rx="25.6" ry="16.4" fill="#7a5a2c" opacity="0.1"/><ellipse cx="72.6" cy="64.6" rx="19" ry="9.1" fill="#7a5a2c" opacity="0.1"/><ellipse cx="19.9" cy="155" rx="14.4" ry="15.7" fill="#7a5a2c" opacity="0.1"/><ellipse cx="81.8" cy="123.3" rx="25.6" ry="14.4" fill="#7a5a2c" opacity="0.1"/><ellipse cx="44.3" cy="18.7" rx="14.1" ry="20" fill="#7a5a2c" opacity="0.1"/><ellipse cx="64.5" cy="8.6" rx="17.5" ry="16.6" fill="#7a5a2c" opacity="0.1"/>
+  <g fill="none" stroke="#3a3022" stroke-width="3">
+    <rect x="24" y="40" width="16" height="16"/><path d="M26 48l5 5 9-12"/><path d="M52 48H100"/><rect x="24" y="72" width="16" height="16"/><path d="M26 80l5 5 9-12"/><path d="M52 80H117"/><rect x="24" y="104" width="16" height="16"/><path d="M52 112H100"/><rect x="24" y="136" width="16" height="16"/><path d="M52 144H117"/>
+  </g>
+  <rect x="54" y="-4" width="52" height="18" fill="#c9b27a" opacity=".85" transform="rotate(-4 80 4)"/>
+</svg>
