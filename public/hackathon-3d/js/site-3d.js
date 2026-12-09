@@ -92,10 +92,40 @@ function glide(x, stops) {
 }
 // wall light falloff by height (metres): full below `from`, down to `left` (share of the light) above `to`
 const DUSK = { from: 0.1, to: 0.46, left: 0.08 };
+// Terminal skins, for a side-by-side check: ?hero=1 (or nothing) = the original orange terminal, untouched;
+// ?hero=2 = "Overgrown": aged cream shell, olive-brown trim, moss on the tops, light rust, a peeling inventory label;
+// ?hero=3 = "Oxidised": faded sage-putty shell, rusted iron trim, heavy rust and blue-green oxide, a sprayed stencil.
+// Weathering is 2D only (textures in the shader and canvases), no new geometry. The grime is the sections' own
+// ram/grime.svg, laid hard-light over the paint as it is on the RAM sticks; the label carries the sections' moss.
+const SKIN_ID = { 2: 2, 3: 3 }[new URLSearchParams(location.search).get("hero")] || 1;
+const SKINS = {
+	2: {
+		colors: {
+			orange: "#cdbd98", orangeEdge: "#e4d6b4", plum: "#3a3122", lid: "#3b3223", bezel: "#2a251d",
+			cream: "#e3d8bd", keyOrange: "#b5543a", keyPlum: "#3e3a2b", knob: "#1b1a17",
+		},
+		rim: "#e8d9b0",                 // the shell's rim light: pale straw instead of orange
+		water: "#4b5431", warmth: 0.22, // a still olive pond, and a lighter warm grade
+		weather: { grime: 0.85, moss: 0.95, mossBase: 0.9, rust: 0.35, mossA: "#4a5420", mossB: "#7d7838", rustColor: "#7a3d1c" },
+		decal: "label", badge: ["#d8c592", "#8a7346", "#2e2416"], keyDirt: 0.6,
+	},
+	3: {
+		colors: {
+			orange: "#94987c", orangeEdge: "#aeb197", plum: "#4a2c1d", lid: "#5b3824", bezel: "#262320",
+			cream: "#d9d0b6", keyOrange: "#9c3f29", keyPlum: "#3d554e", knob: "#1a1816",
+		},
+		rim: "#d6dccb",
+		water: "#34494a", warmth: 0.12,
+		weather: { grime: 0.8, moss: 0.35, mossBase: 0.45, rust: 0.75, mossA: "#3f4a22", mossB: "#6b6f34", rustColor: "#6e3317", oxide: "#4f7f78" },
+		decal: "stencil", badge: ["#a89878", "#5e4a32", "#1f1812"], keyDirt: 0.9,
+	},
+};
+const SKIN = SKINS[SKIN_ID] || null;
 const COLORS = {
 	orange: "#dc571b", orangeEdge: "#ffb47c", plum: "#4e222d", lid: "#45202a", bezel: "#4a2330",
 	cream: "#eedfcb", keyOrange: "#ef6f22", keyPlum: "#5f2a3e", knob: "#1d1a1c",
 	amber: "#ffb347", amberHot: "#ffd08a",
+	...(SKIN ? SKIN.colors : {}),
 };
 
 /* ------------------------------------------------------------------ stage */
@@ -426,7 +456,8 @@ float cbcBrush() {
 float cbcB = cbcBrush();
 diffuseColor.rgb *= 1.0 + (cbcB - 0.5) * 2.0 * uAmt;
 diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.06, 0.97, 0.9), clamp((cbcB - 0.5) * 3.0, 0.0, 1.0));
-diffuseColor.rgb *= mix(1.0 - uGround, 1.0, smoothstep(0.0, 0.06, vWP.y + 0.04));`)
+diffuseColor.rgb *= mix(1.0 - uGround, 1.0, smoothstep(0.0, 0.06, vWP.y + 0.04));
+// cbc:after-paint`)
 			.replace("#include <opaque_fragment>", `float cbcF = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 3.0);
 outgoingLight += uRim * cbcF;
 #include <opaque_fragment>`);
@@ -435,18 +466,112 @@ outgoingLight += uRim * cbcF;
 	return mat;
 }
 
+/* ------------------------------------------------------------------ weathering (?hero=2|3) */
+// Layered on top of paintify, all in world space so it needs no UVs: the sections' grime (hard-light, triplanar),
+// low rust blooms that gather towards the base, blue-green oxide, moss on the surfaces that face up and creeping up
+// from the foot, and an optional decal projected onto the terminal's right flank (the side the camera opens on).
+const DECAL_RECT = [-0.15, 0.05, -0.03, 0.152];     // world z0, y0, z1, y1 on the right flank (x > 0)
+const STRIPE_RECT = [-0.15, 0.007, 0.15, 0.026];      // world x0, y0, x1, y1 on the front lip under the keys (z > 0.08)
+let weatherTex = null;
+function weatherTextures() {
+	if (weatherTex) return weatherTex;
+	// grime: ram/grime.svg rasterised over neutral grey, so the hard-light blend leaves bare paint alone
+	const c = document.createElement("canvas"); c.width = 1024; c.height = 512;
+	const g = c.getContext("2d");
+	g.fillStyle = "#808080"; g.fillRect(0, 0, c.width, c.height);
+	const grime = tex(c, { srgb: false });
+	grime.wrapS = grime.wrapT = THREE.MirroredRepeatWrapping;    // the sheet is not a tile: mirrored, it repeats without seams
+	const img = new Image();
+	img.onload = () => { g.drawImage(img, 0, 0, c.width, c.height); grime.needsUpdate = true; };
+	img.src = "/hackathon-3d/assets/ram/grime.svg";
+	weatherTex = { grime, decal: SKIN.decal === "label" ? labelDecal() : stencilDecal(), stripe: stripeDecal() };
+	return weatherTex;
+}
+
+function weather(mat, { grime = 1, moss = 1, rust = 1, decal = false, key = "" } = {}) {
+	const w = SKIN.weather, t = weatherTextures();
+	const paint = mat.onBeforeCompile;
+	mat.onBeforeCompile = (sh) => {
+		paint(sh);
+		Object.assign(sh.uniforms, {
+			uGrime: { value: t.grime }, uDecal: { value: t.decal }, uStripe: { value: t.stripe },
+			uStripeRect: { value: new THREE.Vector4(...STRIPE_RECT) },
+			uDecalRect: { value: new THREE.Vector4(...DECAL_RECT) }, uDecalOn: { value: decal ? 1 : 0 },
+			uGrimeAmt: { value: w.grime * grime }, uMossAmt: { value: w.moss * moss }, uMossBase: { value: w.mossBase * moss },
+			uRustAmt: { value: w.rust * rust }, uOxideAmt: { value: w.oxide ? rust : 0 },
+			uMossA: { value: new THREE.Color(w.mossA) }, uMossB: { value: new THREE.Color(w.mossB) },
+			uRustC: { value: new THREE.Color(w.rustColor) }, uOxideC: { value: new THREE.Color(w.oxide || "#000") },
+		});
+		sh.fragmentShader = sh.fragmentShader
+			.replace("#include <common>", `#include <common>
+uniform sampler2D uGrime; uniform sampler2D uDecal; uniform vec4 uDecalRect; uniform float uDecalOn; uniform sampler2D uStripe; uniform vec4 uStripeRect;
+uniform float uGrimeAmt; uniform float uMossAmt; uniform float uMossBase; uniform float uRustAmt; uniform float uOxideAmt;
+uniform vec3 uMossA; uniform vec3 uMossB; uniform vec3 uRustC; uniform vec3 uOxideC;`)
+			.replace("// cbc:after-paint", `{
+	vec3 tw = pow(abs(normalize(vWN)), vec3(4.0)); tw /= (tw.x + tw.y + tw.z);
+	#define CBC_TRI(T, S) (texture2D(T, vWP.zy * (S)) * tw.x + texture2D(T, vWP.xz * (S)) * tw.y + texture2D(T, vWP.xy * (S)) * tw.z)
+	vec3 base = diffuseColor.rgb;
+	// decal on the right flank, under the weathering so the grime and moss run over it
+	if (uDecalOn > 0.5 && vWN.x > 0.6) {
+		vec2 d = (vWP.zy - uDecalRect.xy) / (uDecalRect.zw - uDecalRect.xy);
+		if (d.x > 0.0 && d.x < 1.0 && d.y > 0.0 && d.y < 1.0) {
+			vec4 dc = texture2D(uDecal, vec2(1.0 - d.x, 1.0 - d.y));
+			base = mix(base, dc.rgb, dc.a);
+		}
+	}
+	// a printed stripe across the front lip, the old-computer kind
+	if (uDecalOn > 0.5 && vWN.z > 0.6 && vWP.z > 0.08) {
+		vec2 d = (vWP.xy - uStripeRect.xy) / (uStripeRect.zw - uStripeRect.xy);
+		if (d.x > 0.0 && d.x < 1.0 && d.y > 0.0 && d.y < 1.0) {
+			vec4 sc = texture2D(uStripe, vec2(d.x, 1.0 - d.y));
+			base = mix(base, sc.rgb, sc.a);
+		}
+	}
+	// grime: hard-light, like the RAM sticks
+	vec3 gr = CBC_TRI(uGrime, 5.5).rgb;
+	vec3 hl = mix(2.0 * base * gr, 1.0 - 2.0 * (1.0 - base) * (1.0 - gr), step(0.5, gr));
+	base = mix(base, hl, uGrimeAmt);
+	float nBig = CBC_TRI(uBrush, 1.7).r, nMid = CBC_TRI(uBrush, 5.3).r, nFine = CBC_TRI(uBrush, 17.0).r;
+	float low = 1.0 - smoothstep(0.0, 0.09, vWP.y);
+	// rust blooms: patchy, more of them towards the foot
+	float rth = 0.73 - 0.14 * uRustAmt;
+	float rustM = smoothstep(rth, rth + 0.07, nMid * 0.55 + nFine * 0.45 + low * 0.06 + (nBig - 0.5) * 0.2) * min(1.0, uRustAmt * 1.4);
+	base = mix(base, uRustC * (0.65 + 0.7 * nFine), rustM * 0.85);
+	// blue-green oxide in the rust's lee
+	float oxM = smoothstep(0.56, 0.66, (1.0 - nBig) * 0.6 + nFine * 0.4) * uOxideAmt * (1.0 - rustM);
+	base = mix(base, uOxideC * (0.7 + 0.5 * nMid), oxM * 0.7);
+	// moss: on what faces up, and creeping up from the foot
+	float up = smoothstep(0.5, 0.92, normalize(vWN).y);
+	// clumps: large soft patches (not a speckle, which reads as camouflage), with a fuzzy edge from the fine noise
+	float patchN = nBig * 0.6 + nMid * 0.4;
+	float th = 0.64 - 0.11 * uMossAmt;                  // more moss = a lower threshold, so the patches join up
+	float clump = smoothstep(th, th + 0.045, patchN + (nFine - 0.5) * 0.08);
+	float creep = 1.0 - smoothstep(0.002, 0.006 + smoothstep(0.45, 0.7, nBig) * 0.016, vWP.y - 0.003);
+	creep *= smoothstep(0.46, 0.5, nMid + (nFine - 0.5) * 0.2);
+	float mossM = max(up * clump * min(1.0, uMossAmt * 1.3), creep * uMossBase);
+	vec3 mossC = mix(uMossA, uMossB, smoothstep(0.35, 0.65, nMid)) * (0.6 + 0.8 * nFine);
+	base = mix(base, mossC, clamp(mossM, 0.0, 1.0));
+	diffuseColor.rgb = base;
+}`);
+	};
+	mat.customProgramCacheKey = () => `weather-${SKIN_ID}-${grime}-${moss}-${rust}-${decal}-${key}`;
+	return mat;
+}
+
 function makeMaterials(brush, screen, model) {
-	const std = (o, p) => paintify(new THREE.MeshStandardMaterial(o), brush, p);
+	const plain = (o, p) => paintify(new THREE.MeshStandardMaterial(o), brush, p);
+	// with a skin, the terminal's own parts are weathered (props elsewhere stay as they are)
+	const std = SKIN ? (o, p, wx) => (wx ? weather(plain(o, p), wx) : plain(o, p)) : plain;
 	const keys = model.getObjectByName("Keycaps");
-	const shell = { amt: 0.2, scale: 9, rim: 0.22 };
+	const shell = { amt: 0.2, scale: 9, rim: 0.22, ...(SKIN ? { rimColor: SKIN.rim } : {}) };
 	const tape = () => std({ color: "#e8c77c", roughness: 0.8, transparent: true, opacity: 0.85 }, { amt: 0.1, ground: 0 });
 	const byMaterial = {
-		Shell_Orange: std({ color: COLORS.orange, roughness: 0.72 }, shell),
-		Shell_Orange_Edge: std({ color: COLORS.orangeEdge, roughness: 0.7 }, shell),
-		Trim_Plum: std({ color: COLORS.plum, roughness: 0.7 }, { amt: 0.25, rim: 0.12 }),
-		Lid_Plum: std({ color: COLORS.lid, roughness: 0.62 }, { amt: 0.25, rim: 0.12 }),
-		Bezel_Plum: std({ color: COLORS.bezel, roughness: 0.5 }, { amt: 0.18, rim: 0.16 }),
-		Knob_Black: std({ color: COLORS.knob, roughness: 0.4 }, { amt: 0.1, rim: 0.2 }),
+		Shell_Orange: std({ color: COLORS.orange, roughness: SKIN ? 0.82 : 0.72 }, shell, { decal: true, key: "shell" }),
+		Shell_Orange_Edge: std({ color: COLORS.orangeEdge, roughness: SKIN ? 0.8 : 0.7 }, shell, { key: "edge" }),
+		Trim_Plum: std({ color: COLORS.plum, roughness: 0.7 }, { amt: 0.25, rim: 0.12 }, { rust: 1.3, moss: 0.6, key: "trim" }),
+		Lid_Plum: std({ color: COLORS.lid, roughness: 0.62 }, { amt: 0.25, rim: 0.12 }, { rust: 1.2, key: "lid" }),
+		Bezel_Plum: std({ color: COLORS.bezel, roughness: 0.5 }, { amt: 0.18, rim: 0.16 }, { rust: 0.5, moss: 0.4, key: "bezel" }),
+		Knob_Black: std({ color: COLORS.knob, roughness: 0.4 }, { amt: 0.1, rim: 0.2 }, { rust: 0.6, moss: 0, key: "knob" }),
 		Knob_Pointer: std({ color: COLORS.cream, roughness: 0.5 }, { amt: 0.05 }),
 		LED_Orange: new THREE.MeshBasicMaterial({ color: COLORS.amberHot, toneMapped: false }),
 		Coffee: std({ color: "#25120a", roughness: 0.12 }, { amt: 0.05, ground: 0 }),
@@ -459,8 +584,8 @@ function makeMaterials(brush, screen, model) {
 	return {
 		byMaterial,
 		byObject: {
-			Keycaps: std({ map: tex(keycapAtlas(keys)), roughness: 0.68 }, { amt: 0.1, scale: 14, rim: 0.14, ground: 0 }),
-			Badge: std({ map: tex(badgeCanvas()), roughness: 0.35, metalness: 0.6 }, { amt: 0.05, rim: 0.2, ground: 0 }),
+			Keycaps: std({ map: tex(keycapAtlas(keys)), roughness: SKIN ? 0.78 : 0.68 }, { amt: 0.1, scale: 14, rim: 0.14, ground: 0 }, { grime: 0.5, moss: 0.08, rust: 0, key: "keys" }),
+			Badge: std({ map: tex(badgeCanvas()), roughness: SKIN ? 0.6 : 0.35, metalness: SKIN ? 0.45 : 0.6 }, { amt: 0.05, rim: 0.2, ground: 0 }),
 			Blueprint: std({ map: blueprintTexture(), roughness: 0.9, side: THREE.DoubleSide }, { amt: 0.12, ground: 0 }),
 			Tape_0: tape(), Tape_1: tape(),
 			Screen_Main: new THREE.MeshStandardMaterial({ color: "#000", emissive: "#fff", emissiveMap: screen.texture, roughness: 0.55, envMapIntensity: 0.015 }),
@@ -519,22 +644,153 @@ function keycapAtlas(keys) {
 				if (isArrow) { g.textAlign = "center"; g.fillText(label, x0 + ww / 2, y0 + cell * 0.32); }
 				else { g.textAlign = "left"; g.fillText(label, x0 + cell * 0.27, y0 + cell * 0.26); }
 			}
+			if (SKIN) keyDirt(g, rnd, x0, y0, ww, cell, SKIN.keyDirt);
 			x += w;
 		}
 	});
 	return c;
 }
 
+// years of fingers and dust: a dark rim round each cap, a worn shine where the thumb lands, a few stains
+function keyDirt(g, rnd, x0, y0, w, h, amt) {
+	g.save();
+	g.globalAlpha = 0.35 * amt; g.strokeStyle = "#2a2116"; g.lineWidth = 7;
+	g.strokeRect(x0 + 3, y0 + 3, w - 6, h - 6);
+	g.globalAlpha = 0.14 * amt; g.fillStyle = "#fff6e0";
+	g.beginPath(); g.ellipse(x0 + w * 0.5, y0 + h * 0.52, w * 0.22, h * 0.16, 0, 0, Math.PI * 2); g.fill();
+	for (let i = 0; i < 3; i++) {
+		if (rnd() > 0.55 * amt) continue;
+		g.globalAlpha = (0.08 + rnd() * 0.14) * amt; g.fillStyle = rnd() < 0.6 ? "#4a3a22" : "#6e4a26";
+		g.beginPath(); g.ellipse(x0 + rnd() * w, y0 + rnd() * h, 4 + rnd() * 14, 3 + rnd() * 8, rnd() * 3, 0, Math.PI * 2); g.fill();
+	}
+	g.restore();
+}
+
+// the peeling inventory label on the right flank (?hero=2): yellowed paper, a faded rust-red band, a barcode,
+// a torn corner, water stains, and the sections' moss creeping in at the bottom right
+function labelDecal() {
+	const W = 512, H = 470, c = document.createElement("canvas"); c.width = W; c.height = H;
+	const g = c.getContext("2d"), rnd = mulberry(41);
+	const t = tex(c);
+	const draw = (moss) => {
+		g.clearRect(0, 0, W, H);
+		g.save();
+		const L = 40, T = 70, R = W - 34, B = H - 58;
+		const paper = new Path2D();                                   // the label, its top right corner torn off
+		g.save(); g.shadowColor = "rgba(30,20,8,0.7)"; g.shadowBlur = 10; g.shadowOffsetY = 4;
+		paper.moveTo(L, T); paper.lineTo(R - 70, T); paper.lineTo(R - 52, T + 14); paper.lineTo(R - 40, T + 8);
+		paper.lineTo(R - 30, T + 34); paper.lineTo(R, T + 60); paper.lineTo(R, B); paper.lineTo(L, B); paper.closePath();
+		g.fillStyle = "#efe5c2"; g.fill(paper); g.restore();
+		g.clip(paper);
+		g.fillStyle = "#8e3b24"; g.fillRect(L, T, R - L, 64);           // faded band
+		g.fillStyle = "#efe4c6"; g.font = '700 34px "Helvetica Neue", Arial, sans-serif';
+		g.textBaseline = "middle"; g.fillText("CLAUDE BUILDERS", L + 22, T + 34);
+		g.fillStyle = "#3a3022"; g.font = '600 22px ui-monospace, Menlo, monospace';
+		g.fillText("MODEL 27  TERMINAL", L + 22, T + 98);
+		g.fillText("SER  04-07-2027", L + 22, T + 130);
+		g.fillText("PROPERTY OF MCGILL", L + 22, T + 162);
+		g.fillRect(L + 22, T + 182, R - L - 44, 3);
+		for (let x = L + 22; x < R - 30; x += 3 + Math.floor(rnd() * 3) * 2) {   // barcode
+			const bw = 2 + Math.floor(rnd() * 3) * 2;
+			g.fillRect(x, T + 198, bw, 74); x += bw;
+		}
+		g.font = '500 16px ui-monospace, Menlo, monospace'; g.fillText("0 4 0 7 2 0 2 7 1 3", L + 26, T + 290);
+		// age: water stains, foxing, a scuff through the middle
+		for (let i = 0; i < 90; i++) {
+			g.globalAlpha = 0.05 + rnd() * 0.12; g.fillStyle = rnd() < 0.7 ? "#7a5a2c" : "#3c2c18";
+			g.beginPath(); g.ellipse(L + rnd() * (R - L), T + rnd() * (B - T), 6 + rnd() * 40, 4 + rnd() * 22, rnd() * 3, 0, Math.PI * 2); g.fill();
+		}
+		g.globalAlpha = 0.5; g.strokeStyle = "#cdbd98"; g.lineCap = "round";
+		for (let i = 0; i < 7; i++) { g.lineWidth = 2 + rnd() * 5; g.beginPath(); const y = T + 120 + rnd() * 140; g.moveTo(L + rnd() * 60, y); g.lineTo(R - rnd() * 80, y + 30 + rnd() * 40); g.stroke(); }
+		g.restore();
+		g.globalAlpha = 0.7; g.strokeStyle = "#5a4a2c"; g.lineWidth = 2; g.stroke(paper);   // the lifted edge
+		g.globalAlpha = 1;
+		if (moss) g.drawImage(moss, W - 280 * 0.95, H - 150 * 0.95, 280 * 0.95, 150 * 0.95);
+		t.needsUpdate = true;
+	};
+	draw(null);
+	const img = new Image();
+	img.onload = () => draw(img);
+	img.src = "/hackathon-3d/assets/ram/moss-bottom-right.svg";
+	return t;
+}
+
+// the printed stripe on the front lip: a few colour bands and a model number, scuffed through to the shell
+function stripeDecal() {
+	const W = 1024, H = 64, c = document.createElement("canvas"); c.width = W; c.height = H;
+	const g = c.getContext("2d"), rnd = mulberry(5);
+	const bands = SKIN_ID === 3 ? ["#9c3f29", "#c08a3a", "#4f7f78"] : ["#8e3b24", "#c0822f", "#6b7232"];
+	const x0 = W * 0.56, bw = W * 0.3;
+	bands.forEach((col, i) => { g.fillStyle = col; g.fillRect(x0, 10 + i * 15, bw, 11); });
+	g.fillStyle = SKIN_ID === 3 ? "#2a1c14" : "#3a3022";
+	g.font = '700 26px "Helvetica Neue", Arial, sans-serif'; g.textBaseline = "middle";
+	g.fillText("MODEL 27", x0 + bw + 18, H / 2 + 1);
+	g.globalCompositeOperation = "destination-out";
+	for (let i = 0; i < 180; i++) { g.globalAlpha = 0.3 + rnd() * 0.7; g.beginPath(); g.ellipse(rnd() * W, rnd() * H, 2 + rnd() * 14, 1 + rnd() * 4, rnd() * 0.6 - 0.3, 0, Math.PI * 2); g.fill(); }
+	return tex(c);
+}
+
+// a sprayed stencil on the right flank (?hero=3): "CBC 27" through a stencil, overspray, a worn hazard band, rust runs
+function stencilDecal() {
+	const W = 512, H = 470, c = document.createElement("canvas"); c.width = W; c.height = H;
+	const g = c.getContext("2d"), rnd = mulberry(77);
+	// hazard band along the bottom, mostly worn away
+	g.save();
+	g.beginPath(); g.rect(30, H - 120, W - 60, 56); g.clip();
+	for (let x = -60; x < W; x += 56) {
+		g.fillStyle = "#c9a43c"; g.beginPath(); g.moveTo(x, H - 64); g.lineTo(x + 28, H - 64); g.lineTo(x + 84, H - 120); g.lineTo(x + 56, H - 120); g.fill();
+	}
+	g.globalCompositeOperation = "destination-out";
+	for (let i = 0; i < 260; i++) { g.globalAlpha = 0.3 + rnd() * 0.6; g.beginPath(); g.ellipse(rnd() * W, H - 120 + rnd() * 56, 3 + rnd() * 18, 2 + rnd() * 8, rnd() * 3, 0, Math.PI * 2); g.fill(); }
+	g.restore();
+	// the stencil: overspray haze first, then the letters with stencil bridges cut through them
+	const ink = "#2a1c14";
+	g.save();
+	g.font = '900 150px "Arial Black", "Helvetica Neue", Arial, sans-serif';
+	g.textAlign = "center"; g.textBaseline = "middle";
+	g.filter = "blur(9px)"; g.globalAlpha = 0.35; g.fillStyle = ink; g.fillText("CBC", W / 2, 150);
+	g.filter = "none"; g.globalAlpha = 0.86; g.fillText("CBC", W / 2, 150);
+	g.font = '900 96px "Arial Black", "Helvetica Neue", Arial, sans-serif';
+	g.filter = "blur(7px)"; g.globalAlpha = 0.3; g.fillText("27", W / 2, 278);
+	g.filter = "none"; g.globalAlpha = 0.82; g.fillText("27", W / 2, 278);
+	g.globalCompositeOperation = "destination-out"; g.globalAlpha = 1;
+	for (const y of [150, 278]) for (let x = 60; x < W - 40; x += 62) g.fillRect(x, y - 3, 9, 6);
+	g.fillRect(0, 148, W, 5);
+	// wear: chips and scratches back to bare metal
+	for (let i = 0; i < 340; i++) { g.globalAlpha = 0.2 + rnd() * 0.7; g.beginPath(); g.ellipse(rnd() * W, 60 + rnd() * 280, 1 + rnd() * 9, 1 + rnd() * 4, rnd() * 3, 0, Math.PI * 2); g.fill(); }
+	g.restore();
+	// rust runs down from the letters
+	g.save(); g.lineCap = "round";
+	for (let i = 0; i < 16; i++) {
+		const x = 70 + rnd() * (W - 140), y = 190 + rnd() * 120, l = 40 + rnd() * 90;
+		const run = g.createLinearGradient(0, y, 0, y + l);
+		run.addColorStop(0, "rgba(110,51,23,0.55)"); run.addColorStop(1, "rgba(110,51,23,0)");
+		g.strokeStyle = run; g.lineWidth = 2 + rnd() * 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 6, y + l); g.stroke();
+	}
+	g.restore();
+	return tex(c);
+}
+
 function badgeCanvas() {
 	const c = document.createElement("canvas"); c.width = 1024; c.height = 84;
 	const g = c.getContext("2d");
+	const [hi, lo, ink] = SKIN ? SKIN.badge : ["#e7d3a6", "#a88655", "#3b2418"];
 	const grd = g.createLinearGradient(0, 0, 0, 84);
-	grd.addColorStop(0, "#e7d3a6"); grd.addColorStop(1, "#a88655");
+	grd.addColorStop(0, hi); grd.addColorStop(1, lo);
 	g.fillStyle = grd; g.fillRect(0, 0, 1024, 84);
-	g.fillStyle = "#3b2418"; g.font = '700 44px "Helvetica Neue", Arial, sans-serif';
+	g.fillStyle = ink; g.font = '700 44px "Helvetica Neue", Arial, sans-serif';
 	g.textAlign = "center"; g.textBaseline = "middle";
 	if ("letterSpacing" in g) g.letterSpacing = "8px";
 	g.fillText("CLAUDE BUILDER CLUB  ✻  MODEL 27", 512, 45);
+	if (SKIN) {                                     // tarnish: dark pits, green verdigris in the low spots, rubbed edges
+		const rnd = mulberry(9);
+		for (let i = 0; i < 160; i++) {
+			g.globalAlpha = 0.1 + rnd() * 0.3;
+			g.fillStyle = rnd() < 0.7 ? "#3a2614" : SKIN_ID === 3 ? "#4f7f78" : "#5d6a3a";
+			g.beginPath(); g.ellipse(rnd() * 1024, rnd() * 84, 2 + rnd() * 16, 1 + rnd() * 6, rnd() * 3, 0, Math.PI * 2); g.fill();
+		}
+		g.globalAlpha = 1;
+	}
 	return c;
 }
 
@@ -692,9 +948,9 @@ function makeWall(z, brush) {
 // the DialKit panel's values, section by section over the shipped defaults
 const POND_DIALS = {
 	scene: {
-		water: "#e8330c",
+		water: SKIN ? SKIN.water : "#e8330c",
 		light: 7.5,           // the spot above the terminal
-		warmth: 0.45,         // how much of the warm colour grade reaches the picture
+		warmth: SKIN ? SKIN.warmth : 0.45,   // how much of the warm colour grade reaches the picture
 	},
 };
 function pondDials() {
