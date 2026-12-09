@@ -1,5 +1,18 @@
+/* eslint-disable @next/next/no-img-element -- layered SVG art positioned by CSS, not photos for next/image */
 import Image from "next/image";
 import Link from "next/link";
+
+// Last year: the storage. The section's ground is a rusty drive cage wall (public/hackathon-3d/assets/drive/cage.svg);
+// the counters are two displays in a screwed-down plate, the photo sits in a metal bezel, and each project is a
+// hot-swap drive sled: a lever across the top (drive/handle.svg), a label on its face and the SATA plugs underneath
+// (drive/sata.svg). The sleds and the plate are weathered with drive/grime.svg (hackathon.css, "Last year").
+const ART = "/hackathon-3d/assets/drive";
+
+const PROJECTS = [
+  { name: "Claudio", line: "A visual assistant for people with dementia." },
+  { name: "Lucid", line: "An expense analysis tool for small businesses." },
+  { name: "StrainSense", line: "A camera-based coach that gives feedback on posture and movement." },
+];
 
 export function HackathonRecap() {
   return (
@@ -21,34 +34,16 @@ export function HackathonRecap() {
           <figcaption>The 2026 hackathon at McGill</figcaption>
         </figure>
         <h3 className="sub">Projects from 2026</h3>
-        <ul className="hatches">
-          <li className="hatch-box">
-            <span className="lid" aria-hidden="true"></span>
-            <div className="well">
-              <svg className="loom" viewBox="0 0 240 46" preserveAspectRatio="none" aria-hidden="true">
-                <path stroke="#e8671c" d="M34 0C34 30 92 12 92 46"/><path stroke="#ffb65e" d="M52 0C52 24 120 18 120 46"/><path stroke="#f9e2bb" d="M188 0C188 26 148 14 148 46"/><path stroke="#8b4a78" d="M206 0C206 34 176 16 176 46"/>
-              </svg>
-              <div className="plate"><h4>Claudio</h4><p>A visual assistant for people with dementia.</p></div>
-            </div>
-          </li>
-          <li className="hatch-box">
-            <span className="lid" aria-hidden="true"></span>
-            <div className="well">
-              <svg className="loom" viewBox="0 0 240 46" preserveAspectRatio="none" aria-hidden="true">
-                <path stroke="#e8671c" d="M34 0C34 30 92 12 92 46"/><path stroke="#ffb65e" d="M52 0C52 24 120 18 120 46"/><path stroke="#f9e2bb" d="M188 0C188 26 148 14 148 46"/><path stroke="#8b4a78" d="M206 0C206 34 176 16 176 46"/>
-              </svg>
-              <div className="plate"><h4>Lucid</h4><p>An expense analysis tool for small businesses.</p></div>
-            </div>
-          </li>
-          <li className="hatch-box">
-            <span className="lid" aria-hidden="true"></span>
-            <div className="well">
-              <svg className="loom" viewBox="0 0 240 46" preserveAspectRatio="none" aria-hidden="true">
-                <path stroke="#e8671c" d="M34 0C34 30 92 12 92 46"/><path stroke="#ffb65e" d="M52 0C52 24 120 18 120 46"/><path stroke="#f9e2bb" d="M188 0C188 26 148 14 148 46"/><path stroke="#8b4a78" d="M206 0C206 34 176 16 176 46"/>
-              </svg>
-              <div className="plate"><h4>StrainSense</h4><p>A camera-based coach that gives feedback on posture and movement.</p></div>
-            </div>
-          </li>
+        <ul className="sleds">
+          {PROJECTS.map((p) => (
+            <li className="sled" key={p.name}>
+              <img className="sled-handle" src={`${ART}/handle.svg`} alt="" aria-hidden="true" />
+              <div className="sled-body">
+                <div className="sled-label"><h4>{p.name}</h4><p>{p.line}</p></div>
+              </div>
+              <img className="sled-sata" src={`${ART}/sata.svg`} alt="" aria-hidden="true" />
+            </li>
+          ))}
         </ul>
         <div className="recap-links">
           <a className="port-link" href="https://cbc-mcgill.devpost.com/project-gallery">Explore the projects on Devpost</a>
