@@ -10,11 +10,19 @@
 // on the right (clip.svg). The frame is laid out in the bars' own 1039-wide units, so it scales with the board.
 // With the dive transition the cover opens on a timed trigger (public/hackathon-3d/js/inside-cpu.js).
 const ART = "/hackathon-3d/assets/cpu";
+// Behind it all, the scenery in public/hackathon-3d/assets/about: a back wall (wall.svg) and rusty pipes (pipes.svg,
+// pipes-thin.svg on narrow screens) that drift up a little faster than the page (hackathon.css, "About scenery").
+const SCENERY = "/hackathon-3d/assets/about";
 
 export function HackathonAbout() {
   return (
     <section className="about inside logic" id="about" aria-labelledby="about-title">
       <div className="about-body">
+        {/* scenery behind the board and text (assets/about): a dim back wall, and pipes in .about-text below */}
+        <div className="about-scenery" aria-hidden="true">
+          <img className="scenery-wall" src={`${SCENERY}/wall.svg`} alt="" />
+          <div className="scenery-fade" />
+        </div>
         <div className="section-inner logic-core">
           <div className="board">
             <div className="bay-frame">
@@ -45,6 +53,11 @@ export function HackathonAbout() {
             </div>
           </div>
           <div className="about-text">
+            {/* rusty pipes dropping from behind the board, right of the text, down out of the section towards Tracks */}
+            <div className="about-pipes" aria-hidden="true">
+              <img className="pipes-wide" src={`${SCENERY}/pipes.svg`} alt="" />
+              <img className="pipes-thin" src={`${SCENERY}/pipes-thin.svg`} alt="" />
+            </div>
             <h2 id="about-title">One day to build with Claude</h2>
             <div className="logic-copy">
               <p>

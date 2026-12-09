@@ -248,6 +248,45 @@
 /* while dive.js copies About for its last frame, the cover is drawn shut, as the section first appears */
 .hk .about.is-snapshot { --open: 0 !important; --lift: 0 !important; --swing: 0 !important; --reveal: 0 !important; }
 
+/* ---------------------------------------------------------------- About scenery (assets/about) */
+/* Behind the board and text: a dim back wall over the whole body, faded into plain charcoal top and bottom, and rusty
+   pipes that drop from behind the board's bottom right, past the text, and out of the bottom of the section towards
+   the tracks. Both are SVG files, so the dive snapshot (dive.js) redraws them; the fade is a plain top-to-bottom
+   gradient for the same reason. They sit in the body's own layer (isolation), under the board and the text. Each layer
+   is drawn longer than it shows (--travel), so the parallax below never uncovers an end. */
+.hk .about-body { isolation: isolate; --wall-travel: 5svh; --pipe-travel: 14svh; }
+.hk .about-scenery { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.hk .about-scenery img, .hk .about-pipes img { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
+.hk .scenery-wall { top: 0; left: 0; width: 100%; height: calc(100% + 2 * var(--wall-travel)); opacity: .9; }
+.hk .scenery-fade { position: absolute; inset: 0 0 calc(-2 * var(--wall-travel)); background: linear-gradient(var(--screen), #15131400 22%, #15131400 72%, var(--screen)); }
+/* the pipes hang from .about-text, tucked well up under the board (the text's top margin, then --pipe-tuck more) */
+.hk .about-text { position: relative; }
+.hk .about-pipes {
+	--pipe-tuck: calc(18svh + var(--pipe-travel));
+	position: absolute; z-index: -1; right: 3%; top: calc(-1 * (min(100vw - 2 * var(--gutter-x), 1200px) * .06 + clamp(1.75rem, 4vw, 3.5rem) + var(--pipe-tuck)));
+	width: clamp(180px, 20vw, 270px); pointer-events: none;
+}
+.hk .about-pipes .pipes-wide { top: 0; left: 0; width: 100%; height: auto; }
+.hk .about-pipes .pipes-thin { display: none; }
+/* narrow screens: the text takes the column, so two thin pipes run straight down the right-hand gutter instead */
+@media (max-width: 980px) {
+	.hk .about-pipes { right: calc(4px - var(--gutter-x)); width: 30px; }
+	.hk .about-pipes .pipes-wide { display: none; }
+	.hk .about-pipes .pipes-thin { display: block; top: 0; left: 0; width: 100%; height: auto; }
+}
+/* parallax: over the section's pass through the window the wall drifts up 2 × --wall-travel and the pipes
+   2 × --pipe-travel more than the page, so the pipes read nearest. Scroll-driven and transform-only, so it runs off
+   the main thread; browsers without scroll timelines, and reduced motion, keep the layers still. */
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.hk .about { view-timeline: --about-pass block; }
+		.hk .scenery-wall, .hk .scenery-fade { --from: 0px; --to: calc(-2 * var(--wall-travel)); }
+		.hk .about-pipes img { --from: var(--pipe-travel); --to: calc(-1 * var(--pipe-travel)); }
+		.hk .scenery-wall, .hk .scenery-fade, .hk .about-pipes img { animation: about-drift linear both; animation-timeline: --about-pass; animation-range: cover; will-change: transform; }
+	}
+}
+@keyframes about-drift { from { transform: translate3d(0, var(--from), 0); } to { transform: translate3d(0, var(--to), 0); } }
+
 /* ---------------------------------------------------------------- shared column */
 /* every section below the hero shares one column (--col, the same as .wide) */
 .hk {
