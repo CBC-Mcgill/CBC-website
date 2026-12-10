@@ -1244,6 +1244,66 @@ function makeStage() {
 	plinth.receiveShadow = true;
 	group.add(plinth);
 
+	// the drum stands on a column that runs straight down to the floor, so it no longer hangs in the dark. The column
+	// is flush with the drum's foot (one continuous side, no step in or out) and carries the drum's seams on down, in
+	// the same concrete, paint and weather, getting darker towards the floor.
+	const FLOOR = -0.7, COL_TOP = -HGT, COL_H = COL_TOP - FLOOR;
+	const colSeams = (g, w, h, ink) => {
+		g.strokeStyle = ink; g.lineWidth = 5;
+		for (let k = 0; k < SLABS; k++) {
+			const x = ((k + 0.5) / SLABS) * w;
+			g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke();
+		}
+	};
+	const colSide = drawnTexture(2048, 1024, async (g, w, h) => {
+		const rnd = mulberry(63);
+		const grad = g.createLinearGradient(0, 0, 0, h); grad.addColorStop(0, "#5e5e5c"); grad.addColorStop(0.5, "#4a4a47"); grad.addColorStop(1, "#262722");
+		g.fillStyle = grad; g.fillRect(0, 0, w, h);
+		for (let i = 0; i < 4000; i++) {
+			g.globalAlpha = 0.05 + rnd() * 0.1; g.fillStyle = rnd() < 0.5 ? "#a8a8a4" : "#4a4a46";
+			g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 1 + rnd() * 3, 1 + rnd() * 3, 0, 0, 7); g.fill();
+		}
+		g.globalAlpha = 0.45; colSeams(g, w, h, "#2a2820");
+		g.globalAlpha = 1;
+		for (let i = 0; i < 30; i++) {                           // rust weeping down from the drum
+			const x = rnd() * w, l = 60 + rnd() * 260;
+			const run = g.createLinearGradient(0, 0, 0, l);
+			run.addColorStop(0, "rgba(122,61,28,.4)"); run.addColorStop(1, "rgba(122,61,28,0)");
+			g.strokeStyle = run; g.lineWidth = 2 + rnd() * 6; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (rnd() - 0.5) * 5, l); g.stroke();
+		}
+		await grimeOver(g, w, h, 0.85);
+	});
+	const colNormal = normalFromHeight(1024, 512, (g, w, h) => {
+		g.fillStyle = "#808080"; g.fillRect(0, 0, w, h);
+		g.filter = "blur(1.5px)"; colSeams(g, w, h, "#303030"); g.filter = "none";
+	}, 3.2);
+	colSide.wrapS = colNormal.wrapS = THREE.RepeatWrapping;
+	const column = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.04, R * 1.04, COL_H, 96, 1, true), concrete(colSide, colNormal, "plinth-column"));
+	column.position.set(0, COL_TOP - COL_H / 2, -0.03);
+	column.scale.x = WIDE;
+	column.receiveShadow = column.castShadow = true;
+	group.add(column);
+
+	// the floor: the back wall's art (the About section's wall) laid flat and tiled, unlit like the wall, and very dark,
+	// falling off to black away from the plinth, so it is only just there
+	const FLOOR_R = 2.7;
+	const floorTex = drawnTexture(2048, 2048, async (g, w) => {
+		const img = await loadImg("/hackathon-3d/assets/about/wall.svg");
+		const tw = w / 3, th = tw * 1000 / 1600;
+		if (img) for (let y = 0; y < w; y += th) for (let x = 0; x < w; x += tw) g.drawImage(img, x, y, tw, th);
+		const fall = g.createRadialGradient(w / 2, w / 2, w * 0.06, w / 2, w / 2, w / 2);
+		fall.addColorStop(0, "rgba(0,0,0,0)"); fall.addColorStop(0.35, "rgba(0,0,0,.35)"); fall.addColorStop(0.7, "rgba(0,0,0,.85)"); fall.addColorStop(1, "rgba(0,0,0,1)");
+		g.fillStyle = fall; g.fillRect(0, 0, w, w);
+	});
+	const floor = new THREE.Mesh(new THREE.CircleGeometry(FLOOR_R, 96), flatMat(floorTex, 0.4, { transparent: false }));
+	floor.rotation.x = -Math.PI / 2;
+	floor.position.set(0, FLOOR, 0);
+	group.add(floor);
+	// a soft dark ring where the column meets the floor
+	const ao = blobShadow(R * WIDE * 2.3, R * 2.3, 0.7);
+	ao.position.set(0, FLOOR + 0.001, -0.03);
+	group.add(ao);
+
 	// the back wall: the About section's wall art on a wide curved sheet, far back and dim
 	const wallTex = svgTexture("/hackathon-3d/assets/about/wall.svg", 1600, 1000);
 	wallTex.wrapS = THREE.RepeatWrapping; wallTex.repeat.set(-2, 1);           // inside of the curve: flip so it reads the right way
