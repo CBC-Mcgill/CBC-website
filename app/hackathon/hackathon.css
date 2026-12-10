@@ -49,23 +49,28 @@
 .hk .hero-copy { position: relative; z-index: 2; width: min(100% - 2.5rem, 48rem); margin: 0 auto; padding-top: max(1.5rem, 9svh); text-align: center; color: #fff; opacity: var(--scene-labels, 1); }
 .hk .event-date { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .65rem; margin: 0 0 .85rem; font: 400 16.5px/1.4 var(--hero-mono); text-shadow: 0 1px 2px #1a0806, 0 0 10px #1a0806; }
 .hk .event-date > span { width: .29rem; height: .29rem; background: var(--amber); }
-.hk .hero-copy h1 { margin: 0; color: #fff; font-family: var(--hero-sans); font-weight: 400; font-size: clamp(2.75rem, min(6vw, 8svh), 5.5rem); line-height: .96; letter-spacing: -.045em; text-wrap: balance; text-shadow: 0 2px 24px #23100d88; }
-/* Apply: a command line cut from the same glass as the terminal on the desk. Running it prints the reply inside. */
-.hk .apply { display: inline-block; margin-top: 1.25rem; text-align: left; font: 400 16.5px/1.2 var(--hero-mono); background: #150a06; border: 2px solid #c58a62; border-radius: .35rem; }
-.hk .command { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 2.4rem; padding: .35rem .35rem .35rem .9rem; color: #ffd08a; transition: background-color .15s; }
+.hk .hero-copy h1 { margin: 0; color: #fff; font-family: var(--hero-sans); font-weight: var(--title-weight); font-size: clamp(2.75rem, min(6vw, 8svh), 5.5rem); line-height: var(--title-leading); letter-spacing: var(--title-tracking); text-wrap: balance; text-shadow: 0 2px 24px #23100d88; }
+/* Apply: a brand yellow command button. Running it opens the reply as its own panel just under it, wider than the
+   button and centred on it, so the button never changes size. */
+.hk .apply { position: relative; display: inline-block; margin-top: 1.5rem; text-align: left; font: 400 22px/1.2 var(--hero-mono); }
+.hk .command { list-style: none; cursor: pointer; display: flex; align-items: center; padding: .9rem 1.9rem; color: var(--black, #000); background: var(--marigold); border: 2px solid var(--marigold); border-radius: .35rem; transition: background-color .15s; }
 .hk .command::-webkit-details-marker { display: none; }
-.hk .command:hover { background: #2b170c; }
-/* the hover fill follows the box's rounded inside corners (its radius less the 2px border); open, the status line sits under it */
-.hk .command { border-radius: calc(.35rem - 2px); }
-.hk .apply[open] .command { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-.hk .command:focus-visible { outline-color: var(--cream); outline-offset: 5px; }
+.hk .command:hover { background: #ffd54f; }
+.hk .command:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
 .hk .command-line { white-space: pre; }
-.hk .prompt { color: #f07a2c; }
-.hk .command kbd { display: grid; place-items: center; width: 2.25rem; height: 1.9rem; font: inherit; color: #2a120a; background: #ffb65e; border-radius: .2rem; transition: background-color .15s; }
-.hk .command:hover kbd { background: #ffd08a; }
-.hk .command:active kbd { transform: translateY(1px); }
-/* the reply wraps inside the box, so running the command never changes its width */
-.hk .apply-status { width: 0; min-width: 100%; margin: 0; padding: .55rem .9rem .65rem; border-top: 1px solid #5a3322; color: #fff; }
+.hk .prompt { color: inherit; }
+.hk .command:active { transform: translateY(1px); }
+.hk .apply-status {
+	position: absolute; z-index: 3; top: calc(100% + .75rem); left: 50%; translate: -50% 0;
+	width: min(30rem, calc(100vw - 2.5rem)); padding: 1.1rem 1.4rem 1.2rem;
+	font: 400 16px/1.5 var(--hero-sans); color: #1a1408; text-align: left;
+	background: #fff8e1; border: 2px solid var(--marigold); border-radius: .35rem; box-shadow: 0 12px 30px #0006;
+}
+.hk .apply-status p { margin: 0; }
+.hk .apply-status .apply-status-title { margin-bottom: .35rem; font: 400 18px/1.3 var(--hero-mono); color: #000; }
+.hk .apply-status a { color: #000; text-decoration: underline; text-underline-offset: 3px; }
+.hk .apply-status a:hover { color: var(--blue); }
+.hk .apply-status a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 2px; }
 /* the scroll cue (ScrollCue.tsx): a mouse whose wheel rolls down, bottom centre. It fades in only once the visitor
    has been idle a moment, and out again with the headline as the camera moves in. */
 .hk .scroll-cue {
@@ -88,14 +93,19 @@
 .hk .stage[data-copy-hidden] :is(.scroll-cue, .hero-copy) { visibility: hidden; }
 @media (max-width: 700px) {
 	.hk .hero-copy { padding-top: 1.75rem; }
-	.hk .hero-copy h1 { font-size: clamp(2.25rem, 10vw, 4.25rem); }
-	.hk .event-date { gap: .45rem; font-size: 11px; }
+	.hk .hero-copy h1 { font-size: clamp(2.6rem, 11.5vw, 4.5rem); }
+	.hk .event-date { gap: .5rem; font-size: 14px; }
+	.hk .apply { font-size: 16.5px; }
+	.hk .command { padding: .75rem 1.4rem; }
+	.hk .apply-status { padding: .9rem 1.1rem 1rem; font-size: 15px; }
+	.hk .apply-status .apply-status-title { font-size: 16.5px; }
 }
 @media (max-height: 630px) and (min-width: 701px) {
 	.hk .hero-copy { padding-top: .9rem; }
 	.hk .hero-copy h1 { font-size: min(7.5svh, 4.25rem); }
 	.hk .event-date { margin-bottom: .5rem; }
-	.hk .apply { margin-top: .9rem; }
+	.hk .apply { margin-top: .9rem; font-size: 16.5px; }
+	.hk .command { padding: .7rem 1.4rem; }
 }
 
 /* the dither-fade transition (dive.js): journey length, and the About section overlapping the last screen */
@@ -133,20 +143,25 @@
 
 .hk .sprite { display: block; width: calc(var(--cols, 24) * var(--px, 5px)); height: calc(var(--rows, 29) * var(--px, 5px)); max-width: 100%; }
 
-/* links look like keys on an old keyboard */
+/* links are the hero's apply command (.apply .command): brand yellow, black mono type with the "> " prompt */
 .hk .port-link {
-	display: inline-block;
-	padding: .75rem 1rem .7rem;
-	font: 400 11px/1.4 var(--hero-mono);
+	display: inline-flex; align-items: center; gap: .6em;
+	padding: .9rem 1.9rem;
+	font: 400 22px/1.2 var(--hero-mono);
 	text-decoration: none;
-	color: #2d1a15;
-	background: #ffb65e;
-	border-radius: 3px;
-	border-bottom: 4px solid #9a4a16;
-	transition: transform .1s;
+	color: var(--black, #000);
+	background: var(--marigold);
+	border: 2px solid var(--marigold);
+	border-radius: .35rem;
+	transition: background-color .15s;
 }
-.hk .port-link:hover { background: #ffc783; }
-.hk .port-link:active { transform: translateY(2px); }
+.hk .port-link::before { content: ">" / ""; }
+.hk .port-link:hover { background: #ffd54f; }
+.hk .port-link:active { transform: translateY(1px); }
+.hk .port-link:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+@media (max-width: 700px) {
+	.hk .port-link { padding: .75rem 1.4rem; font-size: 16.5px; }
+}
 
 /* ---------------------------------------------------------------- About: the Claude processor (inside-cpu.js) */
 /* A dark logic board, like the inside of a laptop, drawn the way the cover SVGs are: warm charcoal plates lit from
@@ -219,7 +234,7 @@
 .hk .cpu .cpu-parts { left: -200%; width: 500%; max-width: none; }
 .hk .cpu-housing { left: 0; width: 100%; filter: drop-shadow(0 14px 22px #000b); }
 /* the die alone pops up off its housing */
-.hk .cpu-chip { left: 0; width: 100%; transform: scale(calc(1 + var(--reveal, 0) * .06)); }
+.hk .cpu-chip { left: 0; width: 100%; transform: scale(calc(1 + var(--reveal, 0) * .06)); will-change: transform; }
 .hk .cpu-door {
 	--dir: -1;
 	/* the cover is a 208 square sitting on the 256 base's ledge (24 in from each side); each half reaches a hair past
@@ -227,6 +242,8 @@
 	left: 9.375%; width: calc(40.625% + 1px);
 	transform: translateX(calc(var(--dir) * (var(--lift) * 8% + var(--swing) * 108%))) scale(calc(1 + var(--lift) * .02 - var(--swing) * .1));
 	filter: brightness(calc(1 - var(--swing) * .3));
+	/* own layers: the halves' SVGs (blurs and masks inside) are drawn once and then only moved, not repainted per frame */
+	will-change: transform, filter;
 }
 .hk .cpu-door.right { --dir: 1; left: calc(50% - 1px); }
 /* (.cpu img sets every layer full height; the cover is shorter, so say so as specifically) */
@@ -234,16 +251,22 @@
 
 /* the glow: an orange gradient turning slowly round the die, between the housing and the die. It swells in with the
    pop, then only turns. */
-@property --glow-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+/* The turn is the conic layer rotating under the glow's rounded clip (the same picture as animating the gradient's
+   start angle), so it runs on the compositor: animating the angle itself repainted the glow, and every filtered SVG
+   over it, on every frame. */
 .hk .cpu-glow {
-	position: absolute; inset: 15%; border-radius: 6%;
-	background: conic-gradient(from var(--glow-turn), #ff5a14, #ffb04a, #ff7a1a, #e8330c, #ffa23a, #ff5a14);
+	position: absolute; inset: 15%; border-radius: 6%; overflow: clip;
 	filter: blur(calc(var(--size) * .035));
 	opacity: clamp(0, var(--reveal, 0), 1);
 	transform: scale(calc(.94 + clamp(0, var(--reveal, 0), 1) * .1));
+	will-change: transform, opacity;
 }
-.hk .about.cpu-lit .cpu-glow { animation: cpu-glow-turn 6s linear infinite; }
-@keyframes cpu-glow-turn { to { --glow-turn: 360deg; } }
+.hk .cpu-glow::before {
+	content: ""; position: absolute; inset: -25%;
+	background: conic-gradient(#ff5a14, #ffb04a, #ff7a1a, #e8330c, #ffa23a, #ff5a14);
+}
+.hk .about.cpu-lit .cpu-glow::before { animation: cpu-glow-turn 6s linear infinite; }
+@keyframes cpu-glow-turn { to { transform: rotate(360deg); } }
 
 /* while dive.js copies About for its last frame, the cover is drawn shut, as the section first appears */
 .hk .about.is-snapshot { --open: 0 !important; --lift: 0 !important; --swing: 0 !important; --reveal: 0 !important; }
@@ -280,7 +303,7 @@
 }
 
 /* ---------------------------------------------------------------- everything under About: the same plain charcoal */
-/* clip, not hidden: the tracks pin themselves with position: sticky */
+/* clip, not hidden, so nothing inside loses its sticky or scroll behaviour */
 .hk .machine { position: relative; overflow: clip; background: var(--screen); }
 .hk .machine > section { padding-block: clamp(4.5rem, 8vw, 7rem) clamp(1.5rem, 3vw, 3rem); }
 .hk .machine > section:last-child { padding-bottom: clamp(6rem, 10vw, 9rem); }
@@ -314,35 +337,80 @@
 }
 .hk .notice strong { font-weight: 700; }
 
+/* the Tracks heading is a chip on the board: a black epoxy package with a row of tinned legs along its top and
+   bottom edges, the DIP notch in its left end, a pin-1 dot, and its part number silkscreened in the corner */
+.hk .tracks .chip-head {
+	margin-block: 20px clamp(2.5rem, 6svh, 3.5rem);
+	background:
+		radial-gradient(circle at 0 50%, #0a0a0b 0 15px, #ffffff1a 15.5px, #0000 17px) left center / 18px 40px no-repeat,
+		radial-gradient(circle, #3a3a3e 0 4px, #0000 4.5px) left 26px top 18px / 9px 9px no-repeat,
+		radial-gradient(140% 120% at 15% 0, #ffffff0d, #0000 55%),
+		linear-gradient(#1f1f22, #141416 55%, #0e0e10);
+	border: 1px solid #000; border-radius: 7px;
+	box-shadow: inset 0 1px 0 #ffffff1f, inset 0 -2px 0 #0009, 0 0 0 1px #ffffff0a, 0 16px 30px #000b;
+}
+.hk .tracks .chip-head::before, .hk .tracks .chip-head::after {
+	content: ""; position: absolute; left: clamp(28px, 4vw, 56px); right: clamp(28px, 4vw, 56px); height: 16px; pointer-events: none;
+	background:
+		repeating-linear-gradient(90deg, #0000 0 14px, #00000059 14px 15px, #0000 15px 34px),
+		repeating-linear-gradient(90deg, #8d9196 0 2px, #e3e6ea 2px 6px, #b4b8bd 6px 11px, #6c7075 11px 14px, #0000 14px 34px);
+	filter: drop-shadow(0 3px 2px #0009);
+}
+.hk .tracks .chip-head::before { bottom: 100%; border-radius: 2px 2px 0 0; }
+.hk .tracks .chip-head::after { top: 100%; border-radius: 0 0 2px 2px; }
+.hk .tracks .silk { position: absolute; top: clamp(1rem, 2.4vw, 1.6rem); right: clamp(1.25rem, 3vw, 2.25rem); font: 400 11px/1.4 var(--hero-mono); color: #8f8f96; letter-spacing: .08em; opacity: .8; }
+@media (max-width: 480px) { .hk .tracks .silk { display: none; } }
+
 /* ---------------------------------------------------------------- Tracks: four RAM sticks seen from above, one per row */
-/* Each stick is sticky, a little lower than the one before, so as you scroll the next slides over it and leaves its
-   light bar and a sliver of its body showing (--peek). inside.js lights a bar once its stick is on screen. */
+/* The sticks start shut in one stack and, once the bank is well in view, all spread down into their slots together in
+   one eased move, like the processor's cover opening (inside.js sets --shut on each stick and .is-armed / .is-open
+   on the bank; their slots are the plain grid below). The light bars come on as they land. */
 .hk .machine > section.tracks { padding-block: clamp(5rem, 9vw, 8rem) clamp(3rem, 6vw, 5rem); }
-/* the board the sticks plug into: rusted dark steel blue. From the bottom up: the paint, the engraved traces and parts
-   (tracks/traces.svg, a seamless tile), a shadow pooled under the column so the sticks stay the brightest thing, the
-   connectors along the top edge (tracks/connectors.svg, cropped from the middle on narrow screens), then the grime
-   tile (tracks/grime.svg) over everything, like ram/grime.svg on the sticks. A shadow along the top and bottom seats
-   the board in the charcoal page. */
+/* the board the sticks plug into, kept quiet (after the Figma board "Tracks BG / A — Minimal"): dark steel-blue paint,
+   one bus of four traces down each side with a jog or two and a branch off the edge (tracks/bus-left.svg and
+   bus-right.svg, stretched to the section's height), two pin headers at the top joined by a short link
+   (tracks/headers.svg), a chip either side and four screws, all placed by percent so they never stretch. Soft grime
+   (the old tile, faded) and a shadow top and bottom seat it in the charcoal page. */
 .hk .machine > section.tracks {
-	--tile: clamp(420px, 42vw, 600px);
+	--bus-w: clamp(90px, 12vw, 180px);
+	isolation: isolate;
 	background:
 		linear-gradient(#000000a6, #0000 2.5rem) top / 100% 3rem no-repeat,
 		linear-gradient(#0000, #000000a6) bottom / 100% 3rem no-repeat,
-		url("/hackathon-3d/assets/tracks/grime.svg") center top / var(--tile) var(--tile) repeat,
-		url("/hackathon-3d/assets/tracks/connectors.svg") top center / max(100%, 1100px) auto no-repeat,
-		radial-gradient(60% 70% at 50% 50%, #04080b99 20%, #0000 100%),
-		url("/hackathon-3d/assets/tracks/traces.svg") center top / var(--tile) var(--tile) repeat,
-		linear-gradient(#182a34, #101d25 40%, #0f1b22);
+		url("/hackathon-3d/assets/tracks/headers.svg") top 18px center / clamp(300px, 46vw, 660px) auto no-repeat,
+		url("/hackathon-3d/assets/cpu/mount.svg") left calc(var(--bus-w) + 4px) top 12% / 22px no-repeat,
+		url("/hackathon-3d/assets/cpu/mount.svg") right calc(var(--bus-w) - 6px) top 18% / 22px no-repeat,
+		url("/hackathon-3d/assets/cpu/mount.svg") left calc(var(--bus-w) - 10px) bottom 11% / 22px no-repeat,
+		url("/hackathon-3d/assets/cpu/mount.svg") right calc(var(--bus-w) + 2px) bottom 8% / 22px no-repeat,
+		url("/hackathon-3d/assets/tracks/chip-wide.svg") left 10px top 34% / clamp(64px, 7vw, 104px) auto no-repeat,
+		url("/hackathon-3d/assets/tracks/chip-small.svg") right 12px top 45% / clamp(52px, 5.5vw, 80px) auto no-repeat,
+		url("/hackathon-3d/assets/tracks/bus-left.svg") left top / var(--bus-w) 100% no-repeat,
+		url("/hackathon-3d/assets/tracks/bus-right.svg") right top / var(--bus-w) 100% no-repeat,
+		radial-gradient(60% 70% at 50% 50%, #04080b80 20%, #0000 100%),
+		linear-gradient(#1a2c37, #13222b 40%, #111e26);
 	box-shadow: inset 0 1px 0 #9fd0e01f;
 }
-.hk .inside .bank { --peek: 40px; display: grid; gap: clamp(1.5rem, 4svh, 2.5rem); width: 100%; padding-bottom: 12svh; }
-
-.hk .ram {
-	position: sticky; top: calc(var(--header-h) + 1.5rem + var(--i, 0) * var(--peek)); filter: drop-shadow(0 -6px 14px #0009) drop-shadow(0 8px 8px #0008);
-	/* inside.js: --release lets every stick go when the last one settles, so the stack scrolls away as one */
-	margin-top: calc(var(--release-prev, 0px) * -1); margin-bottom: var(--release, 0px);
+/* the grime, faded right down so the board reads as plain paint with a few stains */
+.hk .machine > section.tracks::before {
+	content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .35;
+	background: url("/hackathon-3d/assets/tracks/grime.svg") center top / 900px 900px repeat;
 }
+.hk .tracks .wide { position: relative; }
+.hk .inside .bank { --peek: 18px; position: relative; display: grid; gap: clamp(1.5rem, 4svh, 2.5rem); width: 100%; padding-bottom: 4svh; }
+
+/* the first stick sits on top of the stack and each later one under the one before it. Hover lifts a stick and
+   brightens its light (translate, separate from the fold's transform, so the two never fight). */
+.hk .ram {
+	position: relative; z-index: calc(10 - var(--i, 0));
+	filter: drop-shadow(0 -6px 14px #0009) drop-shadow(0 8px 8px #0008);
+	transition: translate .25s cubic-bezier(.2, .8, .3, 1);
+}
+.hk .bank.is-armed .ram { transform: translate3d(0, var(--shut, 0px), 0); will-change: transform; }
+.hk .bank.is-armed.is-open .ram { transform: none; transition: translate .25s cubic-bezier(.2, .8, .3, 1), transform 1.05s cubic-bezier(.7, 0, .2, 1); }
+.hk .bank.is-open .ram .rgb i { transition-delay: .75s; }
 .hk .bank > .ram:nth-child(2) { --i: 1; } .hk .bank > .ram:nth-child(3) { --i: 2; } .hk .bank > .ram:nth-child(4) { --i: 3; }
+.hk .ram:hover { translate: 0 -6px; }
+.hk .ram.is-seated:hover::before { opacity: .7; }
 /* the light bar along the top edge: frosted, with its colours drifting sideways */
 .hk .rgb { position: relative; height: 14px; margin-inline: 22px; overflow: hidden; border-radius: 9px 9px 0 0; background: #4a3a36; }
 .hk .rgb i { position: absolute; inset: 0 auto 0 0; width: 200%; background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3), var(--c1), var(--c2), var(--c3), var(--c1)); opacity: .25; transition: opacity .35s; }
@@ -433,41 +501,65 @@
 		#1f1e1b;
 	box-shadow: inset 0 1px 0 #ffffff14;
 }
-/* weathering and screws shared by the plate, the bezel and the sleds: grime on ::before, under the content */
-.hk :is(.readouts, .monitor-frame, .sled-body) { isolation: isolate; }
-.hk :is(.readouts, .monitor-frame, .sled-body)::before {
+/* weathering shared by the SSD and the sleds: grime on ::before, under the content */
+.hk :is(.ssd-board, .sled-body) { isolation: isolate; }
+.hk :is(.ssd-board, .sled-body)::before {
 	content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
 	background: url("/hackathon-3d/assets/drive/grime.svg") center / 100% 100%; mix-blend-mode: hard-light;
 }
-/* the counters: two amber displays in a plate with a screw in each corner */
-.hk .inside .readouts {
-	position: relative; display: flex; justify-content: center; gap: 1rem; width: fit-content; margin: 0 auto; padding: 22px 38px;
-	background: var(--mount) left 11px top 11px / 14px no-repeat, var(--mount) right 11px top 11px / 14px no-repeat,
-		var(--mount) left 11px bottom 11px / 14px no-repeat, var(--mount) right 11px bottom 11px / 14px no-repeat, var(--metal);
-	border: 1px solid #ffffff1a; border-radius: 12px;
-	box-shadow: inset 0 1px 0 #ffffff24, inset 0 -2px 0 #0008, 0 14px 28px #000b;
-}
+.hk .ssd-board::before { opacity: .45; }
+/* the intro panel carries two counters beside its copy: small amber displays sunk into the panel */
+.hk .recap-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(1.25rem, 3vw, 2.5rem); }
+.hk .inside .readouts { display: flex; gap: .75rem; margin: 0; }
 .hk .readouts div {
-	display: flex; flex-direction: column-reverse; align-items: center; min-width: 11rem; padding: .8rem 1.25rem .9rem;
+	display: flex; flex-direction: column-reverse; align-items: center; min-width: 9.5rem; padding: .7rem 1rem .8rem;
 	background: radial-gradient(circle, #4a2a1c 1px, transparent 1.5px) 0 0 / 6px 6px, #110807;
 	border: 3px solid #0a0a09; border-radius: 6px; box-shadow: inset 0 3px 10px #000, 0 1px 0 #ffffff1f;
 }
-.hk .readouts dt { font: 400 11px/1.4 var(--hero-mono); color: #e4c9ab; }
-.hk .readouts dd { margin: 0; font: 400 55px/1.1 var(--hero-mono); color: #ffb65e; text-shadow: 0 0 12px #ff8a2a99; }
+.hk .readouts dt { font: 400 11px/1.4 var(--hero-mono); color: #e4c9ab; text-align: center; }
+.hk .readouts dd { margin: 0; font: 400 44px/1.1 var(--hero-mono); color: #ffb65e; text-shadow: 0 0 12px #ff8a2a99; }
 
-/* the photo in a metal bezel, screwed at the corners, with scan lines over the glass */
-.hk .monitor { position: relative; max-width: 760px; margin: clamp(5rem, 9vw, 7rem) auto 0; }
-.hk .perch { --px: 4px; position: absolute; right: 28px; bottom: calc(100% - 4px); z-index: 1; }
-.hk .monitor-frame {
-	position: relative; padding: 24px; border-radius: 14px;
-	background: var(--mount) left 7px top 7px / 12px no-repeat, var(--mount) right 7px top 7px / 12px no-repeat,
-		var(--mount) left 7px bottom 7px / 12px no-repeat, var(--mount) right 7px bottom 7px / 12px no-repeat, var(--metal);
-	border: 1px solid #ffffff1a;
-	box-shadow: inset 0 1px 0 #ffffff24, inset 0 -3px 0 #0008, 0 18px 36px #000c;
+/* the photo is the label on an M.2 SSD lying on the cage: a black PCB with its gold edge fingers (split by the key)
+   at the left end, the half-round screw notch cut into the right end, and the controller and a cache chip between
+   the label and the notch. The winner stands on its top edge. */
+.hk .ssd { position: relative; max-width: 1140px; margin: clamp(4.5rem, 8vw, 6rem) auto 0; }
+.hk .perch { --px: 4px; position: absolute; right: 12%; bottom: calc(100% - 4px); z-index: 1; }
+.hk .ssd-board {
+	--fingers: clamp(22px, 3.2vw, 40px); --notch: clamp(14px, 1.8vw, 22px);
+	position: relative; display: flex; align-items: center; gap: clamp(.75rem, 1.6vw, 1.25rem);
+	padding: clamp(12px, 1.8vw, 22px) calc(var(--notch) * 2 + clamp(.5rem, 1vw, 1rem)) clamp(12px, 1.8vw, 22px) calc(var(--fingers) + clamp(10px, 1.4vw, 18px));
+	border-radius: 6px;
+	background:
+		radial-gradient(circle, #c9a45a 0 2px, #0000 2.5px) right calc(var(--notch) * 2 + 4px) top 10px / 10px 10px no-repeat,
+		repeating-linear-gradient(90deg, #ffffff0d 0 1px, #0000 1px 9px) left calc(var(--fingers) + 4px) bottom 7px / 30% 2px no-repeat,
+		linear-gradient(#1d2023, #121416 60%, #0e1012);
+	box-shadow: inset 0 1px 0 #ffffff1f, inset 0 -2px 0 #0009, 0 18px 36px #000c;
+	/* the screw notch: a half circle bitten out of the middle of the right end */
+	-webkit-mask: radial-gradient(circle var(--notch) at 100% 50%, #0000 calc(100% - .5px), #000 100%);
+	mask: radial-gradient(circle var(--notch) at 100% 50%, #0000 calc(100% - .5px), #000 100%);
 }
-.hk .monitor-frame::after { content: ""; position: absolute; inset: 24px; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, #1a08002b 2px 3px); }
-.hk .monitor img { display: block; width: 100%; height: auto; border-radius: 3px; box-shadow: 0 0 0 3px #0a0a09, 0 0 0 4px #ffffff14; }
-.hk .monitor figcaption { margin-top: 2rem; text-align: center; font: 400 11px/1.4 var(--hero-mono); color: #e4c9ab; text-shadow: 0 1px 3px #000; }
+/* gold contact fingers on the left end, split by the key notch */
+.hk .ssd-fingers {
+	position: absolute; left: 0; top: 8%; bottom: 8%; width: var(--fingers); border-radius: 3px 0 0 3px;
+	background:
+		linear-gradient(#0e1012 0 0) 0 38% / 100% clamp(8px, 1.2vw, 14px) no-repeat,
+		repeating-linear-gradient(#0000 0 2px, #6e4a16 2px 3px, #ecc982 3px 6px, #b8873a 6px 9px, #5e3f12 9px 10px, #0000 10px 12px),
+		#0e1012;
+	box-shadow: inset -2px 0 3px #0008;
+}
+.hk .ssd-label { position: relative; flex: 1; display: grid; min-width: 0; padding: 5px; background: #f2ede4; border-radius: 3px; box-shadow: 0 0 0 1px #0008, 0 3px 6px #000a; }
+/* the photos share one cell and cross-fade; inside.js moves data-active when a preview is pressed */
+.hk .ssd-label .ssd-slide { grid-area: 1 / 1; display: block; width: 100%; height: auto; aspect-ratio: 2.35; object-fit: cover; object-position: 50% 60%; border-radius: 1px; opacity: 0; transition: opacity .45s ease; }
+.hk .ssd-label .ssd-slide[data-active] { opacity: 1; }
+/* the previews, down the SSD's right end where its chips would sit: small dark-framed tiles, the shown one ringed
+   in brand yellow */
+.hk .ssd-thumbs { flex: none; display: flex; flex-direction: column; gap: clamp(.35rem, .8vw, .6rem); }
+.hk .ssd-thumb { display: block; width: clamp(64px, 8vw, 112px); aspect-ratio: 3 / 2; padding: 0; overflow: hidden; cursor: pointer; background: #000; border: 2px solid #0a0b0c; border-radius: 3px; box-shadow: 0 0 0 1px #ffffff1a, 0 3px 5px #0009; opacity: .62; transition: opacity .15s, box-shadow .15s; }
+.hk .ssd-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hk .ssd-thumb:hover { opacity: .9; }
+.hk .ssd-thumb[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--marigold), 0 3px 5px #0009; }
+.hk .ssd-thumb:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.hk .ssd figcaption { margin-top: 1.5rem; text-align: center; font: 400 11px/1.4 var(--hero-mono); color: #e4c9ab; text-shadow: 0 1px 3px #000; }
 
 .hk .inside .sub { margin: 5rem 0 2rem; font-size: 22px; text-align: left; text-shadow: 0 1px 3px #000; }
 /* the projects: drive sleds. A lever across the top (drive/handle.svg) overlapping the face, a cream label on the
@@ -504,78 +596,71 @@
 @media (max-width: 900px) {
 	.hk .inside .sleds { grid-template-columns: minmax(0, 1fr); max-width: 26rem; gap: 2.25rem; }
 }
+@media (max-width: 900px) {
+	.hk .recap-head { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 760px) {
-	.hk .inside .readouts { width: 100%; padding: 20px 26px; gap: .75rem; }
+	.hk .inside .readouts { width: 100%; }
 	.hk .readouts div { min-width: 0; flex: 1; }
-	.hk .perch { --px: 3px; right: 12px; }
-	.hk .monitor-frame { padding: 15px; border-radius: 10px; }
-	.hk .monitor-frame::after { inset: 15px; }
-	.hk .monitor-frame { background-size: 9px, 9px, 9px, 9px, auto; background-position: left 3px top 3px, right 3px top 3px, left 3px bottom 3px, right 3px bottom 3px, 0 0; }
-}
-
-/* ---------------------------------------------------------------- Sponsors: a graphics card (assets/gpu) */
-/* The card lies across the column with its I/O bracket at the left end (gpu/bracket.svg, drawn long and cropped to
-   the card), two power sockets standing on its top edge (gpu/power.svg), heatsink fins showing under the shroud
-   (gpu/fins.svg) and its PCIe edge plugged into the board's slot underneath (gpu/pcie.svg). The shroud is charcoal
-   metal weathered with gpu/grime.svg; in it a fan sits either side (gpu/fan.svg) of a plain white panel where the
-   middle fan would be, which holds the logos so each reads in its own colours. Narrower, the fans move above the
-   panel. */
-.hk .gpu { --bracket: clamp(34px, 4.6vw, 58px); position: relative; margin-top: clamp(3.5rem, 6vw, 5rem); }
-.hk .gpu img { display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
-.hk .gpu-board { position: relative; isolation: isolate; padding-left: var(--bracket); }
-.hk .gpu-bracket { position: absolute; z-index: 1; left: 0; top: -20px; width: var(--bracket); height: calc(100% + 12px); object-fit: cover; object-position: top; filter: drop-shadow(5px 4px 8px #000b); }
-.hk .gpu-power { position: absolute; z-index: -1; right: 14%; bottom: calc(100% - 10px); width: clamp(104px, 12vw, 168px); height: auto; filter: drop-shadow(0 4px 6px #000a); }
-.hk .gpu-card {
-	--pad: clamp(1.25rem, 2.4vw, 2.25rem);
-	position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 3.4fr) minmax(0, .72fr); align-items: center; gap: clamp(1rem, 2.2vw, 2rem);
-	padding: var(--pad); border-radius: 18px 18px 6px 6px;
-	background:
-		url("/hackathon-3d/assets/cpu/mount.svg") left 10px top 10px / 16px no-repeat, url("/hackathon-3d/assets/cpu/mount.svg") right 10px top 10px / 16px no-repeat,
-		url("/hackathon-3d/assets/cpu/mount.svg") left 10px bottom 10px / 16px no-repeat, url("/hackathon-3d/assets/cpu/mount.svg") right 10px bottom 10px / 16px no-repeat,
-		linear-gradient(#32312d, #1a1a18);
-	border: 1px solid #ffffff1c;
-	box-shadow: inset 0 1px 0 #ffffff26, inset 0 -3px 0 #0009, 0 20px 40px #000c;
-}
-.hk .gpu-card::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: url("/hackathon-3d/assets/gpu/grime.svg") center / 100% 100%; mix-blend-mode: hard-light; }
-/* a pair of cut lines across the shroud's top edge, like the moulding on a real one */
-.hk .gpu-card::after { content: ""; position: absolute; z-index: -1; left: 22%; right: 22%; top: 10px; height: 6px; border-radius: 3px; background: #0d0d0c; box-shadow: 0 1px 0 #ffffff17; pointer-events: none; }
-.hk .gpu img.gpu-fan { width: 100%; max-width: 230px; height: auto; justify-self: center; filter: drop-shadow(0 6px 8px #000a); }
-.hk .gpu-panel {
-	position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem clamp(1rem, 2vw, 1.75rem);
-	padding: 1.5rem clamp(1.1rem, 2vw, 1.6rem) 1.6rem; color: #1d1b19; background: #fff; border-radius: 6px;
-	box-shadow: 0 0 0 4px #0b0b0a, 0 0 0 5px #ffffff1f, inset 0 2px 6px #00000024;
-}
-.hk .inside .sponsor-group h3 { margin-bottom: 1rem; font-size: 11px; line-height: 1.4; color: #5c5c5c; }
-.hk .inside .sponsor-group ul { display: grid; gap: .75rem; }
-.hk .sponsor { display: flex; align-items: center; gap: .75rem; margin: -.35rem; padding: .35rem; color: inherit; text-decoration: none; border-radius: 6px; transition: background-color .15s; }
-.hk .sponsor:hover { background: #f1ede6; }
-.hk .sponsor:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-.hk .sponsor .logo { flex: none; display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; background: #fff; border-radius: 5px; box-shadow: 0 0 0 1px #0000001f; }
-.hk .sponsor .logo img { width: 100%; height: 100%; object-fit: contain; }
-/* a small wordmark on a square of white: crop to its middle so it fills the window */
-.hk .sponsor .logo img.wordmark { transform: scale(1.12); }
-.hk .sponsor-text { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
-.hk .sponsor strong { font: 400 16.5px/1.2 var(--hero-mono); color: #141210; }
-.hk .sponsor-text span { font-size: .8125rem; line-height: 1.35; color: #5c5c5c; }
-.hk .sponsor.empty .logo { background: none; border: 2px dashed #b9a98f; box-shadow: none; }
-.hk .sponsor .plus { position: relative; width: 18px; height: 18px; }
-.hk .sponsor .plus::before, .hk .sponsor .plus::after { content: ""; position: absolute; left: 50%; top: 50%; width: 18px; height: 3px; translate: -50% -50%; background: #9a8a70; }
-.hk .sponsor .plus::after { rotate: 90deg; }
-/* the fins under the shroud, then the PCIe edge in its slot, a little in from the bracket */
-.hk .gpu-fins { position: relative; z-index: 1; height: 20px; margin: 0 16px; border-radius: 0 0 4px 4px; background: url("/hackathon-3d/assets/gpu/fins.svg") left top / 24px 100% repeat-x; box-shadow: inset 0 5px 6px #000c; }
-.hk .gpu-pcie { position: relative; width: min(60%, 680px); height: auto; margin: -4px 0 0 calc(var(--bracket) + 8%); filter: drop-shadow(0 6px 8px #0009); }
-@media (max-width: 1080px) {
-	.hk .gpu-card { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "fl fr" "panel panel"; border-radius: 16px 16px 6px 6px; }
-	.hk .gpu img.gpu-fan { max-width: 170px; }
-	.hk .gpu-fan.left { grid-area: fl; } .hk .gpu-fan.right { grid-area: fr; }
-	.hk .gpu-panel { grid-area: panel; }
+	.hk .readouts dd { font-size: 33px; }
+	.hk .perch { --px: 3px; right: 10%; }
 }
 @media (max-width: 640px) {
-	.hk .gpu-panel { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
-	.hk .gpu img.gpu-fan { max-width: 120px; }
-	.hk .gpu-card { --pad: 1rem; gap: 1rem; }
-	.hk .gpu-pcie { width: 86%; margin-left: calc(var(--bracket) + 2%); }
-	.hk .gpu-power { right: 10%; }
+	/* narrow: the previews run in a row under the label */
+	.hk .ssd-board { flex-wrap: wrap; }
+	.hk .ssd-thumbs { flex-direction: row; width: 100%; }
+	.hk .ssd-thumb { flex: 1; width: auto; min-width: 0; }
+}
+@media (max-width: 480px) {
+	.hk .ssd-label .ssd-slide { aspect-ratio: 1.6; }
+}
+
+/* ---------------------------------------------------------------- Sponsors: expansion cards (assets/gpu, assets/ram) */
+/* One card per kind of sponsor, stacked down the full column. Each is built like a RAM stick (paint darkened top to
+   bottom, ram/grime.svg blended hard-light, a lit top edge, a corroded screw in each corner, gold contact pins along
+   the bottom split by the key) but reads as an expansion card: a steel I/O bracket (gpu/bracket-clean.svg) stands
+   down its left end and the label is silkscreened on the board. The logos sit in big white windows, three across. */
+.hk .xcards { display: grid; gap: clamp(2.5rem, 5vw, 3.75rem); margin-top: clamp(2.5rem, 5vw, 3.5rem); }
+.hk .xcard { --bracket: clamp(30px, 4vw, 54px); position: relative; padding-left: calc(var(--bracket) - 6px); filter: drop-shadow(0 12px 18px #000a); }
+.hk .xcard-1 { --shell: #2e3f4c; } .hk .xcard-2 { --shell: #4a3328; } .hk .xcard-3 { --shell: #33402f; }
+.hk .xcard .xcard-bracket { position: absolute; z-index: 1; left: 0; top: -18px; width: var(--bracket); height: calc(100% - 2px); max-width: none; object-fit: cover; object-position: top; filter: drop-shadow(4px 3px 6px #000b); user-select: none; }
+.hk .xcard-board {
+	position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1rem, 2vw, 1.4rem);
+	padding: clamp(1.25rem, 2.4vw, 2rem) clamp(1.25rem, 2.6vw, 2.25rem) clamp(1.5rem, 2.8vw, 2.25rem) clamp(1.75rem, 3vw, 2.75rem);
+	color: #f6ece0; border-radius: 6px 8px 2px 2px;
+	background: linear-gradient(#0000002e, #00000073), var(--shell);
+	box-shadow: inset 0 2px 0 color-mix(in srgb, var(--shell), #ffd0a0 40%), inset 0 0 0 1px #0006, inset 0 0 22px #120603b3;
+}
+.hk .xcard-wear { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.hk .xcard-wear::before { content: ""; position: absolute; inset: 0; background: url("/hackathon-3d/assets/ram/grime.svg") center / 100% 100%; mix-blend-mode: hard-light; opacity: .85; }
+.hk .xcard-wear img { position: absolute; display: block; width: 11px; height: 11px; max-width: none; filter: brightness(.7) drop-shadow(0 1px 1px #0008); }
+.hk .xcard-wear .tl { top: 12px; left: 14px; } .hk .xcard-wear .tr { top: 12px; right: 12px; }
+.hk .xcard-wear .bl { bottom: 12px; left: 14px; } .hk .xcard-wear .br { bottom: 12px; right: 12px; }
+/* the silkscreened label: a white outline box with the kind of sponsor in it */
+.hk .inside .xcard-label { justify-self: start; padding: .3rem .6rem; font-size: 11px; line-height: 1.4; color: #efe6d8; border: 1px solid #efe6d8b3; border-radius: 2px; text-shadow: 0 1px 2px #0008; }
+.hk .inside .xcard-board ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.2vw, 1.75rem); }
+.hk .sponsor { display: flex; flex-direction: column; gap: .7rem; height: 100%; margin: -.5rem; padding: .5rem; color: inherit; text-decoration: none; border-radius: 8px; transition: background-color .15s; }
+.hk .sponsor:hover { background: #ffffff14; }
+.hk .sponsor:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+/* the logo window: white, set into the board in a dark bezel like the RAM sticks' art windows */
+.hk .sponsor .logo { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #fff; border-radius: 8px; border: 4px solid #14100d; box-shadow: 0 0 0 1px #ffffff1a, 0 4px 10px #0009; }
+.hk .sponsor .logo img { position: absolute; inset: 8% 6%; width: 88%; height: 84%; object-fit: contain; }
+.hk .sponsor .logo img:is(.fill, .wordmark) { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hk .sponsor .logo img.wordmark { transform: scale(.82); }
+.hk .sponsor-text { display: flex; flex-direction: column; gap: .2rem; min-width: 0; text-shadow: 0 1px 2px #0d0503b3; }
+.hk .sponsor strong { font: 400 16.5px/1.25 var(--hero-mono); color: #fff3e2; }
+.hk .sponsor-text span { font-size: .875rem; line-height: 1.4; color: #e0d4c4; }
+.hk .sponsor.empty .logo { background: #00000033; border: 3px dashed #efe6d880; box-shadow: none; }
+.hk .sponsor .plus { position: relative; width: 28px; height: 28px; }
+.hk .sponsor .plus::before, .hk .sponsor .plus::after { content: ""; position: absolute; left: 50%; top: 50%; width: 28px; height: 3px; translate: -50% -50%; background: #efe6d8; }
+.hk .sponsor .plus::after { rotate: 90deg; }
+.hk .xcard .contacts { margin-left: 18px; margin-right: 22px; }
+@media (max-width: 900px) {
+	.hk .inside .xcard-board ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+	.hk .inside .xcard-board ul { grid-template-columns: minmax(0, 1fr); }
+	.hk .sponsor .logo { aspect-ratio: 2 / 1; }
 }
 
 /* ---------------------------------------------------------------- FAQ: a power supply (assets/psu) */
@@ -594,11 +679,22 @@
 	border: 1px solid #ffffff1c; border-radius: 16px;
 	box-shadow: inset 0 1px 0 #ffffff26, inset 0 -3px 0 #0009, 0 20px 40px #000c;
 }
-.hk .psu::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: url("/hackathon-3d/assets/psu/grime.svg") center / 100% 100%; mix-blend-mode: hard-light; }
+/* the grime is drawn at a fixed size and clipped by the housing (not stretched to it), so when a tray opens and the
+   housing grows, the texture is only uncovered, never redrawn: stretching it made every frame of the slide re-raster
+   the whole SVG, which dropped the trays to about 30fps */
+.hk .psu { overflow: clip; }
+.hk .psu::before { content: ""; position: absolute; inset: 0 0 auto; height: 3200px; z-index: -1; pointer-events: none; background: url("/hackathon-3d/assets/psu/grime.svg") center top / 100% 1100px repeat-y; mix-blend-mode: hard-light; will-change: transform; }
 .hk .psu img { display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
 .hk .psu-top { display: flex; align-items: center; gap: clamp(.75rem, 2vw, 1.5rem); margin: 0 clamp(.5rem, 1.5vw, 1rem) clamp(1.25rem, 3vw, 2rem); }
 .hk .psu-inlet { flex: none; width: clamp(112px, 17vw, 210px); height: auto; filter: drop-shadow(0 4px 6px #0009); }
-.hk .psu-vents { flex: 1; align-self: stretch; margin-block: clamp(.25rem, 1vw, .75rem); border-radius: 8px; background: url("/hackathon-3d/assets/psu/honeycomb.svg") center / 18px auto repeat, #26251f; box-shadow: inset 0 3px 8px #000c, 0 1px 0 #ffffff14; }
+.hk .psu-vents { position: relative; flex: 1; align-self: stretch; display: grid; place-items: center; min-height: clamp(64px, 9vw, 120px); margin-block: clamp(.25rem, 1vw, .75rem); border-radius: 8px; background: url("/hackathon-3d/assets/psu/honeycomb.svg") center / 18px auto repeat, #26251f; box-shadow: inset 0 3px 8px #000c, 0 1px 0 #ffffff14; }
+/* FAQ sprayed across the grill in brand yellow, a little crooked and spilling past its edges */
+.hk .inside .spray { position: absolute; inset: -12% 0; display: grid; place-items: center; margin: 0; pointer-events: none; }
+.hk .spray svg { display: block; width: auto; height: 100%; max-width: 100%; overflow: visible; }
+.hk .spray text { font-family: var(--hero-sans); font-size: 92px; font-weight: 700; letter-spacing: -.04em; }
+.hk .spray-paint { fill: var(--marigold); opacity: .93; }
+.hk .spray-mist { fill: var(--marigold); opacity: .55; }
+.hk .spray-drips { fill: var(--marigold); opacity: .88; }
 .hk .psu-fan { flex: none; width: clamp(80px, 11vw, 136px); height: auto; filter: drop-shadow(0 4px 6px #0009); }
 /* the recess the trays sit in */
 .hk .psu .bays { padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1rem, 2.6vw, 2rem); background: #0f0f0ee6; border-radius: 10px; box-shadow: inset 0 4px 12px #000d, inset 0 0 0 1px #000, 0 1px 0 #ffffff17; }
@@ -617,6 +713,8 @@
 	box-shadow: inset 0 1px 0 #ffffff33, inset 0 -2px 0 #000a, 0 8px 18px #000a;
 }
 .hk .bay-face:focus-visible { outline: 3px solid #ffb65e; outline-offset: 4px; }
+/* each face is its own layer: when a tray above it opens, it is moved, not repainted with its blended grime */
+.hk .bay-face { will-change: transform; }
 /* the mouth the tray comes out of */
 .hk .bay-face::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: 0; height: 5px; background: #050505; border-radius: 3px 3px 0 0; box-shadow: 0 -1px 0 #ffffff1f; }
 .hk .bay-question { display: flex; flex: 1; align-items: center; align-self: stretch; min-width: 0; padding: .8rem 1rem; font: 400 22px/1.3 var(--hero-mono); color: #fff0d8; text-wrap: balance; background: linear-gradient(#191917, #121211); border-radius: 3px; box-shadow: inset 0 2px 5px #000c, 0 1px 0 #ffffff1a, 0 0 0 1px #0a0a0a; }
@@ -629,19 +727,22 @@
 .hk .bay-face[aria-expanded="true"] .switch i { translate: 0 23px; background: linear-gradient(#ff9474, #ff4c2c 26%, #ea2e1a 78%, #bd1d10); box-shadow: inset 0 1px 0 #ffd0bd, inset 0 -2px 0 #8c100899, 0 1px 0 #4a0905, 0 0 15px 2px #ff3a1e80; }
 /* the tray: a metal frame carrying the answer card. Shut, only its end shows in the mouth */
 .hk .bay-tray { margin: -8px 24px 0; filter: drop-shadow(0 5px 5px #000a); }
-.hk .bay-drawer { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .26s cubic-bezier(.4, 0, .6, 1), visibility 0s .26s; }
-/* the card is pinned to the tray's far end, so it travels out of the mouth rather than being uncovered */
-.hk .bay-drawer > div { display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; overflow: hidden; }
+.hk .bay-drawer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .2s cubic-bezier(.4, 0, .2, 1); }
+/* shut, the card is out of the reading order */
+.hk .bay-face[aria-expanded="false"] + .bay-tray .bay-card { visibility: hidden; transition: visibility 0s .2s; }
+/* the card and the tray's steel lip are one piece, pinned to the drawer's far end, so the whole tray travels out of
+   the mouth together rather than being uncovered. Shut, the drawer keeps the lip's height, so its end still shows. */
+.hk .bay-drawer > div { display: flex; flex-direction: column; justify-content: flex-end; min-height: 18px; overflow: hidden; }
+.hk .bay-drawer .bay-lip { flex: none; }
 .hk .bay-card { flex: none; padding: 17px 9px 1px; background: linear-gradient(90deg, #d6d0c4, #9a958a 9px, #85807a calc(100% - 9px), #5f5b55); }
 .hk .inside .bay-card p { padding: .85rem 1rem .95rem; color: #2d1a15; background: linear-gradient(160deg, #fcefd5, #e8cca1); border-radius: 3px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); }
 .hk .bay-card a { font-weight: 600; color: #8c360b; }
 .hk .bay-lip { position: relative; display: block; height: 18px; background: linear-gradient(#85807a, #c4bfb4 40%, #ece6da 62%, #9a958a 82%, #55514b); border-radius: 0 0 10px 10px; }
 /* the pinhole */
 .hk .bay-lip::after { content: ""; position: absolute; right: 16px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: #121212; box-shadow: 0 1px 0 #fff8, 0 0 0 1.5px #6d6860; }
-/* released with a spring: fast out, a little past, and back */
-.hk .bay-face[aria-expanded="true"] + .bay-tray .bay-drawer { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .3s cubic-bezier(.15, .85, .3, 1) .08s; }
-.hk .bay-face[aria-expanded="true"] + .bay-tray { animation: release .46s ease-out .08s; }
-@keyframes release { 55% { translate: 0 5px; } 78% { translate: 0 -1px; } }
+/* released in one smooth slide that eases to a stop. The tray only grows out of the mouth (no separate bounce on
+   the tray itself), so its top always stays tucked under the face and it never comes away from the bay. */
+.hk .bay-face[aria-expanded="true"] + .bay-tray .bay-drawer { grid-template-rows: 1fr; transition: grid-template-rows .26s cubic-bezier(.25, 1, .4, 1); }
 @media (max-width: 900px) {
 	.hk .bays { grid-template-columns: minmax(0, 32rem); justify-content: center; }
 }
@@ -652,40 +753,65 @@
 	.hk .bay-tray { margin-inline: 18px; }
 	.hk .psu { padding: .75rem .6rem 1rem; }
 	.hk .psu .bays { padding: 1rem .55rem; }
-	.hk .psu-top { margin-inline: .25rem; }
+	.hk .psu-top { flex-wrap: wrap; justify-content: space-between; margin-inline: .25rem; }
+	.hk .psu-vents { order: 3; flex: 1 0 100%; min-height: 96px; }
+	.hk .ssd-board { padding-right: calc(var(--notch) * 2 + 4px); }
 }
 
 /* ---------------------------------------------------------------- Team */
-/* the section is the inside of a laptop (painted in inside-laptop.js): room above for the board and heat pipes, below for the trackpad */
-.hk .machine > section.team { padding-block: 23rem 15.5rem; }
-.hk .chassis { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-/* weathering over the painted laptop (assets/laptop/grime.svg, a seamless tile blended hard-light), so its parts
-   rust and dirty like the rest of the machine; the copy sits above it */
-.hk .machine > section.team::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url("/hackathon-3d/assets/laptop/grime.svg") center top / 560px 560px repeat; mix-blend-mode: hard-light; opacity: .6; }
-.hk .team .wide { z-index: 1; }
+/* The last section comes up out of the case into daylight, so the white footer follows a light page. A dithered edge
+   breaks the charcoal into a pale paper ground with a faint grid; on it a white-solder-mask board holds the crew like
+   parts: each sprite in a silkscreened footprint with its designator (U1 to U4) and gold pads under its feet, the
+   pads wired by copper traces down into the yellow link, which sits on the board like its connector. */
+.hk .machine > section.team { position: relative; padding-top: clamp(7rem, 12vw, 10rem); color: #1b1a18; background-color: #f3efe6; background-image: linear-gradient(#0000000b 1px, transparent 1px), linear-gradient(90deg, #0000000b 1px, transparent 1px); background-size: 24px 24px; }
+.hk .team-edge { position: absolute; inset: 0 0 auto; height: 96px; background: url("/hackathon-3d/assets/team/dither-edge.svg") 0 0 / 64px 96px repeat-x; pointer-events: none; }
 .hk .team .wide { position: relative; text-align: center; }
-.hk .team .section-head { margin-bottom: 2rem; }
-.hk .crew { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: clamp(.25rem, 1.8vw, 1.5rem); max-width: 39rem; margin: 0 auto 3.5rem; padding: 0 1rem; }
-.hk .crew .sprite { --px: 4px; position: relative; z-index: 1; margin-bottom: -4px; }
-/* the pin header they stand on */
-.hk .crew::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 30px; background: repeating-linear-gradient(90deg, transparent 0 12px, #f0c87e 12px 18px, #8c5a24 18px 20px, transparent 20px 26px) 0 5px / 100% 10px no-repeat, linear-gradient(#4d2d3a, #1f1016); border-radius: 4px; box-shadow: inset 0 2px 0 #ffd9b055, 0 9px 0 #0b040673; }
+.hk .team .section-head { margin-bottom: clamp(2rem, 4vw, 3rem); background: #fff; border: 2px solid #1b1a18; box-shadow: 6px 6px 0 #1b1a18; }
+.hk .inside.team .section-head h2 { color: #111; }
+.hk .team .section-head p { color: #3d3a35; }
+/* the board: white solder mask over pale green FR4, a hard offset shadow like the heading panel */
+.hk .crew-board {
+	position: relative; display: grid; justify-items: center; gap: 0; padding: clamp(2.5rem, 5vw, 3.75rem) clamp(1rem, 4vw, 3rem) clamp(2rem, 4vw, 3rem);
+	background: #fbfaf6 radial-gradient(circle at 18px 18px, #c9c2b3 0 5px, #e9e3d6 6px 9px, transparent 10px) 0 0 / 100% 100% no-repeat;
+	border: 2px solid #1b1a18; border-radius: 10px; box-shadow: 6px 6px 0 #1b1a18;
+}
+/* mounting holes in the other corners */
+.hk .crew-board::before, .hk .crew-board::after { content: ""; position: absolute; top: 9px; width: 18px; height: 18px; border-radius: 50%; background: #c9c2b3; box-shadow: 0 0 0 4px #e9e3d6; }
+.hk .crew-board::before { right: 9px; } .hk .crew-board::after { top: auto; bottom: 9px; left: 9px; }
+.hk .crew-silk { position: absolute; top: 14px; right: 40px; font: 400 11px/1 var(--hero-mono); letter-spacing: .08em; color: #8b8475; }
+.hk .crew { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: clamp(.75rem, 3vw, 2.5rem); max-width: none; margin: 0; padding: 0; }
+/* each crew member's footprint: a silkscreen outline with a pin-1 notch, two gold pads under the feet */
+.hk .crew-slot { position: relative; display: grid; justify-items: center; align-content: end; gap: .55rem; padding: 1.1rem 1rem .6rem; border: 2px dashed #9b937f; border-radius: 4px; }
+.hk .crew-slot::before { content: ""; position: absolute; top: -2px; left: 50%; width: 16px; height: 8px; translate: -50% 0; background: #fbfaf6; border: 2px solid #9b937f; border-top: 0; border-radius: 0 0 8px 8px; }
+.hk .crew-slot::after { content: ""; position: absolute; left: 50%; bottom: -14px; width: 54%; height: 8px; translate: -50% 0; background: linear-gradient(90deg, #d6a43a 0 38%, transparent 38% 62%, #d6a43a 62%); border-radius: 1px; }
+.hk .crew .sprite { --px: 4px; position: relative; }
+.hk .crew-ref { font: 400 11px/1 var(--hero-mono); color: #6f6857; }
+/* traces from the pads down to the connector */
+.hk .crew-bus { width: min(100%, 34rem); height: 44px; margin-top: 14px; border: 3px solid #c98a4b; border-top: 0; border-radius: 0 0 14px 14px; opacity: .8; position: relative; }
+.hk .crew-bus::after { content: ""; position: absolute; left: 50%; top: 100%; width: 3px; height: 22px; translate: -50% 0; background: #c98a4b; }
+.hk .crew-board .port-link { margin-top: 22px; border-color: #1b1a18; box-shadow: 4px 4px 0 #1b1a18; }
+.hk .crew-board .port-link:focus-visible { outline-color: var(--blue); }
+@media (max-width: 700px) {
+	.hk .crew-bus { display: none; }
+	.hk .crew-board .port-link { margin-top: 2rem; }
+	.hk .crew-silk { display: none; }
+}
 
 /* ---------------------------------------------------------------- smaller screens */
 @media (max-width: 760px) {
 	.hk .inside h2 { font-size: 33px; }
-	.hk .machine > section.team { padding-block: 18rem 12rem; }
-	.hk .team .wide { width: calc(100% - 84px); }
 	.hk .crew .sprite { --px: 3px; }
 	.hk .logic-copy { font-size: 1rem; }
 }
 @media (max-width: 480px) {
-	.hk .crew .sprite { --px: 2px; }
+	.hk .crew .sprite { --px: 3px; }
+	.hk .crew { display: grid; grid-template-columns: repeat(2, auto); }
 }
 @media (max-width: 620px) {
 	.hk .ram-body { grid-template-columns: minmax(0, 1fr); padding: 34px 26px 28px; }
 	.hk .ram-wear .dots { top: 16px; right: 40px; }
 	.hk .ram-wear .moss.tl { width: 120px; } .hk .ram-wear .moss.br { width: 120px; }
-	.hk .inside .bank { --peek: 30px; }
+	.hk .inside .bank { --peek: 14px; }
 	.hk .ram-art { order: -1; height: 140px; }
 	.hk .inside .ram h3 { font-size: 16.5px; }
 }
@@ -695,9 +821,8 @@
 @media (prefers-reduced-motion: reduce) {
 	.hk .port-link, .hk .sponsor { transition: none; }
 	.hk .ram.is-seated .rgb i { animation: none; }
-	.hk .switch i, .hk .bay-drawer, .hk .bay-face[aria-expanded="true"] + .bay-tray .bay-drawer { transition: none; }
+	.hk .switch i, .hk .bay-drawer, .hk .bay-face[aria-expanded="true"] + .bay-tray .bay-drawer, .hk .bay-card { transition: none !important; }
 	.hk .about.cpu-lit .cpu-glow { animation: none; }
-	.hk .bay-face[aria-expanded="true"] + .bay-tray { animation: none; }
 }
 
 /* ---- dive.css */

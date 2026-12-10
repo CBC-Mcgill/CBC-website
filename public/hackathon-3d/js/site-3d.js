@@ -1,5 +1,6 @@
 // CBC hero: a painterly 3D desk scene.
-// Wall = scanned CC0 brick, lit by the lamp (static). Desk, terminal and props = assets/cbc-desk-scene.glb.
+// Wall = scanned CC0 brick, lit by the lamp (static). Desk, terminal and props = assets/cbc-desk-scene.glb
+// (the pond hero loads assets/cbc-terminal.glb, the Terminal node alone pruned out of it).
 // Load: the scene fills the screen under the site header from the first frame.
 // Scroll: the camera then orbits round until it is square to the terminal (the scene stays put), dives into the screen,
 // then the "Dither fade" transition (dive.js) hands off to About. Without it, .screen-fill fades across instead.
@@ -24,6 +25,10 @@ const RAD = Math.PI / 180;
 const ASSET_V = "15";
 const HERO_ART = "/hackathon-3d/assets/hero/";   // the backdrop art (?hero=2|3)
 const imgCache = new Map();                      // url -> Promise<Image>, so shared art loads once                    // bump after re-exporting the .glb (busts the browser cache)
+// weathering (?hero=2|3): declared up here because the plinth is weathered too, and it is built before the model loads
+const DECAL_RECT = [-0.15, 0.05, -0.03, 0.152];     // world z0, y0, z1, y1 on the right flank (x > 0)
+const STRIPE_RECT = [-0.15, 0.007, 0.15, 0.026];      // world x0, y0, x1, y1 on the front lip under the keys (z > 0.08)
+let weatherTex = null;
 const DEBUG_NOPOST = new URLSearchParams(location.search).has("nopost");   // ?nopost = skip the paint filter (perf check)
 // Which hero: "pond" = the terminal alone on clean still water, lit from above; "desk" = the full desk scene.
 // ?hero=desk / ?hero=pond overrides it for a side-by-side check.
@@ -212,7 +217,10 @@ function init() {
 		scene.add(front);
 	}
 
-	new GLTFLoader().load(`/hackathon-3d/assets/cbc-desk-scene.glb?v=${ASSET_V}`, (gltf) => {
+	// the pond hero shows only the terminal, so it loads cbc-terminal.glb: the same Terminal node cut out of the desk
+	// scene (every other node and its textures pruned), 0.9 MB instead of 6.4 MB
+	const MODEL = POND ? "cbc-terminal.glb" : "cbc-desk-scene.glb";
+	new GLTFLoader().load(`/hackathon-3d/assets/${MODEL}?v=${ASSET_V}`, (gltf) => {
 		const model = gltf.scene;
 		const term = model.getObjectByName("Terminal");
 		const mats = makeMaterials(brush, screen, model);
@@ -473,9 +481,6 @@ outgoingLight += uRim * cbcF;
 // Layered on top of paintify, all in world space so it needs no UVs: the sections' grime (hard-light, triplanar),
 // low rust blooms that gather towards the base, blue-green oxide, moss on the surfaces that face up and creeping up
 // from the foot, and an optional decal projected onto the terminal's right flank (the side the camera opens on).
-const DECAL_RECT = [-0.15, 0.05, -0.03, 0.152];     // world z0, y0, z1, y1 on the right flank (x > 0)
-const STRIPE_RECT = [-0.15, 0.007, 0.15, 0.026];      // world x0, y0, x1, y1 on the front lip under the keys (z > 0.08)
-let weatherTex = null;
 function weatherTextures() {
 	if (weatherTex) return weatherTex;
 	// grime: ram/grime.svg rasterised over neutral grey, so the hard-light blend leaves bare paint alone
@@ -1111,61 +1116,129 @@ function onArc(mesh, deg, r, y, tilt = 0) {
 	return mesh;
 }
 
+// draws a height map (grey = flat, dark = cut in, light = raised) and returns it as a tangent-space normal map
+function normalFromHeight(w, h, draw, strength = 2) {
+	const c = document.createElement("canvas"); c.width = w; c.height = h;
+	const g = c.getContext("2d");
+	draw(g, w, h);
+	const src = g.getImageData(0, 0, w, h).data, out = g.createImageData(w, h), d = out.data;
+	const at = (x, y) => src[(((y + h) % h) * w + ((x + w) % w)) * 4] / 255;
+	for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+		const dx = (at(x + 1, y) - at(x - 1, y)) * strength, dy = (at(x, y + 1) - at(x, y - 1)) * strength;
+		const len = Math.hypot(dx, dy, 1), i = (y * w + x) * 4;
+		d[i] = (-dx / len * 0.5 + 0.5) * 255; d[i + 1] = (dy / len * 0.5 + 0.5) * 255; d[i + 2] = (1 / len * 0.5 + 0.5) * 255; d[i + 3] = 255;
+	}
+	g.putImageData(out, 0, 0);
+	return tex(c, { srgb: false, flip: true });
+}
+
 function makeStage() {
 	const group = new THREE.Group();
 
-	// the plinth: a short stone drum, its top worn smooth and gone mossy round the edge
-	// short, and wider side to side than front to back: the terminal has room on both sides, while the front edge
-	// (and the foot under it) still clears the bottom of the screen in the opening frame
-	const R = 0.25, HGT = 0.065, WIDE = 1.32;
+	// the plinth: a cast-concrete drum in the terminal's own finish. Its colour, grime, rust and moss come from the
+	// same paint + weather shaders as the terminal shell; the canvases only add the concrete and its divisions: an
+	// inner ring and radial joints that cut the top into slabs, matching seams and a groove round the side, bolt
+	// heads, chipped edges. The same joints are drawn again as a height map and turned into a normal map, so the
+	// grooves catch the lamp and read as cut into the surface.
+	const R = 0.25, HGT = 0.065, WIDE = 1.32, SLABS = 8, RING = 0.62;
+	const topJoints = (g, w, ink, lip) => {
+		const c = w / 2;
+		g.lineCap = "round";
+		for (const [col, dx, dy, lw] of [[lip, 2, 2, 7], [ink, 0, 0, 9]]) {
+			g.strokeStyle = col; g.lineWidth = lw;
+			g.beginPath(); g.arc(c + dx, c + dy, c * RING, 0, Math.PI * 2); g.stroke();
+			g.beginPath(); g.arc(c + dx, c + dy, c * 0.965, 0, Math.PI * 2); g.stroke();      // the bevel round the rim
+			for (let k = 0; k < SLABS; k++) {
+				const a = (k / SLABS) * Math.PI * 2 + 0.2;
+				g.beginPath(); g.moveTo(c + dx + Math.cos(a) * c * RING, c + dy + Math.sin(a) * c * RING);
+				g.lineTo(c + dx + Math.cos(a) * c * 0.965, c + dy + Math.sin(a) * c * 0.965); g.stroke();
+			}
+			g.beginPath(); g.moveTo(c + dx - c * RING, c + dy); g.lineTo(c + dx + c * RING, c + dy); g.stroke();   // the centre slab, cast in two halves
+		}
+	};
+	const topBolts = (g, w, fill, rim) => {
+		const c = w / 2;
+		for (let k = 0; k < SLABS; k++) {
+			const a = ((k + 0.5) / SLABS) * Math.PI * 2 + 0.2, r = c * (RING + 0.965) / 2;
+			const x = c + Math.cos(a) * r, y = c + Math.sin(a) * r;
+			g.fillStyle = rim; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill();
+			g.fillStyle = fill; g.beginPath(); g.arc(x - 1.5, y - 1.5, 10, 0, 7); g.fill();
+		}
+	};
 	const top = drawnTexture(1024, 1024, async (g, w) => {
 		const rnd = mulberry(61), c = w / 2;
-		g.fillStyle = "#57564a"; g.fillRect(0, 0, w, w);
-		for (let i = 0; i < 1400; i++) {                         // stone: soft mottling
-			g.globalAlpha = 0.04 + rnd() * 0.08; g.fillStyle = rnd() < 0.5 ? "#7a786a" : "#34342c";
-			g.beginPath(); g.ellipse(rnd() * w, rnd() * w, 6 + rnd() * 50, 4 + rnd() * 30, rnd() * 3, 0, 7); g.fill();
+		g.fillStyle = "#8e8e8a"; g.fillRect(0, 0, w, w);
+		for (let i = 0; i < 2400; i++) {                         // concrete: aggregate flecks and soft blotches
+			g.globalAlpha = 0.04 + rnd() * 0.1; g.fillStyle = rnd() < 0.5 ? "#b4b4b0" : "#62625e";
+			const big = rnd() < 0.25;
+			g.beginPath(); g.ellipse(rnd() * w, rnd() * w, big ? 20 + rnd() * 60 : 1 + rnd() * 3, big ? 12 + rnd() * 30 : 1 + rnd() * 3, rnd() * 3, 0, 7); g.fill();
 		}
-		g.globalAlpha = 0.7; g.strokeStyle = "#2a2a22"; g.lineCap = "round";
-		for (let k = 0; k < 6; k++) {                            // cracks
-			let x = c + (rnd() - 0.5) * w * 0.9, y = c + (rnd() - 0.5) * w * 0.9; g.lineWidth = 1.5 + rnd() * 2.5;
-			g.beginPath(); g.moveTo(x, y);
-			for (let j = 0; j < 9; j++) { x += (rnd() - 0.5) * 70; y += (rnd() - 0.5) * 70; g.lineTo(x, y); }
-			g.stroke();
+		for (let k = 0; k < SLABS; k++) {                         // each slab poured a shade apart
+			const a0 = (k / SLABS) * Math.PI * 2 + 0.2;
+			g.globalAlpha = 0.05 + rnd() * 0.08; g.fillStyle = rnd() < 0.5 ? "#fff3d6" : "#3c3a30";
+			g.beginPath(); g.arc(c, c, c, a0, a0 + Math.PI * 2 / SLABS); g.arc(c, c, c * RING, a0 + Math.PI * 2 / SLABS, a0, true); g.fill();
 		}
-		g.globalAlpha = 1;
-		// paper scraps lying on the stone
-		for (const [file, x, y, s, a] of [["note-list.svg", 0.22, 0.3, 0.13, -0.5], ["note-circuit.svg", 0.8, 0.42, 0.13, 0.4]]) {
-			const img = await loadImg(HERO_ART + file);
-			if (!img) continue;
-			g.save(); g.translate(x * w, y * w); g.rotate(a); g.globalAlpha = 0.4;
-			g.drawImage(img, -s * w / 2, -s * w * img.height / img.width / 2, s * w, s * w * img.height / img.width); g.restore();
-		}
-		await grimeOver(g, w, w, 0.8);
-		// moss: a ragged ring round the rim, thicker in places
-		for (let i = 0; i < 2600; i++) {
-			const a = rnd() * Math.PI * 2, band = 0.06 + 0.07 * Math.max(0, Math.sin(a * 3 + 1.2)) + rnd() * 0.04;
-			const rr = c * (1 - rnd() * band);
-			g.globalAlpha = 0.5 + rnd() * 0.5; g.fillStyle = ["#3f5524", "#4f6a2a", "#2f421c", "#647a32"][Math.floor(rnd() * 4)];
-			g.beginPath(); g.ellipse(c + Math.cos(a) * rr, c + Math.sin(a) * rr, 3 + rnd() * 9, 2 + rnd() * 5, rnd() * 3, 0, 7); g.fill();
+		g.globalAlpha = 0.75; topJoints(g, w, "#2f2c24", "rgba(255,240,205,.35)");
+		g.globalAlpha = 1; topBolts(g, w, "#6d6a5c", "#24221c");
+		g.globalAlpha = 0.6; g.fillStyle = "#4e4a3e";                // chips knocked out of the slab edges
+		for (let i = 0; i < 40; i++) {
+			const a = rnd() * Math.PI * 2, r = c * (rnd() < 0.5 ? RING : 0.965) + (rnd() - 0.5) * 10;
+			g.beginPath(); g.ellipse(c + Math.cos(a) * r, c + Math.sin(a) * r, 4 + rnd() * 12, 3 + rnd() * 7, a, 0, 7); g.fill();
 		}
 		g.globalAlpha = 1;
+		await grimeOver(g, w, w, 0.7);
 	});
+	const topNormal = normalFromHeight(1024, 1024, (g, w) => {
+		g.fillStyle = "#808080"; g.fillRect(0, 0, w, w);
+		g.filter = "blur(2px)"; g.globalAlpha = 1; topJoints(g, w, "#101010", "#808080");
+		g.filter = "none"; topBolts(g, w, "#e0e0e0", "#9a9a9a");
+	}, 3.2);
+	const sideJoints = (g, w, h, ink, lip) => {
+		for (const [col, dy, lw] of [[lip, 2, 5], [ink, 0, 7]]) {
+			g.strokeStyle = col; g.lineWidth = lw;
+			g.beginPath(); g.moveTo(0, h * 0.2 + dy); g.lineTo(w, h * 0.2 + dy); g.stroke();       // the groove under the lip
+			g.beginPath(); g.moveTo(0, h * 0.84 + dy); g.lineTo(w, h * 0.84 + dy); g.stroke();      // the foot
+			for (let k = 0; k < SLABS; k++) {                                                         // seams, in line with the joints on top
+				const x = ((k + 0.5) / SLABS) * w;
+				g.beginPath(); g.moveTo(x, h * 0.2 + dy); g.lineTo(x, h * 0.84 + dy); g.stroke();
+			}
+		}
+	};
 	const side = drawnTexture(2048, 256, async (g, w, h) => {
 		const rnd = mulberry(62);
-		const grad = g.createLinearGradient(0, 0, 0, h); grad.addColorStop(0, "#4a493e"); grad.addColorStop(1, "#24241e");
+		const grad = g.createLinearGradient(0, 0, 0, h); grad.addColorStop(0, "#929290"); grad.addColorStop(1, "#5e5e5c");
 		g.fillStyle = grad; g.fillRect(0, 0, w, h);
-		for (let x = 0; x < w; x += 128 + rnd() * 80) { g.fillStyle = "rgba(20,20,14,.55)"; g.fillRect(x, 0, 3, h); }   // block joints
-		await grimeOver(g, w, h, 0.9);
-		for (let i = 0; i < 900; i++) {                           // moss spilling over the top edge, in drips
-			const x = rnd() * w, d = Math.pow(rnd(), 2.2) * h * 0.8;
-			g.globalAlpha = 0.6 + rnd() * 0.4; g.fillStyle = ["#3f5524", "#4f6a2a", "#2f421c"][Math.floor(rnd() * 3)];
-			g.beginPath(); g.ellipse(x, d * rnd(), 3 + rnd() * 8, 2 + rnd() * 6, 0, 0, 7); g.fill();
+		for (let i = 0; i < 1600; i++) {
+			g.globalAlpha = 0.05 + rnd() * 0.1; g.fillStyle = rnd() < 0.5 ? "#b4b4b0" : "#52524e";
+			g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 1 + rnd() * 3, 1 + rnd() * 3, 0, 0, 7); g.fill();
 		}
+		g.globalAlpha = 0.75; sideJoints(g, w, h, "#2f2c24", "rgba(255,240,205,.3)");
 		g.globalAlpha = 1;
+		for (let k = 0; k < SLABS; k++) for (const x of [((k + 0.5) / SLABS) * w - 24, ((k + 0.5) / SLABS) * w + 24]) {   // bolts either side of each seam
+			g.fillStyle = "#24221c"; g.beginPath(); g.arc(x, h * 0.52, 9, 0, 7); g.fill();
+			g.fillStyle = "#6d6a5c"; g.beginPath(); g.arc(x - 1, h * 0.52 - 1, 6, 0, 7); g.fill();
+		}
+		for (let i = 0; i < 26; i++) {                           // rust weeping from the bolts and the groove
+			const x = rnd() * w, y = h * (rnd() < 0.5 ? 0.2 : 0.52), l = 30 + rnd() * 90;
+			const run = g.createLinearGradient(0, y, 0, y + l);
+			run.addColorStop(0, "rgba(122,61,28,.5)"); run.addColorStop(1, "rgba(122,61,28,0)");
+			g.strokeStyle = run; g.lineWidth = 2 + rnd() * 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 4, y + l); g.stroke();
+		}
+		await grimeOver(g, w, h, 0.8);
 	});
-	side.wrapS = THREE.RepeatWrapping;
-	const stone = (map) => new THREE.MeshStandardMaterial({ map, roughness: 0.92, color: "#d8d2bc" });
-	const plinth = new THREE.Mesh(new THREE.CylinderGeometry(R, R * 1.04, HGT, 72, 1), [stone(side), stone(top), stone(side)]);
+	const sideNormal = normalFromHeight(2048, 256, (g, w, h) => {
+		g.fillStyle = "#808080"; g.fillRect(0, 0, w, h);
+		g.filter = "blur(2px)"; sideJoints(g, w, h, "#101010", "#808080"); g.filter = "none";
+		for (let k = 0; k < SLABS; k++) for (const x of [((k + 0.5) / SLABS) * w - 24, ((k + 0.5) / SLABS) * w + 24]) { g.fillStyle = "#e0e0e0"; g.beginPath(); g.arc(x, h * 0.52, 7, 0, 7); g.fill(); }
+	}, 3.2);
+	side.wrapS = sideNormal.wrapS = THREE.RepeatWrapping;
+	// the terminal's own surface: paintify's brush breakup + rim light, then the weather pass (grime, rust, some moss)
+	const brush = brushTexture();
+	const concrete = (map, normalMap, key) => weather(paintify(new THREE.MeshStandardMaterial({
+		map, normalMap, normalScale: new THREE.Vector2(1.1, 1.1), roughness: 0.9, color: "#4a5058",   // a darker (tinted cool against the warm lamp), greyer drum so the cream terminal stands out
+	}), brush, { amt: 0.18, scale: 8, rim: 0.16, rimColor: SKIN.rim, ground: 0.1 }), { grime: 0.6, moss: 0.06, rust: 0.7, key });
+	const plinth = new THREE.Mesh(new THREE.CylinderGeometry(R, R * 1.04, HGT, 96, 1),
+		[concrete(side, sideNormal, "plinth-side"), concrete(top, topNormal, "plinth-top"), concrete(side, sideNormal, "plinth-side")]);
 	plinth.position.set(0, -HGT / 2, -0.03);
 	plinth.scale.x = WIDE;
 	plinth.receiveShadow = true;
