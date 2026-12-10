@@ -24,8 +24,12 @@ export default function HackathonPage() {
       <HackathonStage />
       <HackathonAbout />
       <div className="machine">
-        <HackathonTracks />
-        <HackathonRecap />
+        {/* Last year slides up over Tracks: the pair share a wrapper so Tracks only stays pinned while Last year
+            passes over it (hackathon.css, "Last year over Tracks") */}
+        <div className="stack">
+          <HackathonTracks />
+          <HackathonRecap />
+        </div>
         <HackathonSponsors />
         <HackathonFaq />
         <HackathonTeam />

@@ -1,10 +1,73 @@
 /* eslint-disable @next/next/no-img-element -- layered SVG art positioned by CSS, not photos for next/image */
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 // The weathering on each stick, drawn like the CPU board's grime (public/hackathon-3d/assets/ram): a rusty outer board
-// with a painted plate inset on it, moss on two corners, a corroded screw in each corner of the plate and three
-// status lights.
+// with a painted plate inset on it, moss on two corners and a corroded screw in each corner of the plate.
 const ART = "/hackathon-3d/assets/ram";
+
+// The art behind each track's Claw'd: one flat, bright scene per track, all built the same way so the four read as a
+// set. A two-stop sky, a halo where the Claw'd stands (68% across, as .ram-art .sprite is placed), the same two rolling
+// hills, three sparkles, the track's motif on the left in thick cream strokes, and one small mark on the right.
+const CREAM = "#fff7e8";
+type Track = "health" | "mind" | "learning" | "creative";
+const SKY: Record<Track, [string, string, string, string, string]> = {
+  // sky top, sky bottom, halo, back hill, front hill
+  health: ["#ff4d6d", "#ffb07a", "#ffe3c2", "#e8336f", "#8c1f5c"],
+  mind: ["#3b1f9e", "#e27ad0", "#ffd9f4", "#9b4fe0", "#3d1f7a"],
+  learning: ["#25b2f0", "#ffe27a", "#fff6c4", "#3fbf72", "#1f7a5c"],
+  creative: ["#10a89e", "#e6f27a", "#fbffd6", "#ff7a3d", "#b0306e"],
+};
+const SPARKLE = "M0-9L2.4-2.4L9 0L2.4 2.4L0 9L-2.4 2.4L-9 0L-2.4-2.4Z";
+const MOTIF: Record<Track, ReactNode> = {
+  health: (
+    <>
+      <path d="M22 98H78L94 66L114 128L132 80L146 98H212" fill="none" stroke={CREAM} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M70 62C50 50 40 40 40 29a14 14 0 0 1 30-5 14 14 0 0 1 30 5c0 11-10 21-30 33z" fill="#ff2d55" stroke={CREAM} strokeWidth="5" strokeLinejoin="round" />
+      <path d="M422 30h12v-12h12v12h12v12h-12v12h-12v-12h-12z" fill={CREAM} />
+    </>
+  ),
+  mind: (
+    <>
+      <path d="M36 100L92 72L150 102L208 70M92 72L124 34M150 102L168 140" fill="none" stroke="#7ef0e0" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <g fill={CREAM} stroke="#7ef0e0" strokeWidth="4"><circle cx="36" cy="100" r="7" /><circle cx="92" cy="72" r="11" /><circle cx="150" cy="102" r="9" /><circle cx="208" cy="70" r="7" /><circle cx="124" cy="34" r="7" /></g>
+      <path d="M444 18a28 28 0 1 0 22 46 23 23 0 0 1-22-46z" fill={CREAM} />
+    </>
+  ),
+  learning: (
+    <>
+      <g><rect x="34" y="112" width="30" height="70" rx="6" fill="#ff6b4a" /><rect x="74" y="92" width="30" height="90" rx="6" fill="#ff3d7f" /><rect x="114" y="72" width="30" height="110" rx="6" fill="#8a5cff" /><rect x="154" y="50" width="30" height="132" rx="6" fill="#2f6bff" /></g>
+      <path d="M30 90L84 66L128 50L196 18M172 16h26v26" fill="none" stroke={CREAM} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M412 50a15 15 0 0 1 28-8 12 12 0 0 1 21 11h-46a7 7 0 0 1-3-3z" fill={CREAM} />
+    </>
+  ),
+  creative: (
+    <>
+      <path d="M8 104C62 40 116 150 196 88S272 34 238 14" fill="none" stroke={CREAM} strokeWidth="11" strokeLinecap="round" />
+      <path d="M44 40c16-20 46-10 40 12s-24 12-34 22-28-12-6-34z" fill="#ff4f8b" />
+      <circle cx="134" cy="112" r="20" fill="#ffb12e" />
+      <circle cx="206" cy="40" r="12" fill="#3d7bff" />
+      <path d="M436 24v34a10 8 0 1 1-6-7V18l24 6v10z" fill={CREAM} />
+    </>
+  ),
+};
+
+function Scene({ track }: { track: Track }) {
+  const [top, bottom, halo, back, front] = SKY[track];
+  return (
+    <svg className="scene" viewBox="0 0 480 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id={`sky-${track}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={top} /><stop offset="1" stopColor={bottom} /></linearGradient></defs>
+      <rect width="480" height="180" fill={`url(#sky-${track})`} />
+      <circle cx="326" cy="96" r="78" fill={halo} opacity=".28" />
+      <circle cx="326" cy="96" r="54" fill={halo} opacity=".55" />
+      <g fill={CREAM} opacity=".9">
+        {[[262, 26], [402, 92], [460, 140]].map(([x, y], i) => <path key={i} d={SPARKLE} transform={`translate(${x} ${y}) scale(${i === 0 ? 1 : 0.7})`} />)}
+      </g>
+      {MOTIF[track]}
+      <path d="M0 136C70 116 130 132 200 140S340 118 410 126S470 136 480 132V180H0Z" fill={back} />
+      <path d="M0 160C80 146 160 168 250 158S400 148 480 158V180H0Z" fill={front} />
+    </svg>
+  );
+}
 
 function RamWear() {
   return (
@@ -15,7 +78,6 @@ function RamWear() {
       {["tl", "tr", "bl", "br"].map((c) => (
         <img key={c} className={`screw ${c}`} src={`${ART}/screw.svg`} alt="" />
       ))}
-      <span className="dots"><i></i><i></i><i></i></span>
     </div>
   );
 }
@@ -41,7 +103,7 @@ export function HackathonTracks() {
                 <ul><li>Diagnostic aids for underserved clinics</li><li>Patient education tools</li><li>Health literacy for treatment decisions</li></ul>
               </div>
               <div className="ram-art">
-                <svg className="scene" viewBox="0 0 480 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sky-health" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stopColor="#ff5d73"/><stop offset=".55" stopColor="#ff8f6b"/><stop offset="1" stopColor="#ffd08a"/></linearGradient></defs><rect width="480" height="180" fill="url(#sky-health)"/><circle cx="330" cy="82" r="70" fill="#ffe3b0" opacity=".55"/><circle cx="330" cy="82" r="46" fill="#fff2d2" opacity=".7"/><g fill="none" stroke="#fff" opacity=".6" strokeWidth="3"><circle cx="90" cy="42" r="20"/><circle cx="428" cy="38" r="13"/><circle cx="160" cy="112" r="9"/></g><g fill="#fff" opacity=".6"><circle cx="96" cy="46" r="6"/><circle cx="424" cy="40" r="4"/></g><path d="M0 92H110L126 92L140 58L158 122L174 76L186 92H250" fill="none" stroke="#fff8ea" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/><path d="M400 74h12v-12h10v12h12v10h-12v12h-10v-12h-12z" fill="#fff8ea"/><path d="M0 142C70 108 140 160 230 138S390 106 480 134V180H0Z" fill="#e8437a"/><path d="M0 164C90 136 170 178 280 156S420 142 480 160V180H0Z" fill="#7a2a66"/></svg>
+                <Scene track="health" />
                 <canvas className="sprite" data-sprite="health" aria-hidden="true"></canvas>
               </div>
             </div>
@@ -57,7 +119,7 @@ export function HackathonTracks() {
                 <ul><li>Evidence-based therapeutic support tools</li><li>Mental health literacy platforms</li><li>Early recognition and triage tools</li></ul>
               </div>
               <div className="ram-art">
-                <svg className="scene" viewBox="0 0 480 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sky-mind" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stopColor="#2b1b6b"/><stop offset=".55" stopColor="#6b3fc4"/><stop offset="1" stopColor="#f08ac0"/></linearGradient></defs><rect width="480" height="180" fill="url(#sky-mind)"/><path d="M392 22a34 34 0 1 0 34 52 28 28 0 0 1-34-52z" fill="#ffe9a8"/><g fill="#fff"><path d="M70 22l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/><path d="M214 40l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><circle cx="130" cy="58" r="2.5"/><circle cx="452" cy="110" r="2.5"/><circle cx="262" cy="20" r="2"/></g><g stroke="#7ef0e0" strokeWidth="2.5" fill="none" opacity=".85"><path d="M40 96L104 78L156 108L214 84M104 78L132 36M156 108L168 150"/></g><g fill="#7ef0e0"><circle cx="40" cy="96" r="6"/><circle cx="104" cy="78" r="9"/><circle cx="156" cy="108" r="7"/><circle cx="214" cy="84" r="5"/><circle cx="132" cy="36" r="5"/></g><path d="M0 146C60 116 110 136 150 140S240 112 300 136S420 118 480 132V180H0Z" fill="#b45fd0"/><path d="M0 166C80 142 150 172 240 160S400 146 480 164V180H0Z" fill="#46237a"/></svg>
+                <Scene track="mind" />
                 <canvas className="sprite" data-sprite="mind" aria-hidden="true"></canvas>
               </div>
             </div>
@@ -73,7 +135,7 @@ export function HackathonTracks() {
                 <ul><li>Adaptive tutoring</li><li>Career transition guidance</li><li>Financial literacy for underserved communities</li></ul>
               </div>
               <div className="ram-art">
-                <svg className="scene" viewBox="0 0 480 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sky-learning" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stopColor="#3fb6e8"/><stop offset=".55" stopColor="#8fdbd2"/><stop offset="1" stopColor="#ffe27a"/></linearGradient></defs><rect width="480" height="180" fill="url(#sky-learning)"/><circle cx="334" cy="80" r="60" fill="#fff3a6" opacity=".75"/><g stroke="#fff3a6" strokeWidth="5" strokeLinecap="round"><path d="M334 6v-4M276 24l-8-8M392 24l8-8M262 80h-12M406 80h12"/></g><g fill="#fff" opacity=".85"><path d="M60 52a16 16 0 0 1 30-6 13 13 0 0 1 22 12H62a8 8 0 0 1-2-6z"/><path d="M404 46a12 12 0 0 1 23-4 10 10 0 0 1 17 9h-38a6 6 0 0 1-2-5z"/></g><g><rect x="40" y="116" width="30" height="64" rx="4" fill="#ff7a59"/><rect x="80" y="98" width="30" height="82" rx="4" fill="#f2557f"/><rect x="120" y="82" width="30" height="98" rx="4" fill="#8a5cd1"/><rect x="160" y="62" width="30" height="118" rx="4" fill="#3d6fd6"/></g><path d="M40 96L92 74L128 60L186 30M164 30h24v22" fill="none" stroke="#24305e" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/><path d="M0 152C100 132 190 166 290 148S420 138 480 150V180H0Z" fill="#4fae5c"/><path d="M0 168C100 154 200 180 320 166S440 164 480 170V180H0Z" fill="#256b52"/></svg>
+                <Scene track="learning" />
                 <canvas className="sprite" data-sprite="learning" aria-hidden="true"></canvas>
               </div>
             </div>
@@ -89,7 +151,7 @@ export function HackathonTracks() {
                 <ul><li>Community storytelling platforms</li><li>Language and culture preservation tools</li><li>Purpose and meaning exploration guides</li></ul>
               </div>
               <div className="ram-art">
-                <svg className="scene" viewBox="0 0 480 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sky-creative" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stopColor="#0f9f9a"/><stop offset=".55" stopColor="#5fd0a0"/><stop offset="1" stopColor="#e9f27c"/></linearGradient></defs><rect width="480" height="180" fill="url(#sky-creative)"/><path d="M250 40c40-34 112-30 140 6s6 70-30 76-40 30-86 20-62-68-24-102z" fill="#fff4cf" opacity=".6"/><g><path d="M52 42c18-20 48-8 40 14s-24 10-34 22-30-14-6-36z" fill="#ff6f91"/><circle cx="138" cy="106" r="22" fill="#ffb13d"/><circle cx="168" cy="92" r="8" fill="#ffb13d"/><path d="M420 28c22-6 38 18 20 32s-8 24-26 18-18-44 6-50z" fill="#7b5bd6"/><circle cx="212" cy="38" r="12" fill="#3d7be0"/></g><path d="M0 96C70 36 120 150 210 84S300 36 262 12" fill="none" stroke="#fff" strokeWidth="9" strokeLinecap="round" opacity=".9"/><g fill="#123f4a"><path d="M112 34v30a9 7 0 1 1-5-6V28l26-6v32a9 7 0 1 1-5-6V30z"/><path d="M420 102v28a8 6 0 1 1-4-5V96l14 8v8z"/></g><path d="M0 148C80 120 150 168 250 146S390 120 480 142V180H0Z" fill="#f4743b"/><path d="M0 168C100 146 190 182 300 164S430 156 480 166V180H0Z" fill="#a8326e"/></svg>
+                <Scene track="creative" />
                 <canvas className="sprite" data-sprite="creative" aria-hidden="true"></canvas>
               </div>
             </div>

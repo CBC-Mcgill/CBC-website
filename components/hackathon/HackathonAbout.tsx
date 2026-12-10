@@ -25,6 +25,11 @@ export function HackathonAbout() {
         </div>
         <div className="section-inner logic-core">
           <div className="board">
+            {/* pipes behind the board on the right (cpu-behind-right.svg, Figma "cpu-behind-right"): the thin pipes
+                come down into the top bar and the wide ones leave from under the bottom bar. One file, shown twice
+                through two clipped windows, so the bay can grow between them. */}
+            <div className="behind-pipes top" aria-hidden="true"><img src={`${ART}/cpu-behind-right.svg`} alt="" /></div>
+            <div className="behind-pipes bottom" aria-hidden="true"><img src={`${ART}/cpu-behind-right.svg`} alt="" /></div>
             <div className="bay-frame">
               <div className="bay">
                 <img className="bay-texture" src={`${ART}/bay-texture.svg`} alt="" aria-hidden="true" />

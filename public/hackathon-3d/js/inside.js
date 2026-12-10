@@ -102,16 +102,32 @@ const stickWatcher = new ResizeObserver(measureSticks);
 for (const stick of sticks) stickWatcher.observe(stick);
 const layoutTracks = () => { measureSticks(); if (reducedMotion.matches) openStack(); };
 
+/* ------------------------------------------------------------------ Last year slides over Tracks */
+// Tracks sticks once its bottom meets the bottom of the window (hackathon.css, "Last year over Tracks"); CSS can't
+// say "the window height minus my own", so this measures it into --stick, then turns the effect on with .is-stacked.
+const stack = tracks.closest(".stack");
+function measureStack() {
+	if (!stack) return;
+	stack.style.setProperty("--stick", `${Math.min(0, window.innerHeight - tracks.offsetHeight)}px`);
+	stack.classList.add("is-stacked");
+}
+const stackWatcher = new ResizeObserver(measureStack);
+stackWatcher.observe(tracks);
+
 /* ------------------------------------------------------------------ run */
-function layoutAll() { layoutTracks(); }
+function layoutAll() { layoutTracks(); measureStack(); }
 layoutAll();
 document.fonts.load('11px "Departure Mono"').then(layoutAll);
 document.fonts.ready.then(layoutAll);
 window.addEventListener("resize", layoutTracks);
+window.addEventListener("resize", measureStack);
 reducedMotion.addEventListener("change", layoutTracks);
 (window.__hackathonCleanups ??= []).push(() => {
 	opener.disconnect();
 	stickWatcher.disconnect();
+	stackWatcher.disconnect();
+	window.removeEventListener("resize", measureStack);
+	stack?.classList.remove("is-stacked");
 	window.removeEventListener("resize", layoutTracks);
 	reducedMotion.removeEventListener("change", layoutTracks);
 });

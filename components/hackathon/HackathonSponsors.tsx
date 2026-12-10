@@ -3,8 +3,8 @@ import Image from "next/image";
 
 // Sponsors: three expansion cards, one per kind of sponsor, each plugged into the board like a RAM stick but a
 // different part: an I/O bracket down its left end in the CPU cover's charcoal finish (gpu/bracket-cover.svg, cropped
-// to the card), a painted board weathered like the sticks (ram/grime.svg, a corroded screw in each corner) and a row of gold contact pins along its
-// bottom edge split by the key notch. On each board the sponsors' logos sit in large white windows across the full
+// to the card) and a painted board weathered like the sticks (ram/grime.svg, a corroded screw in each corner). The
+// cards are chained together by grey ribbon cables, card to card, instead of plugging into slots. On each board the sponsors' logos sit in large white windows across the full
 // column, so they read big and in their own colours (hackathon.css, "Sponsors").
 const ART = "/hackathon-3d/assets/gpu";
 const LOGOS = "/hackathon-3d/assets/sponsors";
@@ -73,7 +73,6 @@ export function HackathonSponsors() {
                   ))}
                 </ul>
               </div>
-              <div className="contacts" aria-hidden="true"><i></i><i></i></div>
             </div>
           ))}
         </div>
