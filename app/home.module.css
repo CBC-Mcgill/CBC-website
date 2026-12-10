@@ -35,9 +35,21 @@
   gap: var(--s-5);
 }
 
-/* Cap the display size by column width so the headline breaks into three clean lines */
-.heroText h1 {
-  font-size: min(var(--text-display), 21.5cqi);
+/* The headline spans the full hero width at the shared h1 size, on two lines:
+   "Build <rolling word>" then "people actually use." The first line never wraps,
+   so the rolling word always ends it; the second wraps only on the narrowest phones. */
+.heroTitle {
+  grid-column: 1 / -1;
+  /* Sit as close to the lead as before, not a full grid gap away */
+  margin-bottom: calc(var(--s-5) - var(--s-7));
+}
+
+.heroLine {
+  display: block;
+}
+
+.heroLine:first-child {
+  white-space: nowrap;
 }
 
 .heroText :global(.actions) {
@@ -48,6 +60,15 @@
   .heroGrid {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: var(--s-8);
+  }
+
+  .heroTitle {
+    margin-bottom: calc(var(--s-5) - var(--s-8));
+  }
+
+  /* With the headline above, start the lead right under it instead of centring it on the bench */
+  .heroText {
+    align-self: start;
   }
 }
 

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 2200" preserveAspectRatio="none">
+  <!-- Tracks board, left edge: a bus of four traces running the full height with two 45 degree jogs and a short branch off the edge. Stretched to the section height (CSS); strokes keep their width. -->
+  <g fill="none" stroke-linejoin="round">
+    <g stroke="#04090c" stroke-opacity=".55" stroke-width="3" transform="translate(0 1.5)"><path vector-effect="non-scaling-stroke" d="M14 -10 L14 520 L84 590 L84 1330 L22 1392 L22 2210"/><path vector-effect="non-scaling-stroke" d="M26 -10 L26 520 L96 590 L96 1330 L34 1392 L34 2210"/><path vector-effect="non-scaling-stroke" d="M38 -10 L38 520 L108 590 L108 1330 L46 1392 L46 2210"/><path vector-effect="non-scaling-stroke" d="M50 -10 L50 520 L120 590 L120 1330 L58 1392 L58 2210"/><path vector-effect="non-scaling-stroke" d="M0 960 H40 L58 978"/><path vector-effect="non-scaling-stroke" d="M0 972 H34 L50 988"/></g>
+    <g stroke="#7fb0c8" stroke-opacity=".38" stroke-width="1.5"><path vector-effect="non-scaling-stroke" d="M14 -10 L14 520 L84 590 L84 1330 L22 1392 L22 2210"/><path vector-effect="non-scaling-stroke" d="M26 -10 L26 520 L96 590 L96 1330 L34 1392 L34 2210"/><path vector-effect="non-scaling-stroke" d="M38 -10 L38 520 L108 590 L108 1330 L46 1392 L46 2210"/><path vector-effect="non-scaling-stroke" d="M50 -10 L50 520 L120 590 L120 1330 L58 1392 L58 2210"/><path vector-effect="non-scaling-stroke" d="M0 960 H40 L58 978"/><path vector-effect="non-scaling-stroke" d="M0 972 H34 L50 988"/></g>
+  </g>
+</svg>

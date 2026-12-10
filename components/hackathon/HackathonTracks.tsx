@@ -24,7 +24,8 @@ export function HackathonTracks() {
   return (
     <section className="inside tracks" id="tracks" aria-labelledby="tracks-title">
       <div className="wide">
-        <div className="section-head">
+        <div className="section-head chip-head">
+          <span className="silk" aria-hidden="true">CBC TRK-04 2027</span>
           <h2 id="tracks-title">Tracks</h2>
           <p>Teams compete in one of four tracks. Pick a challenge, build a prototype with Claude, and share what you made.</p>
           <p className="notice"><strong>Not confirmed yet.</strong> The four below are last year’s tracks. The 2027 tracks will be announced closer to the event.</p>

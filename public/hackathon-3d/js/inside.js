@@ -1,7 +1,7 @@
 // Inside the computer: About holds the Claude processor; from Tracks down to the footer the parts are mounted on the same plain ground.
+// (inside-laptop.js, the painted laptop that used to sit behind the team, is no longer drawn.)
 // About is plain: just the Claude processor (inside-cpu.js), which the dive transition (dive.js) can snapshot.
 import SPRITES from "./inside-sprites.js?v=4";
-import { paintLaptop } from "./inside-laptop.js?v=3";
 import { createCpu } from "./inside-cpu.js?v=15";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -46,65 +46,72 @@ for (const face of document.querySelectorAll(".bay-face")) {
 	face.addEventListener("click", () => face.setAttribute("aria-expanded", String(face.getAttribute("aria-expanded") !== "true")));
 }
 
+/* ------------------------------------------------------------------ Last year: the photo previews on the SSD */
+// Pressing a preview cross-fades its photo into the label (hackathon.css); only one photo is exposed to readers.
+const slides = [...document.querySelectorAll(".ssd-slide")];
+const thumbs = [...document.querySelectorAll(".ssd-thumb")];
+thumbs.forEach((thumb, i) => thumb.addEventListener("click", () => {
+	slides.forEach((slide, j) => {
+		slide.toggleAttribute("data-active", i === j);
+		if (i === j) slide.removeAttribute("aria-hidden"); else slide.setAttribute("aria-hidden", "true");
+	});
+	thumbs.forEach((t, j) => t.setAttribute("aria-pressed", String(i === j)));
+}));
+
 /* ------------------------------------------------------------------ About: the Claude processor (inside-cpu.js) */
 const about = document.getElementById("about");
 createCpu(about);
 
-/* ------------------------------------------------------------------ Tracks: the sticks stack as you scroll */
-// Each stick is position: sticky (hackathon.css), so the next one slides over it and leaves its light bar showing.
-// This only lights a stick's bar once it is well on screen.
+/* ------------------------------------------------------------------ Tracks: the stack springs open once */
+// The sticks start shut in one stack, each tucked under the one before it with only its bottom edge showing (--peek).
+// When the bank comes well into view they all spread down into their slots at once, in one eased move like the
+// processor's cover opening (hackathon.css runs the transition); after that the page just scrolls. JS only measures
+// how far each stick sits from its shut place (--shut) and sets .is-open, from an IntersectionObserver, so nothing
+// runs while scrolling. Without script, or with reduced motion, the sticks sit open in their slots.
 const tracks = document.getElementById("tracks");
+const bank = tracks.querySelector(".bank");
 const sticks = [...tracks.querySelectorAll(".ram")];
 
-function stackSticks() {
-	const view = window.innerHeight;
-	for (const stick of sticks) stick.classList.toggle("is-seated", stick.getBoundingClientRect().top < view * 0.8);
-}
-// A sticky stick lets go once the bank's end reaches the bottom of its margin box. Each stick but the last gets a
-// bottom margin (--release, cancelled by the next stick's negative top margin, so the spacing is unchanged) that makes
-// it let go at the moment the last stick settles into its slot. The whole stack then scrolls away together instead of
-// the last stick riding up over the others.
-function releaseTogether() {
-	if (!sticks.length) return;
-	for (const stick of sticks) stick.style.removeProperty("--release");
-	const last = sticks[sticks.length - 1];
-	const endOf = (stick) => parseFloat(getComputedStyle(stick).top) + stick.offsetHeight;
-	const end = endOf(last);
-	sticks.slice(0, -1).forEach((stick, i) => {
-		const release = Math.max(0, end - endOf(stick));
-		stick.style.setProperty("--release", `${release}px`);
-		sticks[i + 1].style.setProperty("--release-prev", `${release}px`);
+function measureSticks() {
+	const peek = parseFloat(getComputedStyle(bank).getPropertyValue("--peek")) || 16;
+	const slots = sticks.map((stick) => ({ top: stick.offsetTop, h: stick.offsetHeight }));
+	let prevTop = slots[0]?.top ?? 0;
+	slots.forEach((slot, i) => {
+		let shut = slot.top;
+		// shut: this stick's bottom edge shows peek below the one above it (never above that stick's top)
+		if (i > 0) shut = Math.max(prevTop + 4, prevTop + slots[i - 1].h - slot.h + peek);
+		sticks[i].style.setProperty("--shut", `${(shut - slot.top).toFixed(1)}px`);
+		prevTop = shut;
 	});
 }
-const layoutTracks = () => { releaseTogether(); stackSticks(); };
-const stickWatcher = new ResizeObserver(releaseTogether);
+function openStack() {
+	bank.classList.add("is-open");
+	for (const stick of sticks) stick.classList.add("is-seated");
+}
+// armed only when motion is allowed; until then the bank sits open (no .is-armed)
+if (!reducedMotion.matches) {
+	measureSticks();
+	bank.classList.add("is-armed");
+}
+const opener = new IntersectionObserver((entries) => {
+	// open once its first stick is in the lower part of the window, or if the page was loaded already past it
+	if (entries.some((e) => e.isIntersecting || e.boundingClientRect.top < 0)) { openStack(); opener.disconnect(); }
+}, { rootMargin: "0px 0px -30% 0px" });
+opener.observe(bank.querySelector(".ram"));
+const stickWatcher = new ResizeObserver(measureSticks);
 for (const stick of sticks) stickWatcher.observe(stick);
-
-
-let queued = 0;
-const onScroll = () => {
-	queued ||= requestAnimationFrame(() => { queued = 0; stackSticks(); });
-};
-window.addEventListener("scroll", onScroll, { passive: true });
-window.addEventListener("resize", layoutTracks);
-
-/* ------------------------------------------------------------------ the laptop interior behind the team */
-const team = document.getElementById("team");
-function paintTeam() { paintLaptop(team.querySelector(".chassis"), team); }
+const layoutTracks = () => { measureSticks(); if (reducedMotion.matches) openStack(); };
 
 /* ------------------------------------------------------------------ run */
-function layoutAll() { layoutTracks(); paintTeam(); }
-const teamWatcher = new ResizeObserver(paintTeam);
-teamWatcher.observe(team);
+function layoutAll() { layoutTracks(); }
 layoutAll();
 document.fonts.load('11px "Departure Mono"').then(layoutAll);
 document.fonts.ready.then(layoutAll);
+window.addEventListener("resize", layoutTracks);
 reducedMotion.addEventListener("change", layoutTracks);
 (window.__hackathonCleanups ??= []).push(() => {
-	cancelAnimationFrame(queued);
-	teamWatcher.disconnect();
+	opener.disconnect();
 	stickWatcher.disconnect();
-	window.removeEventListener("scroll", onScroll);
 	window.removeEventListener("resize", layoutTracks);
 	reducedMotion.removeEventListener("change", layoutTracks);
 });

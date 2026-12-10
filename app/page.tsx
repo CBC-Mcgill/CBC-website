@@ -60,11 +60,13 @@ export default function HomePage() {
     <>
       <section className={`paper ${s.hero}`}>
         <div className={`container ${s.heroGrid}`}>
+          <h1 className={s.heroTitle} data-reveal>
+            <span className={s.heroLine}>
+              Build <RollingWord words={["things", "tools", "apps", "bots"]} />
+            </span>{" "}
+            <span className={s.heroLine}>people actually use.</span>
+          </h1>
           <div className={s.heroText} data-reveal-group>
-            <h1 className="display">
-              Build <RollingWord words={["things", "tools", "apps", "bots"]} />{" "}
-              people actually use.
-            </h1>
             <p className="lead">
               Claude Builder Club is McGill&apos;s community of student
               builders. We learn to build with AI together, ship tools for

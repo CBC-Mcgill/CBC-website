@@ -1,5 +1,6 @@
 import { getImageProps } from "next/image";
 import { ScrollCue } from "./ScrollCue";
+import { clubLinks } from "@/data/links";
 
 // A still of the scene's opening frame (one for wide screens, one for tall ones), shown from the first paint until the
 // live scene is ready, and kept if it never loads. Re-capture it when the hero scene changes.
@@ -41,9 +42,11 @@ export function HackathonStage() {
               <span className="command-line" aria-hidden="true">
                 <span className="prompt">&gt;</span> apply
               </span>
-              <kbd aria-hidden="true">↵</kbd>
             </summary>
-            <p className="apply-status">Applications coming soon.</p>
+            <div className="apply-status">
+              <p className="apply-status-title">Applications coming soon.</p>
+              <p>Join the <a href={clubLinks.discord}>club’s Discord</a> to hear when they open.</p>
+            </div>
           </details>
         </div>
         <ScrollCue />

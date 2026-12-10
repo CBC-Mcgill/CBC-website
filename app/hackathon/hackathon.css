@@ -616,41 +616,53 @@
 }
 
 /* ---------------------------------------------------------------- Sponsors: expansion cards (assets/gpu, assets/ram) */
-/* One card per kind of sponsor, stacked down the full column. Each is built like a RAM stick (paint darkened top to
-   bottom, ram/grime.svg blended hard-light, a lit top edge, a corroded screw in each corner, gold contact pins along
-   the bottom split by the key) but reads as an expansion card: a steel I/O bracket (gpu/bracket-clean.svg) stands
-   down its left end and the label is silkscreened on the board. The logos sit in big white windows, three across. */
+/* One card per kind of sponsor, stacked down the full column. Each is built like a RAM stick: one painted board in
+   the sticks' saturated paint, a thin weathered rim (ram/grime.svg, hard-light, toned down so it stains rather than
+   rusts) round a painted plate (the same grime laid soft-light, as on the sticks' plates), a corroded screw in each
+   corner and gold contact pins along the bottom split by the key. It reads as an expansion card by its I/O bracket
+   (gpu/bracket-cover.svg, in the CPU cover's charcoal finish) down the left end and a silkscreened label. The logos sit
+   in white windows set down into the plate, three across. */
+.hk .sponsors .section-head .port-link { margin-top: clamp(1.25rem, 2.4vw, 1.75rem); }
+@media (max-width: 480px) { .hk .sponsors .section-head .port-link { padding-inline: 1rem; white-space: nowrap; } }
 .hk .xcards { display: grid; gap: clamp(2.5rem, 5vw, 3.75rem); margin-top: clamp(2.5rem, 5vw, 3.5rem); }
-.hk .xcard { --bracket: clamp(30px, 4vw, 54px); position: relative; padding-left: calc(var(--bracket) - 6px); filter: drop-shadow(0 12px 18px #000a); }
-.hk .xcard-1 { --shell: #2e3f4c; } .hk .xcard-2 { --shell: #4a3328; } .hk .xcard-3 { --shell: #33402f; }
+.hk .xcard { --bracket: clamp(30px, 4vw, 54px); --shell: #29435c; position: relative; padding-left: calc(var(--bracket) - 6px); filter: drop-shadow(0 12px 18px #000a); }
 .hk .xcard .xcard-bracket { position: absolute; z-index: 1; left: 0; top: -18px; width: var(--bracket); height: calc(100% - 2px); max-width: none; object-fit: cover; object-position: top; filter: drop-shadow(4px 3px 6px #000b); user-select: none; }
 .hk .xcard-board {
 	position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1rem, 2vw, 1.4rem);
 	padding: clamp(1.25rem, 2.4vw, 2rem) clamp(1.25rem, 2.6vw, 2.25rem) clamp(1.5rem, 2.8vw, 2.25rem) clamp(1.75rem, 3vw, 2.75rem);
 	color: #f6ece0; border-radius: 6px 8px 2px 2px;
 	background: linear-gradient(#0000002e, #00000073), var(--shell);
-	box-shadow: inset 0 2px 0 color-mix(in srgb, var(--shell), #ffd0a0 40%), inset 0 0 0 1px #0006, inset 0 0 22px #120603b3;
+	box-shadow: inset 0 2px 0 color-mix(in srgb, var(--shell), #cfe4ff 35%), inset 0 0 0 1px #0006, inset 0 0 22px #04080cb3;
 }
 .hk .xcard-wear { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
-.hk .xcard-wear::before { content: ""; position: absolute; inset: 0; background: url("/hackathon-3d/assets/ram/grime.svg") center / 100% 100%; mix-blend-mode: hard-light; opacity: .85; }
-.hk .xcard-wear img { position: absolute; display: block; width: 11px; height: 11px; max-width: none; filter: brightness(.7) drop-shadow(0 1px 1px #0008); }
-.hk .xcard-wear .tl { top: 12px; left: 14px; } .hk .xcard-wear .tr { top: 12px; right: 12px; }
-.hk .xcard-wear .bl { bottom: 12px; left: 14px; } .hk .xcard-wear .br { bottom: 12px; right: 12px; }
-/* the silkscreened label: a white outline box with the kind of sponsor in it */
-.hk .inside .xcard-label { justify-self: start; padding: .3rem .6rem; font-size: 11px; line-height: 1.4; color: #efe6d8; border: 1px solid #efe6d8b3; border-radius: 2px; text-shadow: 0 1px 2px #0008; }
+.hk .xcard-wear::before { content: ""; position: absolute; inset: 0; background: url("/hackathon-3d/assets/ram/grime.svg") center / 100% 100%; mix-blend-mode: hard-light; opacity: .4; }
+/* the plate */
+.hk .xcard-wear::after {
+	content: ""; position: absolute; inset: 7px 8px 7px 9px; border-radius: 5px; border: 1px solid #0000008c;
+	background: url("/hackathon-3d/assets/ram/grime.svg") center / 100% 100%, radial-gradient(120% 90% at 20% 0, #ffffff14, #fff0 60%), linear-gradient(#fff0 40%, #00000038), var(--shell);
+	background-blend-mode: soft-light, normal, normal, normal;
+	box-shadow: inset 0 1px 0 #ffffff26, inset 0 0 18px #0000004d, 0 2px 5px #0000008c;
+}
+.hk .xcard-wear img { position: absolute; z-index: 1; display: block; width: 11px; height: 11px; max-width: none; filter: brightness(.7) drop-shadow(0 1px 1px #0008); }
+.hk .xcard-wear .tl { top: 14px; left: 16px; } .hk .xcard-wear .tr { top: 14px; right: 15px; }
+.hk .xcard-wear .bl { bottom: 14px; left: 16px; } .hk .xcard-wear .br { bottom: 14px; right: 15px; }
+/* the silkscreened label: a filled silkscreen box with the kind of sponsor knocked out of it */
+.hk .inside .xcard-label { justify-self: start; padding: .5rem .85rem .45rem; font-size: 16.5px; line-height: 1.2; color: #16202a; background: #ece6dc; border-radius: 3px; box-shadow: 0 0 0 1px #0000004d, 0 2px 4px #00000073; }
 .hk .inside .xcard-board ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.2vw, 1.75rem); }
 .hk .sponsor { display: flex; flex-direction: column; gap: .7rem; height: 100%; margin: -.5rem; padding: .5rem; color: inherit; text-decoration: none; border-radius: 8px; transition: background-color .15s; }
 .hk .sponsor:hover { background: #ffffff14; }
 .hk .sponsor:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-/* the logo window: white, set into the board in a dark bezel like the RAM sticks' art windows */
-.hk .sponsor .logo { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #fff; border-radius: 8px; border: 4px solid #14100d; box-shadow: 0 0 0 1px #ffffff1a, 0 4px 10px #0009; }
+/* the logo window, set down into the plate: a see-through black rim (the paint shows through it, darkened), shadow
+   thrown in from the top edge, and a sliver of light along the bottom lip */
+.hk .sponsor .logo { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #fff padding-box; border: 5px solid #00000080; border-radius: 9px; box-shadow: 0 1px 0 #ffffff29, inset 0 0 0 1px #0000004d; }
+.hk .sponsor .logo::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 4px; box-shadow: inset 0 3px 6px #00000061, inset 0 0 0 1px #00000038; pointer-events: none; }
 .hk .sponsor .logo img { position: absolute; inset: 8% 6%; width: 88%; height: 84%; object-fit: contain; }
 .hk .sponsor .logo img:is(.fill, .wordmark) { inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hk .sponsor .logo img.wordmark { transform: scale(.82); }
-.hk .sponsor-text { display: flex; flex-direction: column; gap: .2rem; min-width: 0; text-shadow: 0 1px 2px #0d0503b3; }
+.hk .sponsor-text { display: flex; flex-direction: column; min-width: 0; text-shadow: 0 1px 2px #0d0503b3; }
 .hk .sponsor strong { font: 400 16.5px/1.25 var(--hero-mono); color: #fff3e2; }
-.hk .sponsor-text span { font-size: .875rem; line-height: 1.4; color: #e0d4c4; }
 .hk .sponsor.empty .logo { background: #00000033; border: 3px dashed #efe6d880; box-shadow: none; }
+.hk .sponsor.empty .logo::after { content: none; }
 .hk .sponsor .plus { position: relative; width: 28px; height: 28px; }
 .hk .sponsor .plus::before, .hk .sponsor .plus::after { content: ""; position: absolute; left: 50%; top: 50%; width: 28px; height: 3px; translate: -50% -50%; background: #efe6d8; }
 .hk .sponsor .plus::after { rotate: 90deg; }
@@ -661,6 +673,7 @@
 @media (max-width: 560px) {
 	.hk .inside .xcard-board ul { grid-template-columns: minmax(0, 1fr); }
 	.hk .sponsor .logo { aspect-ratio: 2 / 1; }
+	.hk .inside .xcard-label { font-size: 13.75px; }
 }
 
 /* ---------------------------------------------------------------- FAQ: a power supply (assets/psu) */
@@ -759,41 +772,56 @@
 }
 
 /* ---------------------------------------------------------------- Team */
-/* The last section comes up out of the case into daylight, so the white footer follows a light page. A dithered edge
-   breaks the charcoal into a pale paper ground with a faint grid; on it a white-solder-mask board holds the crew like
-   parts: each sprite in a silkscreened footprint with its designator (U1 to U4) and gold pads under its feet, the
-   pads wired by copper traces down into the yellow link, which sits on the board like its connector. */
-.hk .machine > section.team { position: relative; padding-top: clamp(7rem, 12vw, 10rem); color: #1b1a18; background-color: #f3efe6; background-image: linear-gradient(#0000000b 1px, transparent 1px), linear-gradient(90deg, #0000000b 1px, transparent 1px); background-size: 24px 24px; }
-.hk .team-edge { position: absolute; inset: 0 0 auto; height: 96px; background: url("/hackathon-3d/assets/team/dither-edge.svg") 0 0 / 64px 96px repeat-x; pointer-events: none; }
-.hk .team .wide { position: relative; text-align: center; }
-.hk .team .section-head { margin-bottom: clamp(2rem, 4vw, 3rem); background: #fff; border: 2px solid #1b1a18; box-shadow: 6px 6px 0 #1b1a18; }
-.hk .inside.team .section-head h2 { color: #111; }
-.hk .team .section-head p { color: #3d3a35; }
-/* the board: white solder mask over pale green FR4, a hard offset shadow like the heading panel */
-.hk .crew-board {
-	position: relative; display: grid; justify-items: center; gap: 0; padding: clamp(2.5rem, 5vw, 3.75rem) clamp(1rem, 4vw, 3rem) clamp(2rem, 4vw, 3rem);
-	background: #fbfaf6 radial-gradient(circle at 18px 18px, #c9c2b3 0 5px, #e9e3d6 6px 9px, transparent 10px) 0 0 / 100% 100% no-repeat;
-	border: 2px solid #1b1a18; border-radius: 10px; box-shadow: 6px 6px 0 #1b1a18;
+/* On the way out of the case: the same parts as the rest of the machine in a lighter palette. The charcoal page
+   lightens down to pale aluminium (faint grime laid soft-light, as on the RAM plates), the heading sits in a pale
+   version of every section's panel, and the crew is on a board built like the About processor board: a plate lit
+   from the top with a faint white edge, a screw in each corner, and a recessed bay with the cover's soft inner shadows.
+   Each crew member stands in a socket sunk into the bay with its designator (U1 to U4) and gold pads under its feet,
+   wired by copper traces down into the yellow link. */
+.hk .machine > section.team {
+	position: relative; isolation: isolate; padding-top: clamp(7rem, 12vw, 10rem); color: #1d1c1a;
+	background: linear-gradient(var(--screen), #3a3935 5rem, #8e8b84 15rem, #c4c1b9 26rem, #d8d5ce 36rem);
 }
-/* mounting holes in the other corners */
-.hk .crew-board::before, .hk .crew-board::after { content: ""; position: absolute; top: 9px; width: 18px; height: 18px; border-radius: 50%; background: #c9c2b3; box-shadow: 0 0 0 4px #e9e3d6; }
-.hk .crew-board::before { right: 9px; } .hk .crew-board::after { top: auto; bottom: 9px; left: 9px; }
-.hk .crew-silk { position: absolute; top: 14px; right: 40px; font: 400 11px/1 var(--hero-mono); letter-spacing: .08em; color: #8b8475; }
+.hk .machine > section.team::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url("/hackathon-3d/assets/ram/grime.svg") center / 100% 100%; mix-blend-mode: soft-light; opacity: .25; }
+.hk .team .wide { position: relative; text-align: center; }
+.hk .team .section-head { margin-bottom: clamp(2rem, 4vw, 3rem); background: linear-gradient(#ebe8e2, #dedbd4); border: 1px solid #0000001f; box-shadow: inset 0 1px 0 #ffffffb3, 0 14px 30px #0000002e; }
+.hk .inside.team .section-head h2 { color: #141412; }
+.hk .team .section-head p { color: #46433d; }
+/* the board and its bay, the About board's plate and recess in aluminium */
+.hk .crew-board {
+	--mount: url("/hackathon-3d/assets/cpu/mount.svg");
+	position: relative; padding: clamp(1.6rem, 2.6vw, 2.1rem);
+	background: var(--mount) left 8px top 8px / 14px no-repeat, var(--mount) right 8px top 8px / 14px no-repeat,
+		var(--mount) left 8px bottom 8px / 14px no-repeat, var(--mount) right 8px bottom 8px / 14px no-repeat,
+		linear-gradient(#eeebe5, #d3d0c8);
+	border: 1px solid #00000024; border-radius: clamp(14px, 2vw, 22px);
+	box-shadow: inset 0 1px 0 #fffffff2, inset 0 -2px 0 #0000001a, 0 16px 34px #00000038;
+}
+.hk .crew-bay {
+	position: relative; display: grid; justify-items: center; padding: clamp(2.25rem, 4.5vw, 3.25rem) clamp(1rem, 4vw, 3rem) clamp(1.75rem, 3.5vw, 2.5rem);
+	background: linear-gradient(#d2cfc7, #c7c4bc); border: 2px solid #0000001c; border-radius: clamp(8px, 1.2vw, 14px);
+	box-shadow: inset 4px 0 8px #00000014, inset -4px -6px 8px #0000001a, inset 0 3px 6px #00000014;
+}
+.hk .crew-silk { position: absolute; top: 14px; right: 18px; font: 400 11px/1 var(--hero-mono); letter-spacing: .08em; color: #807c73; }
 .hk .crew { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: clamp(.75rem, 3vw, 2.5rem); max-width: none; margin: 0; padding: 0; }
-/* each crew member's footprint: a silkscreen outline with a pin-1 notch, two gold pads under the feet */
-.hk .crew-slot { position: relative; display: grid; justify-items: center; align-content: end; gap: .55rem; padding: 1.1rem 1rem .6rem; border: 2px dashed #9b937f; border-radius: 4px; }
-.hk .crew-slot::before { content: ""; position: absolute; top: -2px; left: 50%; width: 16px; height: 8px; translate: -50% 0; background: #fbfaf6; border: 2px solid #9b937f; border-top: 0; border-radius: 0 0 8px 8px; }
-.hk .crew-slot::after { content: ""; position: absolute; left: 50%; bottom: -14px; width: 54%; height: 8px; translate: -50% 0; background: linear-gradient(90deg, #d6a43a 0 38%, transparent 38% 62%, #d6a43a 62%); border-radius: 1px; }
+/* each socket: a well sunk into the bay, shadowed under its top edge and lit along its bottom lip */
+.hk .crew-slot { position: relative; display: grid; justify-items: center; align-content: end; gap: .55rem; padding: 1.1rem 1rem .6rem; background: linear-gradient(#bab6ad, #c3bfb7); border: 1px solid #00000026; border-radius: 8px; box-shadow: inset 0 3px 6px #00000026, 0 1px 0 #ffffffb3; }
+/* the pin-1 notch */
+.hk .crew-slot::before { content: ""; position: absolute; top: -1px; left: 50%; width: 16px; height: 7px; translate: -50% 0; background: #c9c6be; border: 1px solid #00000026; border-top: 0; border-radius: 0 0 8px 8px; }
+.hk .crew-slot::after { content: ""; position: absolute; left: 50%; bottom: -14px; width: 54%; height: 8px; translate: -50% 0; background: linear-gradient(90deg, #c99a4a 0 38%, transparent 38% 62%, #c99a4a 62%); border-radius: 1px; box-shadow: 0 1px 1px #0000002e; }
 .hk .crew .sprite { --px: 4px; position: relative; }
-.hk .crew-ref { font: 400 11px/1 var(--hero-mono); color: #6f6857; }
+.hk .crew-ref { font: 400 11px/1 var(--hero-mono); color: #67635b; }
 /* traces from the pads down to the connector */
-.hk .crew-bus { width: min(100%, 34rem); height: 44px; margin-top: 14px; border: 3px solid #c98a4b; border-top: 0; border-radius: 0 0 14px 14px; opacity: .8; position: relative; }
-.hk .crew-bus::after { content: ""; position: absolute; left: 50%; top: 100%; width: 3px; height: 22px; translate: -50% 0; background: #c98a4b; }
-.hk .crew-board .port-link { margin-top: 22px; border-color: #1b1a18; box-shadow: 4px 4px 0 #1b1a18; }
-.hk .crew-board .port-link:focus-visible { outline-color: var(--blue); }
-@media (max-width: 700px) {
+.hk .crew-bus { width: min(100%, 34rem); height: 44px; margin-top: 14px; border: 3px solid #b07a3e; border-top: 0; border-radius: 0 0 14px 14px; opacity: .75; position: relative; }
+.hk .crew-bus::after { content: ""; position: absolute; left: 50%; top: 100%; width: 3px; height: 22px; translate: -50% 0; background: #b07a3e; }
+.hk .crew-bay .port-link { margin-top: 22px; box-shadow: 0 0 0 1px #0000002e, 0 4px 10px #00000026; }
+.hk .crew-bay .port-link:focus-visible { outline-color: var(--blue); }
+@media (max-width: 960px) {
+	.hk .crew { display: grid; grid-template-columns: repeat(2, auto); }
 	.hk .crew-bus { display: none; }
-	.hk .crew-board .port-link { margin-top: 2rem; }
+	.hk .crew-bay .port-link { margin-top: 2rem; }
+}
+@media (max-width: 700px) {
 	.hk .crew-silk { display: none; }
 }
 

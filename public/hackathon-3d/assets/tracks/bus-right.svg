@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 2200" preserveAspectRatio="none">
+  <!-- Tracks board, right edge: the mirror of bus-left.svg with its jogs at other heights. -->
+  <g fill="none" stroke-linejoin="round">
+    <g stroke="#04090c" stroke-opacity=".55" stroke-width="3" transform="translate(0 1.5)"><path vector-effect="non-scaling-stroke" d="M166 -10 L166 760 L96 830 L96 1560 L154 1618 L154 2210"/><path vector-effect="non-scaling-stroke" d="M154 -10 L154 760 L84 830 L84 1560 L142 1618 L142 2210"/><path vector-effect="non-scaling-stroke" d="M142 -10 L142 760 L72 830 L72 1560 L130 1618 L130 2210"/><path vector-effect="non-scaling-stroke" d="M130 -10 L130 760 L60 830 L60 1560 L118 1618 L118 2210"/><path vector-effect="non-scaling-stroke" d="M180 1190 H146 L128 1208"/><path vector-effect="non-scaling-stroke" d="M180 1202 H152 L136 1218"/></g>
+    <g stroke="#7fb0c8" stroke-opacity=".38" stroke-width="1.5"><path vector-effect="non-scaling-stroke" d="M166 -10 L166 760 L96 830 L96 1560 L154 1618 L154 2210"/><path vector-effect="non-scaling-stroke" d="M154 -10 L154 760 L84 830 L84 1560 L142 1618 L142 2210"/><path vector-effect="non-scaling-stroke" d="M142 -10 L142 760 L72 830 L72 1560 L130 1618 L130 2210"/><path vector-effect="non-scaling-stroke" d="M130 -10 L130 760 L60 830 L60 1560 L118 1618 L118 2210"/><path vector-effect="non-scaling-stroke" d="M180 1190 H146 L128 1208"/><path vector-effect="non-scaling-stroke" d="M180 1202 H152 L136 1218"/></g>
+  </g>
+</svg>

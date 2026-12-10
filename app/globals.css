@@ -39,6 +39,10 @@
   --text-body: 1.0625rem;
   --text-small: 0.875rem;
   --text-tiny: 0.8125rem;
+  /* Page title style, taken from the /hackathon hero title and shared by every page h1 */
+  --title-weight: 400;
+  --title-leading: 0.96;
+  --title-tracking: -0.045em;
 
   /* Space */
   --s-1: 4px;
@@ -124,9 +128,9 @@ h4 {
 
 h1 {
   font-size: var(--text-h1);
-  font-weight: 700;
-  line-height: 0.98;
-  letter-spacing: -0.02em;
+  font-weight: var(--title-weight);
+  line-height: var(--title-leading);
+  letter-spacing: var(--title-tracking);
 }
 
 h2 {
@@ -282,9 +286,9 @@ button {
 /* Type helpers */
 .display {
   font-size: var(--text-display);
-  font-weight: 700;
+  font-weight: var(--title-weight);
   line-height: 0.92;
-  letter-spacing: -0.025em;
+  letter-spacing: var(--title-tracking);
 }
 
 .lead {

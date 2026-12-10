@@ -34,7 +34,7 @@ Shape: `--r-sm` 4px (chips), `--r-md` 6px (buttons), `--r-lg` 10px (frames). Not
 
 ### Typography
 
-Two families. Switzer (`--font-sans`, from Fontshare, linked in `app/layout.tsx`) is the text face: headings at weight 700, body at 400. Departure Mono (`--font-mono`, self-hosted in `public/fonts/`, declared in `app/globals.css`) is for small labels: chips, stickers, footer column headings, and the hackathon page headings.
+Two families. Switzer (`--font-sans`, from Fontshare, linked in `app/layout.tsx`) is the text face: page titles (every `h1` and `.display`) use the hackathon hero title style, weight 400 with tight tracking, from the `--title-weight`, `--title-leading` and `--title-tracking` tokens; other headings are weight 700; body is 400. Departure Mono (`--font-mono`, self-hosted in `public/fonts/`, declared in `app/globals.css`) is for small labels: chips, stickers, footer column headings, and the hackathon page headings.
 Switzer has no width axis, so do not use `font-stretch`.
 The header wordmark and the giant footer wordmark are plain text, "Claude Builder Club McGill". There is no logo mark; the favicon is just the letters CBC.
 Clawd, the Claude mascot, appears as a small orange figure in a few places (hero bench, hero footnote, footer, 404). It is a sticker, not a logo: keep it small and never put it in the header.
