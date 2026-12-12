@@ -112,7 +112,7 @@ const SKINS = {
 			cream: "#e3d8bd", keyOrange: "#b5543a", keyPlum: "#3e3a2b", knob: "#1b1a17",
 		},
 		rim: "#e8d9b0",                 // the shell's rim light: pale straw instead of orange
-		water: "#4b5431", warmth: 0.22, // a still olive pond, and a lighter warm grade
+		water: "#4b5431", warmth: 0.12, // a still olive pond, and a light warm grade (kept low so the air reads cool, not yellow)
 		weather: { grime: 0.85, moss: 0.95, mossBase: 0.9, rust: 0.35, mossA: "#4a5420", mossB: "#7d7838", rustColor: "#7a3d1c" },
 		decal: "label", badge: ["#d8c592", "#8a7346", "#2e2416"], keyDirt: 0.6,
 	},
@@ -973,7 +973,7 @@ function pondDials() {
 // One shadow-casting spot above the terminal, a soft warm sky fill and a dim front fill so the keys read.
 function pondLights() {
 	// a little behind and to the left, so the terminal throws its shadow forward-right across the water, towards the camera
-	const top = new THREE.SpotLight(SKIN ? 0xffe6b0 : 0xfff1dc, 7.5, 3, 0.75, 0.9, 1.1);
+	const top = new THREE.SpotLight(SKIN ? 0xf8ecd2 : 0xfff1dc, 7.5, 3, 0.75, 0.9, 1.1);
 	top.position.set(-0.4, 1.15, -0.35);
 	top.target.position.set(0.05, 0, 0.08);
 	top.castShadow = true;
@@ -983,8 +983,8 @@ function pondLights() {
 	top.shadow.radius = 4;
 	top.shadow.camera.near = 0.4;
 	top.shadow.camera.far = 2.4;
-	const sky = SKIN ? new THREE.HemisphereLight(0xe2dcb4, 0x1a2010, 0.36) : new THREE.HemisphereLight(0xffd2b8, 0x3a1410, 0.32);
-	const front = new THREE.DirectionalLight(0xffc48e, 0.32);
+	const sky = SKIN ? new THREE.HemisphereLight(0xd6dccc, 0x142024, 0.36) : new THREE.HemisphereLight(0xffd2b8, 0x3a1410, 0.32);
+	const front = new THREE.DirectionalLight(SKIN ? 0xf0d2b4 : 0xffc48e, 0.32);
 	front.position.set(-0.2, 0.5, 1.5);
 	return [top, top.target, sky, front];
 }
@@ -1104,7 +1104,7 @@ function bentPlane(w, h, curve = 0) {
 
 // unlit, so the backdrop keeps the brightness it is given (shade: 0 = black, 1 = as drawn)
 function flatMat(map, shade, { transparent = true } = {}) {
-	return new THREE.MeshBasicMaterial({ map, color: new THREE.Color(shade, shade * 0.97, shade * 0.88), transparent, alphaTest: transparent ? 0.04 : 0, fog: false });
+	return new THREE.MeshBasicMaterial({ map, color: new THREE.Color(shade * 0.96, shade * 0.98, shade), transparent, alphaTest: transparent ? 0.04 : 0, fog: false });
 }
 
 // place a plane on the arc round the terminal: angle in degrees (0 = straight behind, + = to the right), radius,
@@ -1316,9 +1316,9 @@ function makeStage() {
 	const panels = [
 		["bars.svg", -6, 2.0, 0.5, 0.46, 0.3, false],
 		["diagram.svg", 20, 1.95, 0.38, 0.5, 0.32, "right"],
-		["code.svg", -34, 1.55, 0.16, 0.52, 0.32, true],
+		["code.svg", -50, 1.5, 0.18, 0.5, 0.32, true],     // well left of the headline
 		["planet.svg", 38, 1.6, 0.14, 0.54, 0.4, "right"],
-		["cat.svg", -60, 1.2, -0.06, 0.36, 0.42, false],
+		["chip.svg", -62, 1.15, -0.16, 0.34, 0.42, false],
 		["line.svg", 60, 1.25, -0.08, 0.38, 0.4, true],
 		["listing.svg", -16, 1.75, -0.3, 0.42, 0.34, false],
 		["bars.svg", 78, 1.0, 0.36, 0.3, 0.36, false],
@@ -1328,10 +1328,9 @@ function makeStage() {
 		group.add(onArc(m, deg, r, y));
 	});
 	const notes = [
-		["note-cat.svg", -47, 1.36, 0.2, 0.11, 0.42, 6],
 		["note-list.svg", 49, 1.42, 0.38, 0.1, 0.4, -5],
-		["note-circuit.svg", 6, 1.85, -0.08, 0.13, 0.34, 3],
-		["note-cat.svg", 68, 1.15, 0.1, 0.09, 0.4, -8],
+		["note-doubling.svg", 6, 1.85, -0.08, 0.13, 0.34, 3],
+		["note-growth.svg", 68, 1.15, 0.1, 0.09, 0.4, -8],
 	];
 	notes.forEach(([art, deg, r, y, w, shade, roll]) => {
 		const m = new THREE.Mesh(bentPlane(w, w * 1.1), flatMat(svgTexture(art, 320, 352, { grime: 0.5 }), shade));
@@ -1340,7 +1339,7 @@ function makeStage() {
 	});
 
 	// vines hanging over the top, two layers
-	const vb = svgTexture("vines-back.svg", 1200, 840), vf = svgTexture("vines-front.svg", 1200, 840);
+	const vb = svgTexture("vines-back.svg", 1200, 840, { grime: 0.35 }), vf = svgTexture("vines-front.svg", 1200, 840, { grime: 0.35 });
 	for (const [deg, r, w, shade, t] of [[-26, 1.6, 1.0, 0.26, vb], [30, 1.55, 0.9, 0.26, vb], [-52, 1.2, 0.7, 0.36, vf], [54, 1.15, 0.65, 0.36, vf]]) {
 		group.add(onArc(new THREE.Mesh(bentPlane(w, w * 0.7, 0.04), flatMat(t, shade)), deg, r, 0.8 - w * 0.35));
 	}
@@ -1355,7 +1354,7 @@ function makeStage() {
 		["plant-b", 30, 1.2, -0.42, 0.3, 0.42, 0.24],
 	];
 	const layerTex = {};
-	const plantTex = (name, layer) => (layerTex[name + layer] ??= svgTexture(`${name}-${layer}.svg`, 640, name === "plant-a" ? 600 : 886));
+	const plantTex = (name, layer) => (layerTex[name + layer] ??= svgTexture(`${name}-${layer}.svg`, 640, name === "plant-a" ? 600 : 886, { grime: 0.35 }));
 	for (const [name, deg, r, base, w, h, shade] of plants) {
 		const clump = onArc(new THREE.Group(), deg, r, base + h / 2);
 		[["back", -0.035, 0.75, 1.04], ["mid", 0, 1, 1], ["front", 0.035, 1.2, 0.94]].forEach(([layer, dz, lift, scale]) => {
@@ -1400,7 +1399,7 @@ function makePost() {
 		uSharp: { value: new THREE.Vector4(1, 1, 0, 0) },
 		// the colour the darks lean to: plum for the original, a dark olive for the skins
 		uLift: { value: SKIN ? new THREE.Vector3(0.009, 0.010, 0.005) : new THREE.Vector3(0.013, 0.008, 0.011) },
-		uDarkTone: { value: SKIN ? new THREE.Vector3(1.04, 1.06, 0.9) : new THREE.Vector3(1.12, 0.96, 1.04) },   // uv rect of the terminal glass, rendered without the retro grid
+		uDarkTone: { value: SKIN ? new THREE.Vector3(0.98, 1.04, 1.04) : new THREE.Vector3(1.12, 0.96, 1.04) },   // uv rect of the terminal glass, rendered without the retro grid
 	};
 	const vertexShader = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
 	const kuwahara = new THREE.ShaderMaterial({

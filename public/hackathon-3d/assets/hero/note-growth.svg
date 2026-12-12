@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 180">
+  <!-- An exponential growth curve, hand-drawn: axes, ticks, a dashed grid and the curve bending up past the last point. A paper note taped to the backdrop (site-3d.js). -->
+  <path d="M6 10L152 4L156 168L130 176L120 170L10 174Z" fill="#cfc3a0"/>
+  <ellipse cx="0.0" cy="165.7" rx="11.4" ry="6.9" fill="#7a5a2c" opacity="0.1"/><ellipse cx="116.7" cy="95.9" rx="12.2" ry="14.5" fill="#7a5a2c" opacity="0.1"/><ellipse cx="120.8" cy="97.7" rx="20.1" ry="12.9" fill="#7a5a2c" opacity="0.1"/><ellipse cx="130.7" cy="43.6" rx="13.2" ry="13.9" fill="#7a5a2c" opacity="0.1"/><ellipse cx="111.7" cy="9.7" rx="20.0" ry="10.6" fill="#7a5a2c" opacity="0.1"/><ellipse cx="147.6" cy="145.3" rx="7.7" ry="11.2" fill="#7a5a2c" opacity="0.1"/><ellipse cx="147.7" cy="123.9" rx="19.2" ry="12.1" fill="#7a5a2c" opacity="0.1"/><ellipse cx="145.9" cy="163.5" rx="13.2" ry="8.7" fill="#7a5a2c" opacity="0.1"/><ellipse cx="133.9" cy="59.8" rx="8.4" ry="8.2" fill="#7a5a2c" opacity="0.1"/>
+  <g fill="none" stroke="#3a3022" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 24V148H150" stroke-width="3"/><path d="M27 31l5-8 5 8M143 143l8 5-8 5" stroke-width="3"/>
+    <path d="M29 148h5M34 148v5M29 121h5M60.5 148v5M29 94h5M87 148v5M29 67h5M113.5 148v5M29 40h5M140 148v5" stroke-width="2"/>
+    <path d="M34 94H140M34 40H140" stroke-width="1" stroke-dasharray="3 5" opacity=".6"/>
+    <path d="M34.0 148.0L38.4 147.6L42.8 147.2L47.3 146.6L51.7 146.0L56.1 145.2L60.5 144.3L64.9 143.3L69.3 142.1L73.8 140.6L78.2 138.9L82.6 136.8L87.0 134.4L91.4 131.6L95.8 128.2L100.3 124.2L104.7 119.5L109.1 114.0L113.5 107.4L117.9 99.7L122.3 90.5L126.8 79.7L131.2 66.9L135.6 51.8L140.0 34.0" stroke-width="4"/><path d="M140 34l6-14" stroke-width="3" stroke-dasharray="3 4"/>
+  </g>
+  <circle cx="34.0" cy="148.0" r="4" fill="#3a3022"/><circle cx="60.5" cy="144.3" r="4" fill="#3a3022"/><circle cx="87.0" cy="134.4" r="4" fill="#3a3022"/><circle cx="113.5" cy="107.4" r="4" fill="#3a3022"/><circle cx="140.0" cy="34.0" r="4" fill="#3a3022"/>
+  <rect x="54" y="-4" width="52" height="18" fill="#c9b27a" opacity=".85" transform="rotate(-4 80 4)"/>
+</svg>
