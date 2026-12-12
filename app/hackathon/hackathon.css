@@ -471,11 +471,23 @@
 .hk .ram p { margin-top: .6rem; font-size: 1rem; line-height: 1.45; }
 .hk .inside .ram ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1rem; }
 .hk .ram ul li { padding: .3rem .85rem .35rem; font-size: .875rem; line-height: 1.4; color: #eee2d6; background: #0000004d; border: 1px solid #ffffff14; border-radius: 999px; box-shadow: inset 0 1px 2px #0006; }
-/* the window on the right: a colourful scene with that track's Claw'd in it, set into the plate in a dark bezel */
-.hk .ram-art { position: relative; overflow: hidden; border-radius: 10px; border: 5px solid #1a100c59; box-shadow: 0 0 0 1px #ffffff0f, inset 0 0 10px #0006; }
-/* the scene (HackathonTracks.tsx, Scene), a touch toned down so it sits in the weathered plate without going flat */
-.hk .scene { position: absolute; inset: 0; width: 100%; height: 100%; filter: saturate(.95) brightness(.96); }
-.hk .ram-art .sprite { --px: clamp(3px, .5svh, 4px); position: absolute; bottom: 2px; left: 68%; translate: -50% 0; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px #fff8); }
+/* the window on the right: the track's scene (HackathonTracks.tsx, Scene) behind glass, sunk into the plate. The bezel
+   is the stick's own paint, darkened, with a lit lower lip where the plate's edge catches the light; the scene wears
+   the same grime as the stick (.art-glass, soft-light) so the two weather together; a vignette and one faint
+   reflection lie over everything, the Claw'd included, so it stands inside the window rather than on it. */
+.hk .ram-art {
+	position: relative; overflow: hidden; isolation: isolate; border-radius: 8px;
+	border: 4px solid color-mix(in srgb, var(--shell), #000 55%);
+	box-shadow: 0 1px 0 color-mix(in srgb, var(--shell), #ffb070 35%), 0 -1px 0 #0000008c, inset 0 2px 4px #000a;
+}
+.hk .scene { position: absolute; inset: 0; width: 100%; height: 100%; filter: saturate(.92); }
+.hk .art-glass { position: absolute; inset: 0; pointer-events: none; background: url("/hackathon-3d/assets/ram/grime.svg") center / 100% 100%; mix-blend-mode: soft-light; opacity: .65; }
+.hk .ram-art::after {
+	content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: 4px;
+	background: linear-gradient(115deg, #fff0 18%, #ffffff17 24%, #fff0 34%), radial-gradient(130% 120% at 60% 55%, #0000 55%, #00000059);
+	box-shadow: inset 0 0 0 1px #ffffff12, inset 0 6px 10px -4px #0009;
+}
+.hk .ram-art .sprite { --px: clamp(3px, .5svh, 4px); position: absolute; z-index: 1; bottom: 6px; left: 68%; translate: -50% 0; filter: drop-shadow(0 3px 0 #0000004d) drop-shadow(0 0 10px #fff3); }
 /* the board edge under the stick: a full row of gold contact fingers, split near the middle by the key notch */
 .hk .contacts { display: flex; justify-content: center; gap: 18px; height: 20px; margin-inline: 14px; }
 .hk .contacts i {
@@ -587,7 +599,7 @@
 .hk .ssd-thumb:hover { opacity: .9; }
 .hk .ssd-thumb[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--marigold), 0 3px 5px #0009; }
 .hk .ssd-thumb:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.hk .ssd figcaption { margin-top: 1.5rem; text-align: center; font: 400 11px/1.4 var(--hero-mono); color: #e4c9ab; text-shadow: 0 1px 3px #000; }
+.hk .ssd figcaption { margin-top: 1.5rem; text-align: center; font: 400 clamp(15px, 1.35vw, 19px)/1.4 var(--hero-mono); color: #e4c9ab; text-shadow: 0 1px 3px #000; }
 
 .hk .inside .sub { margin: clamp(4rem, 8vw, 6rem) 0 clamp(2rem, 4vw, 3rem); font-size: clamp(26px, 3.2vw, 40px); line-height: 1.15; text-align: center; text-shadow: 0 1px 3px #000; }
 /* the projects: drive sleds. A lever across the top (drive/handle.svg) overlapping the face, a cream label on the
@@ -619,6 +631,20 @@
 .hk .sled-label::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: url("/hackathon-3d/assets/drive/grime.svg") center / 100% 100%; mix-blend-mode: multiply; opacity: .07; pointer-events: none; }
 .hk .inside .sled-label h4 { font-size: 22px; margin-bottom: .5rem; }
 .hk .sled-label p { font-size: 1rem; line-height: 1.5; }
+/* the link out to the project's Devpost page: a black plate screwed onto the bottom of the label, in the mono face */
+.hk .sled-label { display: flex; flex-direction: column; }
+.hk .sled-label p { margin-bottom: 1.1rem; }
+.hk .sled-link {
+	align-self: stretch; margin-top: auto; display: flex; align-items: center; justify-content: center; gap: .6em;
+	padding: .85rem .75rem .8rem; font: 400 16px/1.2 var(--hero-mono); white-space: nowrap; color: #f6e8cd; text-decoration: none;
+	background: #141413; border: 1px solid #000; border-radius: 4px;
+	box-shadow: inset 0 1px 0 #ffffff26, 0 2px 3px #0008;
+}
+.hk .sled-link svg { flex: none; }
+.hk .sled-link:hover { color: var(--marigold); }
+.hk .sled-link:active { transform: translateY(1px); }
+.hk .sled-link:focus-visible { outline: 3px solid var(--blue, #2338e5); outline-offset: 3px; }
+.hk .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .hk .sled-sata { align-self: flex-end; width: 58%; height: auto; margin: -1px 18px 0 0; }
 .hk .recap-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-top: 3rem; margin-bottom: clamp(2.5rem, 6vw, 5rem); }
 @media (max-width: 900px) {
@@ -684,9 +710,9 @@
    thrown in from the top edge, and a sliver of light along the bottom lip */
 .hk .sponsor .logo { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #fff padding-box; border: 5px solid #00000080; border-radius: 9px; box-shadow: 0 1px 0 #ffffff29, inset 0 0 0 1px #0000004d; }
 .hk .sponsor .logo::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 4px; box-shadow: inset 0 3px 6px #00000061, inset 0 0 0 1px #00000038; pointer-events: none; }
-.hk .sponsor .logo img { position: absolute; inset: 8% 6%; width: 88%; height: 84%; object-fit: contain; }
-.hk .sponsor .logo img:is(.fill, .wordmark) { inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hk .sponsor .logo img.wordmark { transform: scale(.82); }
+/* the whole logo always shows: contained in a padded box (never cropped), --logo-size shrinking compact marks so
+   every logo reads about the same size */
+.hk .sponsor .logo img { position: relative; display: block; width: calc(78% * var(--logo-size, 1)); height: calc(62% * var(--logo-size, 1)); max-width: none; object-fit: contain; }
 .hk .sponsor-text { display: flex; flex-direction: column; min-width: 0; text-shadow: 0 1px 2px #0d0503b3; }
 .hk .sponsor strong { font: 400 16.5px/1.25 var(--hero-mono); color: #fff3e2; }
 .hk .sponsor.empty .logo { background: #00000033; border: 3px dashed #efe6d880; box-shadow: none; }
@@ -837,8 +863,8 @@
 	--woofer: clamp(130px, 14vw, 196px);
 	/* the grill: fine dark perforations punched in pale steel, like a desktop speaker's or a workstation's front */
 	--holes: radial-gradient(circle, #3d3a35 0 1.1px, #0000 1.5px) 0 0 / 5px 5px;
-	position: relative; isolation: isolate; display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
-	grid-template-areas: "head head head" "dl stage dr" "ctl ctl ctl"; align-items: center; gap: clamp(1.25rem, 2.6vw, 2rem) clamp(1rem, 2.6vw, 2.25rem);
+	position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr);
+	grid-template-areas: "head" "front" "ctl"; align-items: center; gap: clamp(1.25rem, 2.6vw, 2rem) clamp(1rem, 2.6vw, 2.25rem);
 	padding: clamp(1.75rem, 3.2vw, 2.5rem) clamp(1.75rem, 3.6vw, 3.25rem) clamp(1.5rem, 2.6vw, 2rem);
 	background: repeating-linear-gradient(90deg, #ffffff12 0 1px, #0000 1px 3px), linear-gradient(#efece6, #d9d6ce 70%, #cbc8c0);
 	border: 1px solid #00000024; border-radius: clamp(18px, 2.4vw, 28px);
@@ -855,27 +881,35 @@
 .hk .inside.team .speaker-head h2 { font-size: clamp(2rem, min(4.2vw, 6svh), 3.25rem); font-weight: 500; line-height: 1.05; color: #141412; }
 .hk .speaker-head p { margin-top: var(--head-gap); max-width: 40rem; font-size: clamp(1rem, 1.4vw, 1.125rem); line-height: 1.6; color: #46433d; }
 .hk .speaker-silk { flex: none; padding: 3px 6px; font: 400 11px/1 var(--hero-mono); letter-spacing: .08em; color: #6f6b63; background: #e7e4dd; border-radius: 2px; box-shadow: 0 0 0 1px #0000000f; }
-/* a driver column: a small tweeter over the woofer, and the bass port slot under it */
-.hk .driver { display: flex; flex-direction: column; align-items: center; gap: clamp(.75rem, 1.6vw, 1.1rem); width: var(--woofer); }
+/* the front: one recessed perforated grille across the whole width, so the drivers and the display read as parts of
+   one cabinet. The drivers are not separate boxes: they are only shadows seen through the perforations, a woofer with
+   its surround and a tweeter above it, either side of the display window. */
+.hk .speaker-front {
+	grid-area: front; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "dl stage dr";
+	align-items: center; gap: clamp(1rem, 2.4vw, 2rem); padding: clamp(1rem, 2vw, 1.5rem) clamp(1.1rem, 2.4vw, 1.75rem);
+	border-radius: clamp(12px, 1.6vw, 18px); background: var(--holes), linear-gradient(#cdc9c0, #c2beb5);
+	border: 2px solid #0000001c; box-shadow: inset 0 3px 8px #00000038, inset 0 -2px 0 #ffffff80, 0 1px 0 #ffffffcc;
+}
+.hk .driver { display: flex; flex-direction: column; align-items: center; gap: clamp(.6rem, 1.2vw, .9rem); width: var(--woofer); }
 .hk .driver.left { grid-area: dl; } .hk .driver.right { grid-area: dr; }
-/* the tweeter: a silk dome in a dark ring, set in a turned aluminium cup */
-.hk .tweeter { display: grid; place-items: center; width: 34%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #0000 52%, #1d1c1a 54% 64%, #0000 66%), radial-gradient(circle at 50% 35%, #f4f1eb, #c3bfb6 70%, #aaa69d); box-shadow: inset 0 2px 0 #fff, inset 0 -2px 4px #0000002e, 0 2px 4px #00000026; }
-.hk .tweeter i { width: 46%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 32%, #b8b4ac, #55524c 55%, #24231f); box-shadow: 0 2px 3px #0008; }
-/* the woofer: a raised aluminium frame bolted down at its corners, a black rubber surround, the graphite cone with
-   its faint rings, and the dust cap */
-.hk .woofer { position: relative; display: grid; place-items: center; width: var(--woofer); aspect-ratio: 1; border-radius: 22%; background: radial-gradient(circle at 50% 30%, #f7f5f0, #cfcbc3 70%, #b9b5ac); box-shadow: inset 0 2px 0 #fff, inset 0 -3px 6px #00000033, 0 4px 8px #0000002e; }
-.hk .woofer .bolt { position: absolute; width: 9%; height: auto; filter: drop-shadow(0 1px 1px #0005); }
-.hk .woofer .bolt.tl { top: 7%; left: 7%; } .hk .woofer .bolt.tr { top: 7%; right: 7%; }
-.hk .woofer .bolt.bl { bottom: 7%; left: 7%; } .hk .woofer .bolt.br { bottom: 7%; right: 7%; }
-.hk .cone { position: relative; display: grid; place-items: center; width: 80%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #1c1b19 62%, #57534d 78%, #2d2b28 90%, #121110 100%); box-shadow: 0 0 0 3px #a9a59c, 0 0 0 4px #00000026, 0 2px 0 4px #ffffff99, inset 0 3px 6px #000a; }
-.hk .cone::before { content: ""; position: absolute; inset: 15%; border-radius: 50%; background: repeating-radial-gradient(circle, #ffffff0a 0 1px, #0000 1px 6px), radial-gradient(circle at 50% 42%, #48453f, #2a2826 55%, #1a1917); box-shadow: inset 0 2px 5px #0009; }
-.hk .cone i { position: relative; width: 30%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #8f8b84, #3d3a36 55%, #1d1c1a); box-shadow: 0 4px 8px #000a, inset 0 1px 0 #ffffff26; }
-/* the bass port: a rounded slot into the cabinet */
-.hk .bass-port { width: 58%; height: 12px; border-radius: 6px; background: linear-gradient(#0b0b0a, #2c2a27); box-shadow: inset 0 3px 5px #000, 0 0 0 3px #c6c2ba, 0 0 0 4px #0000001f, 0 2px 0 4px #ffffffa6; }
-/* the grill panel: recessed micro-perforated steel, the crew in a row on a ledge along its bottom */
-.hk .speaker-stage { grid-area: stage; position: relative; display: grid; align-items: end; justify-items: center; align-self: stretch; min-height: calc(var(--woofer) * .9); padding: clamp(2rem, 4vw, 2.75rem) clamp(.75rem, 2.4vw, 2rem) 0; border-radius: clamp(10px, 1.4vw, 16px); background: radial-gradient(70% 90% at 50% 100%, #0000 40%, #00000029), var(--holes), #d2cec6; border: 2px solid #0000001f; box-shadow: inset 0 4px 10px #00000040, inset 0 -2px 0 #ffffff80, 0 1px 0 #ffffffcc; }
-.hk .speaker-stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 16px; border-radius: 0 0 clamp(8px, 1.2vw, 14px) clamp(8px, 1.2vw, 14px); background: linear-gradient(#e6e3dc, #bdb9b0); box-shadow: 0 -1px 0 #ffffffb3, 0 -4px 8px #0000002e; }
-.hk .crew { position: relative; z-index: 2; list-style: none; display: flex; flex-wrap: nowrap; justify-content: center; align-items: flex-end; gap: 0 clamp(.5rem, 2vw, 2rem); max-width: none; margin: 0 0 12px; padding: 0; }
+.hk .woofer, .hk .tweeter { position: relative; display: block; aspect-ratio: 1; border-radius: 50%; }
+.hk .woofer { width: 100%; background: radial-gradient(circle, #00000059 0 11%, #0000002e 12.5% 54%, #00000052 56% 66%, #0000001f 68% 69%, #0000 71%); }
+.hk .woofer i { position: absolute; inset: 31%; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #ffffff1f, #0000 60%); }
+.hk .tweeter { width: 30%; background: radial-gradient(circle, #00000047 0 30%, #00000026 34% 58%, #0000004d 62% 68%, #0000 71%); }
+/* the display window set into the grille: dark glass in a pale bezel, a dim LED equalizer behind the crew, the
+   crew standing on the screen's floor, and faint scanlines and a glare over everything */
+.hk .speaker-stage {
+	grid-area: stage; position: relative; z-index: 2; display: grid; align-items: end; justify-items: center; align-self: stretch;
+	min-height: calc(var(--woofer) * 1.15); padding: clamp(1.5rem, 3vw, 2.25rem) clamp(.75rem, 2.4vw, 2rem) 0; overflow: hidden;
+	border-radius: clamp(8px, 1vw, 12px);
+	background: linear-gradient(#0000 calc(100% - 14px), #ffffff1f calc(100% - 14px) calc(100% - 13px), #23272b calc(100% - 13px)), radial-gradient(70% 60% at 50% 100%, #24404f, #0000 75%), linear-gradient(#0d0f11, #181b1f);
+	box-shadow: 0 0 0 5px #e4e0d8, 0 0 0 6px #00000030, 0 2px 0 6px #ffffffb3, inset 0 0 0 1px #000, inset 0 6px 18px #000c;
+}
+.hk .speaker-stage::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; background: linear-gradient(118deg, #ffffff12 0 34%, #0000 34.2%), repeating-linear-gradient(#ffffff06 0 1px, #0000 1px 3px); }
+.hk .eq { position: absolute; left: 6%; right: 6%; bottom: 14px; top: 18%; display: flex; align-items: flex-end; gap: clamp(3px, .5vw, 6px); pointer-events: none; }
+.hk .eq i { flex: 1; height: calc(var(--h) * 1%); background: repeating-linear-gradient(to top, #56c2ff 0 5px, #0000 5px 8px); opacity: .22; }
+.hk .eq i:nth-child(3n) { opacity: .16; }
+.hk .crew { position: relative; z-index: 2; list-style: none; display: flex; flex-wrap: nowrap; justify-content: center; align-items: flex-end; gap: 0 clamp(.5rem, 2vw, 2rem); max-width: none; margin: 0 0 11px; padding: 0; }
 .hk .crew .sprite { --px: 4px; position: relative; display: block; }
 /* the bottom strip: power button and volume knob, the link (flat in the housing, no shadow), the output ports */
 .hk .speaker-controls { grid-area: ctl; position: relative; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem clamp(1rem, 3vw, 2rem); }
@@ -896,14 +930,21 @@
 .hk .usb-c { position: relative; width: 24px; height: 9px; border-radius: 5px; background: #0b0b0a; box-shadow: inset 0 2px 3px #000, 0 0 0 2px #9d998f, 0 0 0 3px #00000026, 0 1px 0 3px #ffffff8c; }
 .hk .usb-c::after { content: ""; position: absolute; inset: 3px 5px; border-radius: 1px; background: #5b5853; }
 @media (max-width: 960px) {
-	.hk .speaker { --woofer: clamp(96px, 22vw, 150px); grid-template-columns: 1fr 1fr; grid-template-areas: "head head" "dl dr" "stage stage" "ctl ctl"; justify-items: center; }
-	.hk .speaker-head { justify-self: stretch; }
+	.hk .speaker { --woofer: clamp(90px, 20vw, 140px); }
+	.hk .speaker-front { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "dl dr" "stage stage"; justify-items: center; }
+	.hk .speaker-stage { min-height: 0; }
+	.hk .driver { flex-direction: row; justify-content: center; width: auto; }
+	.hk .driver .woofer { width: var(--woofer); }
+	.hk .driver .tweeter { width: calc(var(--woofer) * .3); }
+	.hk .driver.right { flex-direction: row-reverse; }
 	.hk .speaker-stage { width: 100%; }
 	.hk .crew { flex-wrap: wrap; }
 }
 @media (max-width: 700px) {
 	.hk .speaker-silk { display: none; }
-	.hk .crew { display: grid; grid-template-columns: repeat(2, auto); gap: .5rem 1.5rem; }
+	.hk .crew { display: grid; grid-template-columns: repeat(2, auto); gap: 1rem 1.5rem; }
+	/* two rows on the display: the top pair stands on a thin shelf of their own rather than in mid-air */
+	.hk .crew li:nth-child(-n+2) { padding-bottom: 6px; background: linear-gradient(#ffffff1f 0 1px, #23272b 1px) bottom / 100% 6px no-repeat; }
 	.hk .speaker-controls { width: 100%; grid-template-columns: auto auto; grid-template-areas: "link link" "dials io"; justify-content: space-between; }
 	.hk .speaker-controls .port-link { grid-area: link; justify-self: center; }
 	.hk .speaker-dials { grid-area: dials; padding-left: 0; }
@@ -914,6 +955,8 @@
 	.hk .housing-bolt.tl, .hk .housing-bolt.bl { left: 9px; } .hk .housing-bolt.tr, .hk .housing-bolt.br { right: 9px; }
 	.hk .housing-bolt.tl, .hk .housing-bolt.tr { top: 9px; } .hk .housing-bolt.bl, .hk .housing-bolt.br { bottom: 9px; }
 	.hk .knob { display: none; }
+	.hk .speaker { --woofer: 78px; }
+	.hk .speaker-front { padding: .85rem; gap: .85rem; }
 	.hk .io { gap: .55rem; }
 }
 

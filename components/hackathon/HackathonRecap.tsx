@@ -19,10 +19,11 @@ const PHOTOS = [
   { src: "2U3A6008.jpg", width: 6000, height: 4000, alt: "Audience applauding during the hackathon presentations" },
 ];
 
+// each sled links out to the project's Devpost page (from cbc-mcgill.devpost.com/project-gallery)
 const PROJECTS = [
-  { name: "Claudio", line: "A visual assistant for people with dementia." },
-  { name: "Lucid", line: "An expense analysis tool for small businesses." },
-  { name: "StrainSense", line: "A camera-based coach that gives feedback on posture and movement." },
+  { name: "Claudio", line: "A visual assistant for people with dementia.", href: "https://devpost.com/software/claudio-yac20h" },
+  { name: "Lucid", line: "An expense analysis tool for small businesses.", href: "https://devpost.com/software/lucid-ai-powered-expense-intelligence" },
+  { name: "StrainSense", line: "A camera-based coach that gives feedback on posture and movement.", href: "https://devpost.com/software/strainsense" },
 ];
 
 export function HackathonRecap() {
@@ -66,7 +67,13 @@ export function HackathonRecap() {
             <li className="sled" key={p.name}>
               <img className="sled-handle" src={`${ART}/handle.svg`} alt="" aria-hidden="true" />
               <div className="sled-body">
-                <div className="sled-label"><h4>{p.name}</h4><p>{p.line}</p></div>
+                <div className="sled-label">
+                  <h4>{p.name}</h4><p>{p.line}</p>
+                  <a className="sled-link" href={p.href} target="_blank" rel="noopener noreferrer">
+                    View on Devpost<span className="sr-only"> (opens in a new tab)</span>
+                    <svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12"><path d="M4 1.5h6.5V8M10.5 1.5 2 10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" /></svg>
+                  </a>
+                </div>
               </div>
               <img className="sled-sata" src={`${ART}/sata.svg`} alt="" aria-hidden="true" />
             </li>

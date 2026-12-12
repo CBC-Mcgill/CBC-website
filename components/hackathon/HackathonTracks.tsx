@@ -5,66 +5,79 @@ import type { CSSProperties, ReactNode } from "react";
 // with a painted plate inset on it, moss on two corners and a corroded screw in each corner of the plate.
 const ART = "/hackathon-3d/assets/ram";
 
-// The art behind each track's Claw'd: one flat, bright scene per track, all built the same way so the four read as a
-// set. A two-stop sky, a halo where the Claw'd stands (68% across, as .ram-art .sprite is placed), the same two rolling
-// hills, three sparkles, the track's motif on the left in thick cream strokes, and one small mark on the right.
-const CREAM = "#fff7e8";
+// The art behind each track's Claw'd: a window set into the stick's plate, painted in that stick's own colours so it
+// reads as part of the board rather than a picture laid on it. Every scene is built the same way so the four read as
+// a set: a three-stop sky that starts near the stick's paint at the top and warms towards the horizon, a soft glow
+// where the Claw'd stands (68% across, as .ram-art .sprite is placed), a far ridge, a ground ledge with a lit rim for
+// the Claw'd to stand on, the track's motif on the left in warm cream line art, and one small mark on the right.
+// The weathering, glass and bezel are laid over it in CSS (.ram-art), with the same grime as the stick.
+const CREAM = "#fbecd3";
 type Track = "health" | "mind" | "learning" | "creative";
-const SKY: Record<Track, [string, string, string, string, string]> = {
-  // sky top, sky bottom, halo, back hill, front hill
-  health: ["#ff4d6d", "#ffb07a", "#ffe3c2", "#e8336f", "#8c1f5c"],
-  mind: ["#3b1f9e", "#e27ad0", "#ffd9f4", "#9b4fe0", "#3d1f7a"],
-  learning: ["#25b2f0", "#ffe27a", "#fff6c4", "#3fbf72", "#1f7a5c"],
-  creative: ["#10a89e", "#e6f27a", "#fbffd6", "#ff7a3d", "#b0306e"],
+type Palette = { sky: [string, string, string]; glow: string; ridge: string; ground: string; rim: string; accent: string };
+const PALETTE: Record<Track, Palette> = {
+  health: { sky: ["#4a1622", "#b8344d", "#ff9a6b"], glow: "#ffd9b0", ridge: "#8e2546", ground: "#3a1020", rim: "#ff8a74", accent: "#ff4d6d" },
+  mind: { sky: ["#1f1446", "#5a30a6", "#d877c6"], glow: "#ffd6f2", ridge: "#5f36ad", ground: "#22133d", rim: "#c48cff", accent: "#7ef0e0" },
+  learning: { sky: ["#1b4e70", "#2d9bcc", "#ffd873"], glow: "#fff2bd", ridge: "#3a9460", ground: "#1d4a37", rim: "#9be08a", accent: "#ffb13d" },
+  creative: { sky: ["#0d4544", "#169a8d", "#dcea7a"], glow: "#f7ffd2", ridge: "#c8643a", ground: "#5a1f45", rim: "#ff9a62", accent: "#ff4f8b" },
 };
-const SPARKLE = "M0-9L2.4-2.4L9 0L2.4 2.4L0 9L-2.4 2.4L-9 0L-2.4-2.4Z";
+const line = { fill: "none", stroke: CREAM, strokeWidth: 6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 const MOTIF: Record<Track, ReactNode> = {
   health: (
     <>
-      <path d="M22 98H78L94 66L114 128L132 80L146 98H212" fill="none" stroke={CREAM} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M70 62C50 50 40 40 40 29a14 14 0 0 1 30-5 14 14 0 0 1 30 5c0 11-10 21-30 33z" fill="#ff2d55" stroke={CREAM} strokeWidth="5" strokeLinejoin="round" />
-      <path d="M422 30h12v-12h12v12h12v12h-12v12h-12v-12h-12z" fill={CREAM} />
+      <path d="M24 104H74L90 74L110 132L128 86L142 104H214" {...line} />
+      <path d="M70 66C52 55 43 46 43 36a13 13 0 0 1 27-5 13 13 0 0 1 27 5c0 10-9 19-27 30z" fill="#ff4d6d" stroke={CREAM} strokeWidth="5" strokeLinejoin="round" />
+      <path d="M426 30h10v-10h10v10h10v10h-10v10h-10v-10h-10z" fill={CREAM} opacity=".85" />
     </>
   ),
   mind: (
     <>
-      <path d="M36 100L92 72L150 102L208 70M92 72L124 34M150 102L168 140" fill="none" stroke="#7ef0e0" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-      <g fill={CREAM} stroke="#7ef0e0" strokeWidth="4"><circle cx="36" cy="100" r="7" /><circle cx="92" cy="72" r="11" /><circle cx="150" cy="102" r="9" /><circle cx="208" cy="70" r="7" /><circle cx="124" cy="34" r="7" /></g>
-      <path d="M444 18a28 28 0 1 0 22 46 23 23 0 0 1-22-46z" fill={CREAM} />
+      <path d="M36 104L92 76L150 106L206 74M92 76L122 38M150 106L166 138" {...line} stroke="#7ef0e0" strokeWidth="5" />
+      <g fill={CREAM} stroke="#7ef0e0" strokeWidth="4"><circle cx="36" cy="104" r="7" /><circle cx="92" cy="76" r="11" /><circle cx="150" cy="106" r="9" /><circle cx="206" cy="74" r="7" /><circle cx="122" cy="38" r="7" /></g>
+      <path d="M446 18a26 26 0 1 0 20 43 21 21 0 0 1-20-43z" fill={CREAM} opacity=".9" />
     </>
   ),
   learning: (
     <>
-      <g><rect x="34" y="112" width="30" height="70" rx="6" fill="#ff6b4a" /><rect x="74" y="92" width="30" height="90" rx="6" fill="#ff3d7f" /><rect x="114" y="72" width="30" height="110" rx="6" fill="#8a5cff" /><rect x="154" y="50" width="30" height="132" rx="6" fill="#2f6bff" /></g>
-      <path d="M30 90L84 66L128 50L196 18M172 16h26v26" fill="none" stroke={CREAM} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M412 50a15 15 0 0 1 28-8 12 12 0 0 1 21 11h-46a7 7 0 0 1-3-3z" fill={CREAM} />
+      <g stroke={CREAM} strokeWidth="4" strokeLinejoin="round">
+        <rect x="36" y="112" width="28" height="44" rx="4" fill="#ff6b4a" /><rect x="74" y="94" width="28" height="62" rx="4" fill="#ff3d7f" />
+        <rect x="112" y="76" width="28" height="80" rx="4" fill="#8a5cff" /><rect x="150" y="56" width="28" height="100" rx="4" fill="#2f6bff" />
+      </g>
+      <path d="M30 90L84 66L128 50L194 22M170 20h26v26" {...line} />
+      <path d="M414 50a14 14 0 0 1 26-8 11 11 0 0 1 20 10h-43a6 6 0 0 1-3-2z" fill={CREAM} opacity=".85" />
     </>
   ),
   creative: (
     <>
-      <path d="M8 104C62 40 116 150 196 88S272 34 238 14" fill="none" stroke={CREAM} strokeWidth="11" strokeLinecap="round" />
-      <path d="M44 40c16-20 46-10 40 12s-24 12-34 22-28-12-6-34z" fill="#ff4f8b" />
-      <circle cx="134" cy="112" r="20" fill="#ffb12e" />
-      <circle cx="206" cy="40" r="12" fill="#3d7bff" />
-      <path d="M436 24v34a10 8 0 1 1-6-7V18l24 6v10z" fill={CREAM} />
+      <path d="M14 112C62 50 112 150 188 94S262 42 232 20" {...line} strokeWidth="9" />
+      <path d="M46 46c15-18 43-9 37 11s-22 11-31 20-26-11-6-31z" fill="#ff4f8b" stroke={CREAM} strokeWidth="4" />
+      <circle cx="132" cy="114" r="17" fill="#ffb12e" stroke={CREAM} strokeWidth="4" />
+      <circle cx="204" cy="44" r="10" fill="#3d7bff" stroke={CREAM} strokeWidth="4" />
+      <path d="M438 24v32a9 7 0 1 1-6-6V18l22 6v9z" fill={CREAM} opacity=".85" />
     </>
   ),
 };
 
 function Scene({ track }: { track: Track }) {
-  const [top, bottom, halo, back, front] = SKY[track];
+  const { sky, glow, ridge, ground, rim } = PALETTE[track];
   return (
     <svg className="scene" viewBox="0 0 480 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id={`sky-${track}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={top} /><stop offset="1" stopColor={bottom} /></linearGradient></defs>
+      <defs>
+        <linearGradient id={`sky-${track}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={sky[0]} /><stop offset=".55" stopColor={sky[1]} /><stop offset=".9" stopColor={sky[2]} />
+        </linearGradient>
+        <radialGradient id={`glow-${track}`} cx="326" cy="122" r="120" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor={glow} stopOpacity=".75" /><stop offset=".45" stopColor={glow} stopOpacity=".25" /><stop offset="1" stopColor={glow} stopOpacity="0" />
+        </radialGradient>
+      </defs>
       <rect width="480" height="180" fill={`url(#sky-${track})`} />
-      <circle cx="326" cy="96" r="78" fill={halo} opacity=".28" />
-      <circle cx="326" cy="96" r="54" fill={halo} opacity=".55" />
-      <g fill={CREAM} opacity=".9">
-        {[[262, 26], [402, 92], [460, 140]].map(([x, y], i) => <path key={i} d={SPARKLE} transform={`translate(${x} ${y}) scale(${i === 0 ? 1 : 0.7})`} />)}
+      <rect width="480" height="180" fill={`url(#glow-${track})`} />
+      <g fill={CREAM} opacity=".6">
+        {[[258, 30, 2.2], [300, 18, 1.4], [392, 70, 1.8], [470, 44, 1.4], [236, 64, 1.2]].map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} />)}
       </g>
-      {MOTIF[track]}
-      <path d="M0 136C70 116 130 132 200 140S340 118 410 126S470 136 480 132V180H0Z" fill={back} />
-      <path d="M0 160C80 146 160 168 250 158S400 148 480 158V180H0Z" fill={front} />
+      <g opacity=".92">{MOTIF[track]}</g>
+      <path d="M0 140C60 126 110 134 170 142S300 124 380 130S450 140 480 136V180H0Z" fill={ridge} opacity=".85" />
+      <path d="M0 158C90 150 180 162 270 156S410 150 480 156V180H0Z" fill={ground} />
+      <path d="M0 158C90 150 180 162 270 156S410 150 480 156" fill="none" stroke={rim} strokeWidth="2.5" opacity=".7" />
     </svg>
   );
 }
@@ -104,6 +117,7 @@ export function HackathonTracks() {
               </div>
               <div className="ram-art">
                 <Scene track="health" />
+                <div className="art-glass" aria-hidden="true"></div>
                 <canvas className="sprite" data-sprite="health" aria-hidden="true"></canvas>
               </div>
             </div>
@@ -120,6 +134,7 @@ export function HackathonTracks() {
               </div>
               <div className="ram-art">
                 <Scene track="mind" />
+                <div className="art-glass" aria-hidden="true"></div>
                 <canvas className="sprite" data-sprite="mind" aria-hidden="true"></canvas>
               </div>
             </div>
@@ -136,6 +151,7 @@ export function HackathonTracks() {
               </div>
               <div className="ram-art">
                 <Scene track="learning" />
+                <div className="art-glass" aria-hidden="true"></div>
                 <canvas className="sprite" data-sprite="learning" aria-hidden="true"></canvas>
               </div>
             </div>
@@ -152,6 +168,7 @@ export function HackathonTracks() {
               </div>
               <div className="ram-art">
                 <Scene track="creative" />
+                <div className="art-glass" aria-hidden="true"></div>
                 <canvas className="sprite" data-sprite="creative" aria-hidden="true"></canvas>
               </div>
             </div>
