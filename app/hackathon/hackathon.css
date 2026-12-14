@@ -223,7 +223,7 @@
 /* no panel: the text floats on the page, clear of the bottom bar's notch */
 /* the text sits on a translucent amber rectangle that hugs it, framed by corner brackets like the marks in a camera
    viewfinder: each an L on the corner itself, pointing inward (::after, plain gradients). The amber is a soft
-   gradient with a pixel dither laid over it (::before, a 50% checker and a sparser grid of crisp 3px squares),
+   gradient with a pixel dither laid over it (::before, a 50% checker and a sparser grid of chunky 8px squares),
    strongest at the top left and thinning out toward the bottom right. */
 .hk .about-text {
 	--mark: clamp(16px, 1.8vw, 24px); --stroke: 2px; --amber: #f0a040;
@@ -232,10 +232,10 @@
 	padding: clamp(2rem, 4vw, 3rem) clamp(2rem, 4.5vw, 3.5rem); text-align: left;
 	background: linear-gradient(160deg, #f6c24f33, #ec9a3c2b 55%, #e07a2c1f);
 }
-.hk .about-text::before, .hk .about-dither { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .3; }
+.hk .about-text::before, .hk .about-dither { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .2; }
 /* the dense half-tone near the top-left corner, then a sparse grid further in, each ending on a hard edge */
-.hk .about-text::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1H0zM1 1h1v1H1z' fill='%23f0a040'/%3E%3C/svg%3E") 0 0 / 6px 6px; -webkit-mask-image: linear-gradient(160deg, #000 22%, #0000 22%); mask-image: linear-gradient(160deg, #000 22%, #0000 22%); }
-.hk .about-dither { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1H0zM2 2h1v1H2z' fill='%23f0a040'/%3E%3C/svg%3E") 0 0 / 12px 12px; -webkit-mask-image: linear-gradient(160deg, #0000 22%, #000 22% 48%, #0000 48%); mask-image: linear-gradient(160deg, #0000 22%, #000 22% 48%, #0000 48%); }
+.hk .about-text::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1H0zM1 1h1v1H1z' fill='%23f0a040'/%3E%3C/svg%3E") 0 0 / 16px 16px; -webkit-mask-image: linear-gradient(160deg, #000 22%, #0000 22%); mask-image: linear-gradient(160deg, #000 22%, #0000 22%); }
+.hk .about-dither { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1H0zM2 2h1v1H2z' fill='%23f0a040'/%3E%3C/svg%3E") 0 0 / 32px 32px; -webkit-mask-image: linear-gradient(160deg, #0000 22%, #000 22% 48%, #0000 48%); mask-image: linear-gradient(160deg, #0000 22%, #000 22% 48%, #0000 48%); }
 .hk .about-text::after {
 	content: ""; position: absolute; inset: 0; pointer-events: none;
 	--h: linear-gradient(#f6c24f, #f6c24f);
