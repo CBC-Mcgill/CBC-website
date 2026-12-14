@@ -68,6 +68,7 @@ export function HackathonAbout() {
             </div>
           </div>
           <div className="about-text">
+            <span className="about-dither" aria-hidden="true" />
             <h2 id="about-title">One day to build with Claude</h2>
             <div className="logic-copy">
               <p>
