@@ -29,6 +29,12 @@ const PROJECTS = [
 export function HackathonRecap() {
   return (
     <section className="inside recap" id="last-year" aria-labelledby="recap-title">
+      {/* a small easter egg on the rail along the top edge: a ruler from 2026 to 2027 (hackathon.css, "the year ruler") */}
+      <div className="year-rule" aria-hidden="true">
+        <span>2026</span>
+        <span className="year-track"></span>
+        <span>2027</span>
+      </div>
       <div className="wide">
         <div className="section-head recap-head">
           <div>
@@ -43,6 +49,9 @@ export function HackathonRecap() {
           </dl>
         </div>
         <figure className="ssd">
+          {/* the strip of board the SSD sits on, run across the full width (hackathon.css, "the SSD's strip") */}
+          <div className="ssd-strip" aria-hidden="true"></div>
+          <div className="ssd-pocket" aria-hidden="true"></div>
           <canvas className="sprite perch" data-sprite="winner" aria-hidden="true"></canvas>
           <div className="ssd-board">
             <span className="ssd-fingers" aria-hidden="true"></span>

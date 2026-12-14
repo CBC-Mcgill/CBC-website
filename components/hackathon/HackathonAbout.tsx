@@ -11,7 +11,10 @@
 // With the dive transition the cover opens on a timed trigger (public/hackathon-3d/js/inside-cpu.js).
 const ART = "/hackathon-3d/assets/cpu";
 // Behind it all, a plain grimy texture (public/hackathon-3d/assets/about/texture.svg) that drifts up a little faster
-// than the page (hackathon.css, "About background").
+// than the page (hackathon.css, "About background"). Over it, the machine around the board (parts.webp: the fans,
+// batteries, speaker grilles, logic boards, ribbons and connectors of the Figma About frame, "Container" 225:216,
+// exported without its fill) placed as in Figma relative to the board, then faded by code into the charcoal at the
+// section's top and bottom and at the art's own left and right edges (hackathon.css, "About art").
 const SCENERY = "/hackathon-3d/assets/about";
 
 export function HackathonAbout() {
@@ -24,6 +27,13 @@ export function HackathonAbout() {
           <div className="scenery-fade" />
         </div>
         <div className="section-inner logic-core">
+          {/* the machine around the board, 1900 × 2563 in Figma with the board's 1200-wide column at (350, 915) */}
+          <div className="about-art" aria-hidden="true">
+            <img src={`${SCENERY}/parts.webp`} alt="" />
+            {/* mirrored copies above and below, so the art fills the section at any width with no seam */}
+            <img className="mirror above" src={`${SCENERY}/parts.webp`} alt="" />
+            <img className="mirror below" src={`${SCENERY}/parts.webp`} alt="" />
+          </div>
           <div className="board">
             {/* pipes behind the board on the right (cpu-behind-right.svg, Figma "cpu-behind-right"): the thin pipes
                 come down into the top bar and the wide ones leave from under the bottom bar. One file, shown twice
@@ -69,7 +79,11 @@ export function HackathonAbout() {
             </div>
           </div>
         </div>
+        {/* grainy fade into the charcoal at the bottom, under the board and text */}
+        <div className="about-fade" aria-hidden="true" />
       </div>
+      {/* and at the section's top edge, over everything above the board */}
+      <div className="about-fade-top" aria-hidden="true" />
     </section>
   );
 }

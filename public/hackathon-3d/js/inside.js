@@ -7,7 +7,7 @@ import { createCpu } from "./inside-cpu.js?v=15";
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 /* ------------------------------------------------------------------ sprites */
-// Square pixels with a lit top-left edge, a shaded bottom-right edge and a hard drop shadow.
+// Square pixels with a lit top-left edge, a shaded bottom-right edge and a hard drop shadow (none on data-flat).
 const K = 12;                                    // canvas pixels per sprite pixel
 const BODY = "#cd7b5f", LIT = "#e39a7c", SHADE = "#a65c47";
 
@@ -16,8 +16,22 @@ function paintSprite(canvas, runs) {
 	for (const [x, y, w, c] of runs) for (let i = 0; i < w; i++) px.set(`${x + i},${y}`, c);
 	const g = canvas.getContext("2d");
 	g.clearRect(0, 0, canvas.width, canvas.height);
+	if ("flat" in canvas.dataset) {
+		// stickers: fill the narrow gaps (between the legs, under an arm) with white so the die-cut edge
+		// (hackathon.css) runs round one solid shape: a gap pixel is filled when the art is within two pixels
+		// on both sides of it, across or up and down
+		const has = (x, y) => px.has(`${x},${y}`);
+		const near = (x, y, dx, dy) => has(x + dx, y + dy) || has(x + 2 * dx, y + 2 * dy);
+		const xs = [...px.keys()].map(k => +k.split(",")[0]), ys = [...px.keys()].map(k => +k.split(",")[1]);
+		g.fillStyle = "#fff";
+		for (let y = Math.min(...ys); y <= Math.max(...ys); y++) for (let x = Math.min(...xs); x <= Math.max(...xs); x++) {
+			if (has(x, y)) continue;
+			if ((near(x, y, -1, 0) && near(x, y, 1, 0)) || (near(x, y, 0, -1) && near(x, y, 0, 1))) g.fillRect(x * K, y * K, K, K);
+		}
+	}
 	g.fillStyle = "#0a050470";
-	for (const key of px.keys()) {
+	// stickers (data-flat, the Team crew) have a white die-cut edge instead of the shadow
+	if (!("flat" in canvas.dataset)) for (const key of px.keys()) {
 		const [x, y] = key.split(",").map(Number);
 		if (!px.has(`${x + 1},${y + 1}`)) g.fillRect((x + 1) * K, (y + 1) * K, K, K);
 	}

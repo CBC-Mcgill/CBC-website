@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <!-- Film grain in the page's charcoal (#151314) on transparent, tiled by the About fades (hackathon.css,
+       "About art"): fine fractal noise pushed through a steep alpha curve, so it reads as clumped grain rather than
+       an even haze or a dither pattern. -->
+  <filter id="g" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="12" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 .082  0 0 0 0 .075  0 0 0 0 .078  3.4 0 0 0 -1.35"/>
+  </filter>
+  <rect width="240" height="240" filter="url(#g)"/>
+</svg>
