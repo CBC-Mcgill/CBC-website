@@ -19,6 +19,7 @@
   --blue: #2338e5;
   --blue-deep: #1626b4;
   --marigold: #ffc928;
+  --marigold-light: #ffd54f;
   --claude: #d97757;
   --ice: #eef0ff;
 
@@ -336,34 +337,36 @@ button {
   }
 }
 
-/* Buttons */
+/* Buttons: always components/ui/Button.tsx. Black by default, all one set width. */
 .btn {
+  --btn-w: 240px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--s-2);
+  width: var(--btn-w);
+  max-width: 100%;
   min-height: 48px;
-  padding: 0 22px;
-  border: 1.5px solid var(--black);
+  padding: 0 12px;
+  border: 0;
   border-radius: var(--r-md);
   background: var(--black);
   color: var(--white);
+  font-family: var(--font-sans);
   font-size: 1rem;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.005em;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
   transition:
     background-color var(--dur) var(--ease-out),
-    border-color var(--dur) var(--ease-out),
     color var(--dur) var(--ease-out),
     transform 120ms var(--ease-out);
 }
 
 .btn:hover {
   background: var(--blue);
-  border-color: var(--blue);
   color: var(--white);
   transform: translateY(-2px);
 }
@@ -372,47 +375,56 @@ button {
   transform: translateY(0);
 }
 
-.btn-outline {
-  background: transparent;
+/* as a <summary> it has no disclosure triangle */
+.btn::-webkit-details-marker {
+  display: none;
+}
+
+.btn-yellow {
+  background: var(--marigold);
   color: var(--black);
 }
 
-.btn-outline:hover {
-  background: var(--black);
-  border-color: var(--black);
+.btn-yellow:hover {
+  background: var(--marigold-light);
+  color: var(--black);
+}
+
+.btn-muted {
+  background: #ededed;
+  color: var(--black);
+}
+
+.btn-muted:hover {
+  background: #dedede;
+  color: var(--black);
+}
+
+.band-marigold .btn-muted {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.band-marigold .btn-muted:hover {
+  background: rgba(0, 0, 0, 0.18);
+  color: var(--black);
+}
+
+.band-blue .btn-muted,
+.band-black .btn-muted {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--white);
+}
+
+.band-blue .btn-muted:hover,
+.band-black .btn-muted:hover {
+  background: rgba(255, 255, 255, 0.26);
   color: var(--white);
 }
 
 .btn-sm {
+  --btn-w: 150px;
   min-height: 40px;
-  padding: 0 16px;
   font-size: 0.9375rem;
-}
-
-.band-blue .btn,
-.band-black .btn {
-  background: var(--white);
-  border-color: var(--white);
-  color: var(--black);
-}
-
-.band-blue .btn:hover,
-.band-black .btn:hover {
-  background: var(--marigold);
-  border-color: var(--marigold);
-  color: var(--black);
-}
-
-.band-blue .btn-outline,
-.band-black .btn-outline {
-  background: transparent;
-  color: var(--white);
-}
-
-.band-blue .btn-outline:hover,
-.band-black .btn-outline:hover {
-  background: var(--white);
-  color: var(--black);
 }
 
 .actions {
@@ -531,7 +543,7 @@ button {
   gap: var(--s-6);
 }
 
-.site-nav a {
+.site-nav a:not(.btn) {
   text-decoration: none;
   font-weight: 500;
   color: var(--ink-2);
@@ -542,7 +554,7 @@ button {
     background-size 320ms var(--ease-out);
 }
 
-.site-nav a:hover,
+.site-nav a:not(.btn):hover,
 .site-nav a[aria-current="page"] {
   color: var(--ink);
   background-size: 100% 2px;
@@ -550,13 +562,6 @@ button {
 
 .site-nav .btn {
   margin-left: var(--s-2);
-  background: var(--black);
-  color: var(--white);
-}
-
-.site-nav .btn:hover {
-  background: var(--blue);
-  color: var(--white);
 }
 
 .mobile-menu {
@@ -653,8 +658,7 @@ button {
   }
 
   .mobile-menu nav .btn {
-    align-self: stretch;
-    justify-content: center;
+    --btn-w: 100%;
     min-height: 52px;
     margin-top: auto;
     padding: 0 22px;
@@ -777,12 +781,6 @@ button {
   height: 16px;
 }
 
-.btn svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-}
-
 /* Clawd */
 .clawd {
   display: inline-block;
@@ -812,11 +810,6 @@ button {
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
-}
-
-.btn-sm svg {
-  width: 14px;
-  height: 14px;
 }
 
 .footer-grid a:hover .footer-icon {

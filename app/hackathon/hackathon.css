@@ -18,7 +18,8 @@
 /* the site's heading styles are for white pages; the scene styles its own */
 .hk :where(h1, h2, h3, h4) { color: inherit; font-size: inherit; font-weight: inherit; font-stretch: 100%; line-height: inherit; letter-spacing: inherit; }
 .hk :where(ul, ol, dl) { padding: 0; list-style: none; }
-.hk :where(a) { color: inherit; }
+.hk :where(a:not(.btn)) { color: inherit; }
+.hk .btn:focus-visible { outline-color: #fff; }
 .hk :where(p) { max-width: none; text-wrap: initial; }
 
 /* ---- the 3D scene. Without script, WebGL or with reduced motion it is a plain picture-less dark panel with the copy on it;
@@ -50,16 +51,9 @@
 .hk .event-date { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .65rem; margin: 0 0 .85rem; font: 400 16.5px/1.4 var(--hero-mono); text-shadow: 0 1px 2px #1a0806, 0 0 10px #1a0806; }
 .hk .event-date > span { width: .29rem; height: .29rem; background: var(--amber); }
 .hk .hero-copy h1 { margin: 0; color: #fff; font-family: var(--hero-sans); font-weight: var(--title-weight); font-size: clamp(2.75rem, min(6vw, 8svh), 5.5rem); line-height: var(--title-leading); letter-spacing: var(--title-tracking); text-wrap: balance; text-shadow: 0 2px 24px #23100d88; }
-/* Apply: a brand yellow command button. Running it opens the reply as its own panel just under it, wider than the
+/* Apply: the shared button (ui/Button.tsx) as a disclosure. Pressing it opens the reply as its own panel just under it, wider than the
    button and centred on it, so the button never changes size. */
-.hk .apply { position: relative; display: inline-block; margin-top: 1.5rem; text-align: left; font: 400 22px/1.2 var(--hero-mono); }
-.hk .command { list-style: none; cursor: pointer; display: flex; align-items: center; padding: .9rem 1.9rem; color: var(--black, #000); background: var(--marigold); border: 2px solid var(--marigold); border-radius: .35rem; transition: background-color .15s; }
-.hk .command::-webkit-details-marker { display: none; }
-.hk .command:hover { background: #ffd54f; }
-.hk .command:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
-.hk .command-line { white-space: pre; }
-.hk .prompt { color: inherit; }
-.hk .command:active { transform: translateY(1px); }
+.hk .apply { position: relative; display: inline-block; margin-top: 1.5rem; text-align: left; }
 .hk .apply-status {
 	position: absolute; z-index: 3; top: calc(100% + .75rem); left: 50%; translate: -50% 0;
 	width: min(30rem, calc(100vw - 2.5rem)); padding: 1.1rem 1.4rem 1.2rem;
@@ -95,8 +89,6 @@
 	.hk .hero-copy { padding-top: 1.75rem; }
 	.hk .hero-copy h1 { font-size: clamp(2.6rem, 11.5vw, 4.5rem); }
 	.hk .event-date { gap: .5rem; font-size: 14px; }
-	.hk .apply { font-size: 16.5px; }
-	.hk .command { padding: .75rem 1.4rem; }
 	.hk .apply-status { padding: .9rem 1.1rem 1rem; font-size: 15px; }
 	.hk .apply-status .apply-status-title { font-size: 16.5px; }
 }
@@ -104,8 +96,7 @@
 	.hk .hero-copy { padding-top: .9rem; }
 	.hk .hero-copy h1 { font-size: min(7.5svh, 4.25rem); }
 	.hk .event-date { margin-bottom: .5rem; }
-	.hk .apply { margin-top: .9rem; font-size: 16.5px; }
-	.hk .command { padding: .7rem 1.4rem; }
+	.hk .apply { margin-top: .9rem; }
 }
 
 /* the dither-fade transition (dive.js): journey length, and the About section overlapping the last screen */
@@ -142,26 +133,6 @@
 .hk .wide { width: min(100% - 2 * clamp(24px, 4vw, 48px), 1200px); margin-inline: auto; }
 
 .hk .sprite { display: block; width: calc(var(--cols, 24) * var(--px, 5px)); height: calc(var(--rows, 29) * var(--px, 5px)); max-width: 100%; }
-
-/* links are the hero's apply command (.apply .command): brand yellow, black mono type with the "> " prompt */
-.hk .port-link {
-	display: inline-flex; align-items: center; gap: .6em;
-	padding: .9rem 1.9rem;
-	font: 400 22px/1.2 var(--hero-mono);
-	text-decoration: none;
-	color: var(--black, #000);
-	background: var(--marigold);
-	border: 2px solid var(--marigold);
-	border-radius: .35rem;
-	transition: background-color .15s;
-}
-.hk .port-link::before { content: ">" / ""; }
-.hk .port-link:hover { background: #ffd54f; }
-.hk .port-link:active { transform: translateY(1px); }
-.hk .port-link:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
-@media (max-width: 700px) {
-	.hk .port-link { padding: .75rem 1.4rem; font-size: 16.5px; }
-}
 
 /* ---------------------------------------------------------------- About: the Claude processor (inside-cpu.js) */
 /* A dark logic board, like the inside of a laptop, drawn the way the cover SVGs are: warm charcoal plates lit from
@@ -791,16 +762,8 @@
 /* the link out to the project's Devpost page: a black plate screwed onto the bottom of the label, in the mono face */
 .hk .sled-label { display: flex; flex-direction: column; }
 .hk .sled-label p { margin-bottom: 1.1rem; }
-.hk .sled-link {
-	align-self: stretch; margin-top: auto; display: flex; align-items: center; justify-content: center; gap: .6em;
-	padding: .85rem .75rem .8rem; font: 400 16px/1.2 var(--hero-mono); white-space: nowrap; color: #f6e8cd; text-decoration: none;
-	background: #141413; border: 1px solid #000; border-radius: 4px;
-	box-shadow: inset 0 1px 0 #ffffff26, 0 2px 3px #0008;
-}
-.hk .sled-link svg { flex: none; }
-.hk .sled-link:hover { color: var(--marigold); }
-.hk .sled-link:active { transform: translateY(1px); }
-.hk .sled-link:focus-visible { outline: 3px solid var(--blue, #2338e5); outline-offset: 3px; }
+.hk .sled-label .btn { align-self: flex-start; margin-top: auto; }
+.hk .sled-label .btn:focus-visible { outline-color: var(--blue); }
 .hk .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .hk .sled-sata { align-self: flex-end; width: 58%; height: auto; margin: -1px 18px 0 0; }
 .hk .recap-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-top: 3rem; margin-bottom: clamp(2.5rem, 6vw, 5rem); }
@@ -833,8 +796,7 @@
    corner and gold contact pins along the bottom split by the key. It reads as an expansion card by its I/O bracket
    (gpu/bracket-cover.svg, in the CPU cover's charcoal finish) down the left end and a silkscreened label. The logos sit
    in white windows set down into the plate, three across. */
-.hk .sponsors .section-head .port-link { margin-top: clamp(1.25rem, 2.4vw, 1.75rem); }
-@media (max-width: 480px) { .hk .sponsors .section-head .port-link { padding-inline: 1rem; white-space: nowrap; } }
+.hk .sponsors .section-head .btn { margin-top: clamp(1.25rem, 2.4vw, 1.75rem); }
 .hk .xcards { display: grid; gap: clamp(2.5rem, 5vw, 3.75rem); margin-top: clamp(2.5rem, 5vw, 3.5rem); }
 .hk .xcard { --bracket: clamp(30px, 4vw, 54px); --shell: #29435c; position: relative; padding-left: calc(var(--bracket) - 6px); filter: drop-shadow(0 12px 18px #000a); }
 .hk .xcard .xcard-bracket { position: absolute; z-index: 1; left: 0; top: -18px; width: var(--bracket); height: calc(100% + 18px); max-width: none; object-fit: cover; object-position: top; filter: drop-shadow(4px 3px 6px #000b); user-select: none; }
@@ -1061,7 +1023,7 @@
 	.hk .logic-copy { margin-top: .8rem; font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-	.hk .port-link, .hk .sponsor { transition: none; }
+	.hk .sponsor { transition: none; }
 	.hk .ram.is-seated .rgb i { animation: none; }
 	.hk .switch i, .hk .bay-drawer, .hk .bay-face[aria-expanded="true"] + .bay-tray .bay-drawer, .hk .bay-card { transition: none !important; }
 	.hk .about.cpu-lit .cpu-glow { animation: none; }

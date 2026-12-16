@@ -1,5 +1,6 @@
 import { getImageProps } from "next/image";
 import { ScrollCue } from "./ScrollCue";
+import { Button } from "@/components/ui/Button";
 import { clubLinks } from "@/data/links";
 
 // A still of the scene's opening frame (one for wide screens, one for tall ones), shown from the first paint until the
@@ -38,11 +39,7 @@ export function HackathonStage() {
             AI Hackathon
           </h1>
           <details className="apply">
-            <summary className="command" aria-label="Apply now">
-              <span className="command-line" aria-hidden="true">
-                <span className="prompt">&gt;</span> apply
-              </span>
-            </summary>
+            <Button variant="yellow" as="summary">Apply</Button>
             <div className="apply-status">
               <p className="apply-status-title">Applications coming soon.</p>
               <p>Join the <a href={clubLinks.discord}>club’s Discord</a> to hear when they open.</p>

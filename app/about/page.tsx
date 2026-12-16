@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Clawd } from "@/components/Clawd";
-import { DiscordIcon } from "@/components/icons";
+import { Button } from "@/components/ui/Button";
 import { clubLinks } from "@/data/links";
 import s from "./about.module.css";
 
@@ -67,9 +67,9 @@ export default function AboutPage() {
             year we hold demo days where members show their work to the club
             and our partners.
           </p>
-          <Link className="btn btn-outline btn-sm" href="/projects">
+          <Button as={Link} variant="muted" size="small" href="/projects">
             See the projects
-          </Link>
+          </Button>
         </div>
       </section>
 
@@ -120,23 +120,22 @@ export default function AboutPage() {
             </p>
           </div>
           <div className="actions">
-            <a
-              className="btn"
+            <Button
+              variant="yellow"
               href={clubLinks.signup}
               target="_blank"
               rel="noopener noreferrer"
             >
               Open the membership form
-            </a>
-            <a
-              className="btn btn-outline"
+            </Button>
+            <Button
+              variant="muted"
               href={clubLinks.discord}
               target="_blank"
               rel="noopener noreferrer"
             >
-              <DiscordIcon />
               Join the Discord
-            </a>
+            </Button>
           </div>
         </div>
       </section>

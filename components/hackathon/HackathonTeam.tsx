@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { Button } from "@/components/ui/Button";
 
 // Team, the last section: on the plain charcoal, a centred heading, the four crew sprites stuck on below it like
 // die-cut stickers (a white edge, a small tilt each, lifting a little on hover), and the link to the team page under
@@ -19,7 +20,7 @@ export function HackathonTeam() {
             <li key={c} style={{ "--i": i } as CSSProperties}><canvas className="sprite" data-sprite={c} data-flat=""></canvas></li>
           ))}
         </ul>
-        <Link className="port-link" href="/people">Meet the team</Link>
+        <Button variant="yellow" as={Link} href="/people">Meet the team</Button>
       </div>
     </section>
   );

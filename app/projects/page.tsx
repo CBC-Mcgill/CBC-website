@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { GitHubIcon } from "@/components/icons";
 import { Leads } from "@/components/projects/Leads";
-import { LinkIcon, ProjectMedia } from "@/components/projects/ProjectCard";
+import { ProjectMedia } from "@/components/projects/ProjectCard";
+import { Button } from "@/components/ui/Button";
 import { clubLinks } from "@/data/links";
 import { projects } from "@/data/projects";
+import { projectLinkText } from "@/lib/projectLinkText";
 import s from "./projects.module.css";
 
 export const metadata: Metadata = {
@@ -52,26 +53,25 @@ export default function ProjectsPage() {
                 <Leads leads={project.leads} />
                 <div className="actions">
                   {project.url && (
-                    <a
-                      className="btn btn-sm"
+                    <Button
+                      size="small"
                       href={project.url}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      <LinkIcon href={project.url} />
-                      {project.urlLabel ?? "Open"}
-                    </a>
+                      {projectLinkText(project.urlLabel)}
+                    </Button>
                   )}
                   {project.github && (
-                    <a
-                      className="btn btn-outline btn-sm"
+                    <Button
+                      variant="muted"
+                      size="small"
                       href={project.github}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      <GitHubIcon />
                       GitHub
-                    </a>
+                    </Button>
                   )}
                 </div>
               </div>

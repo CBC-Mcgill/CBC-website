@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- layered SVG art positioned by CSS, not photos for next/image */
 import Image from "next/image";
+import { Button } from "@/components/ui/Button";
 import type { CSSProperties } from "react";
 
 // Sponsors: three expansion cards, one per kind of sponsor, each plugged into the board like a RAM stick but a
@@ -50,7 +51,7 @@ export function HackathonSponsors() {
           <h2 id="sponsors-title">Sponsors</h2>
           <p>These organizations backed the 2026 hackathon. Sponsors for 2027 haven’t been announced.</p>
           {/* the sponsorship package is public/sponsors.html, served at /sponsors (next.config.ts) */}
-          <a className="port-link" href="/sponsors">Sponsorship package</a>
+          <Button variant="yellow" href="/sponsors">Sponsorship package</Button>
         </div>
         <div className="xcards">
           {GROUPS.map((g, i) => (

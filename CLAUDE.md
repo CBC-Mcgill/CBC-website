@@ -20,10 +20,10 @@ No gradients, glass, glows, or decorative art.
 | Token | Value | Use |
 |---|---|---|
 | `--white` | `#ffffff` | Page background. Never cream or off-white. |
-| `--black` | `#000000` | Headings, primary buttons, the black band, footer rule. |
-| `--blue` | `#2338e5` | Brand colour: the blue band, hover states, focus ring, links on hover. |
+| `--black` | `#000000` | Headings, default buttons, the black band, footer rule. |
+| `--blue` | `#2338e5` | Brand colour: the blue band, link hover states, focus ring, links on hover. |
 | `--blue-deep` | `#1626b4` | Text on `--ice`. |
-| `--marigold` | `#ffc928` | The energy colour: masking tape, the Live chip and stickers, selection, hover on dark bands, and at most one `.band-marigold` section per page. |
+| `--marigold` | `#ffc928` | The energy colour: yellow buttons, masking tape, the Live chip and stickers, selection, and at most one `.band-marigold` section per page. `--marigold-light` (`#ffd54f`) is the yellow button hover. |
 | `--claude` | `#d97757` | Claude orange, used only for Clawd the mascot (`components/Clawd.tsx`). Never for text, buttons or bands. |
 | `--ice` | `#eef0ff` | Tinted surface behind screenshots and the In progress chip. |
 | `--ink-2` / `--ink-3` | `#262626` / `#5c5c5c` | Body copy / secondary copy. |
@@ -48,7 +48,7 @@ Do not append arrows to link or button text.
 - Layout: `.container`, `.band`, `.band-blue`, `.band-black`, `.band-ice`, `.band-marigold`, `.section-head`, `.page-head`.
 - Workbench motifs: `.paper` (dot-grid engineering paper, hero only), `.tape` with `.tape-left` / `.tape-right` (a yellow masking-tape strip on a `position: relative` print), `.sticker` (a chip stuck on a frame corner). Every product screenshot is a taped-down print; portraits stay untaped.
 - Type: `.display`, `.lead`, `.muted`, `.small`.
-- Buttons: `.btn`, `.btn-outline`, `.btn-sm`, grouped in `.actions`. Dark bands restyle buttons automatically.
+- Buttons: every button, on every page including `/hackathon`, is `Button` (`components/ui/Button.tsx`): sans text, no icon, one set width (240px, or 150px with `size="small"`; change it in `.btn`), so keep labels short. Variants: `primary` (black, the default), `yellow` (the hackathon page and blue panels), `muted` (the second choice beside either; it adapts to dark and marigold bands). Never restyle it per page. Group them in `.actions`.
 - Chips: `.chip` with `.chip-live`, `.chip-building`, `.chip-muted`. Use `statusChipClass` and `statusLabel` from `data/projects.ts`.
 - Media: `.frame` wraps an image with the standard radius, border and ice background.
 
@@ -80,7 +80,7 @@ Check every route at 360px, 768px and 1440px after layout changes.
 
 ## Hackathon page (`/hackathon`)
 
-The one deliberately different page: a 3D desk scene that fills the screen under the header, then pixel-art sections. It reuses the site header, footer, fonts and `.btn`; everything else is its own.
+The one deliberately different page: a 3D desk scene that fills the screen under the header, then pixel-art sections. It reuses the site header, footer, fonts and `Button`; everything else is its own.
 
 - `app/hackathon/page.tsx` composes the page. Sections are components in `components/hackathon/` (`HackathonStage`, `HackathonAbout`, `HackathonTracks`, `HackathonRecap`, `HackathonSponsors`, `HackathonFaq`, `HackathonTeam`). The markup is server-rendered; the scene is drawn by plain scripts.
 - `components/hackathon/HackathonRuntime.tsx` is the only client component. It loads the scripts after mount and runs their cleanups on unmount, so client-side navigation in and out of the page works.

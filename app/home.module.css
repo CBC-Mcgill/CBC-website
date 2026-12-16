@@ -371,17 +371,6 @@
   height: auto;
 }
 
-.page .lightButton {
-  border-color: var(--white);
-  background: var(--white);
-  color: var(--black);
-}
-
-.page .lightButton:hover {
-  border-color: var(--marigold);
-  background: var(--marigold);
-}
-
 .hackathon :focus-visible,
 .idea :focus-visible {
   outline-color: var(--white);

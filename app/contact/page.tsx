@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { DiscordIcon, EmailIcon } from "@/components/icons";
+import { EmailIcon } from "@/components/icons";
+import { Button } from "@/components/ui/Button";
 import { clubLinks } from "@/data/links";
 import s from "./contact.module.css";
 
@@ -29,9 +30,9 @@ export default function ContactPage() {
             Fill in the membership form. It takes two minutes and puts you on
             the list.
           </p>
-          <a className="btn" href={clubLinks.signup} {...external}>
+          <Button href={clubLinks.signup} {...external}>
             Open the membership form
-          </a>
+          </Button>
         </section>
         <section className={s.block} aria-labelledby="discord">
           <h2 id="discord" className={s.title}>
@@ -41,10 +42,9 @@ export default function ContactPage() {
             That makes you a member. Workshops get announced there, build
             teams form and Job Bot posts internships.
           </p>
-          <a className="btn btn-outline" href={clubLinks.discord} {...external}>
-            <DiscordIcon />
+          <Button variant="muted" href={clubLinks.discord} {...external}>
             Join the Discord
-          </a>
+          </Button>
         </section>
       </div>
 

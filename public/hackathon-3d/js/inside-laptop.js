@@ -262,7 +262,7 @@ export function paintLaptop(canvas, section) {
 	const origin = canvas.getBoundingClientRect();
 	const top = (selector) => section.querySelector(selector).getBoundingClientRect();
 	const headTop = top(".section-head").top - origin.top;
-	const buttonBottom = top(".port-link").bottom - origin.top;
+	const buttonBottom = top(".btn").bottom - origin.top;
 
 	const narrow = W < 760;
 	const inset = narrow ? 18 : Math.max(56, (W - 1320) / 2);

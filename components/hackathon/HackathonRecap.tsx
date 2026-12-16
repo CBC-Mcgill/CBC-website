@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- layered SVG art positioned by CSS, not photos for next/image */
 import Image from "next/image";
+import { Button } from "@/components/ui/Button";
 
 // Last year: the storage. The section's ground is a rusty drive cage wall (public/hackathon-3d/assets/drive/cage.svg);
 // two counters sit beside the intro, the photos are the label on an M.2 SSD (gold edge fingers at one end, the screw
@@ -78,10 +79,9 @@ export function HackathonRecap() {
               <div className="sled-body">
                 <div className="sled-label">
                   <h4>{p.name}</h4><p>{p.line}</p>
-                  <a className="sled-link" href={p.href} target="_blank" rel="noopener noreferrer">
-                    View on Devpost<span className="sr-only"> (opens in a new tab)</span>
-                    <svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12"><path d="M4 1.5h6.5V8M10.5 1.5 2 10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" /></svg>
-                  </a>
+                  <Button href={p.href} target="_blank" rel="noopener noreferrer" aria-label={`View on Devpost: ${p.name} (opens in a new tab)`}>
+                    View on Devpost
+                  </Button>
                 </div>
               </div>
               <img className="sled-sata" src={`${ART}/sata.svg`} alt="" aria-hidden="true" />
@@ -89,7 +89,7 @@ export function HackathonRecap() {
           ))}
         </ul>
         <div className="recap-links">
-          <a className="port-link" href="https://cbc-mcgill.devpost.com/project-gallery">Explore the projects on Devpost</a>
+          <Button variant="yellow" href="https://cbc-mcgill.devpost.com/project-gallery">Explore on Devpost</Button>
         </div>
       </div>
     </section>

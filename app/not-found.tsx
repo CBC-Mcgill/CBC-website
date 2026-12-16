@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Clawd } from "@/components/Clawd";
+import { Button } from "@/components/ui/Button";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -17,12 +18,12 @@ export default function NotFound() {
           one click away.
         </p>
         <div className="actions">
-          <Link className="btn" href="/">
+          <Button as={Link} href="/">
             Back to the home page
-          </Link>
-          <Link className="btn btn-outline" href="/projects">
+          </Button>
+          <Button as={Link} variant="muted" href="/projects">
             See the projects
-          </Link>
+          </Button>
         </div>
       </div>
     </section>

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { Button } from "@/components/ui/Button";
 import s from "./gallery.module.css";
 
 export type GalleryPhoto = {
@@ -103,15 +104,18 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
           }
         }}
       >
-        <button
+        <Button
+          as="button"
           type="button"
-          className={`btn btn-sm ${s.close}`}
+          variant="muted"
+          size="small"
+          className={s.close}
           onClick={close}
           autoFocus
           aria-label="Close photo viewer"
         >
           Close
-        </button>
+        </Button>
         <div
           className={s.stage}
           onClick={(e) => {
@@ -130,28 +134,32 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
           )}
         </div>
         <div className={s.controls}>
-          <button
+          <Button
+            as="button"
             type="button"
-            className="btn btn-outline btn-sm"
+            variant="muted"
+            size="small"
             onClick={() => move(-1)}
             aria-label="Previous photo"
           >
             Previous
-          </button>
+          </Button>
           <p className={`small ${s.caption}`} aria-live="polite">
             {current?.alt}{" "}
             <span>
               {(index ?? 0) + 1} of {photos.length}
             </span>
           </p>
-          <button
+          <Button
+            as="button"
             type="button"
-            className="btn btn-outline btn-sm"
+            variant="muted"
+            size="small"
             onClick={() => move(1)}
             aria-label="Next photo"
           >
             Next
-          </button>
+          </Button>
         </div>
       </dialog>
     </section>

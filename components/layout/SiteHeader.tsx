@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, type CSSProperties } from "react";
+import { Button } from "@/components/ui/Button";
 import { clubLinks } from "@/data/links";
 
 const links = [
@@ -55,15 +56,15 @@ export function SiteHeader() {
           {label}
         </Link>
       ))}
-      <a
-        className="btn btn-sm"
+      <Button
+        size="small"
         href={clubLinks.signup}
         target="_blank"
         rel="noopener noreferrer"
         style={{ "--i": links.length } as CSSProperties}
       >
         Join the club
-      </a>
+      </Button>
     </>
   );
 

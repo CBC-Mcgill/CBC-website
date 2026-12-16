@@ -1,9 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BuildTeamArt, DemoDayArt, IdeaArt, WorkshopArt } from "@/components/home/ClubArt";
+import { Button } from "@/components/ui/Button";
 import { clubLinks } from "@/data/links";
 import { leadership } from "@/data/people";
 import { projects } from "@/data/projects";
+import { projectLinkText } from "@/lib/projectLinkText";
 import s from "./home.module.css";
 
 const formats = [
@@ -37,9 +39,6 @@ const stats = [
 ];
 
 const external = { target: "_blank", rel: "noopener noreferrer" };
-
-/** Bare web addresses are too long for a card, so those links read "Open it". */
-const linkText = (label?: string) => (label && !label.includes(".") ? label : "Open it");
 
 const initials = (name: string) =>
   name
@@ -75,9 +74,9 @@ export default function HomePage() {
               Free to join. Members get Claude Pro and API credits.
             </span>
           </p>
-          <a className="btn" href={clubLinks.signup} {...external}>
+          <Button href={clubLinks.signup} {...external}>
             Join the club
-          </a>
+          </Button>
         </div>
       </section>
 
@@ -155,7 +154,7 @@ export default function HomePage() {
               </p>
               {project.url && (
                 <a className={s.textLink} href={project.url} {...external}>
-                  {linkText(project.urlLabel)}
+                  {projectLinkText(project.urlLabel)}
                 </a>
               )}
             </li>
@@ -240,9 +239,9 @@ export default function HomePage() {
               in Discord.
             </p>
             <div className={s.links}>
-              <a className={`btn ${s.lightButton}`} href={clubLinks.signup} {...external}>
+              <Button variant="yellow" href={clubLinks.signup} {...external}>
                 Join the club
-              </a>
+              </Button>
               <a className={s.textLink} href={clubLinks.discord} {...external}>
                 Say hi in Discord
               </a>

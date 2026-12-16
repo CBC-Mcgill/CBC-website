@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { PhotoGallery, type GalleryPhoto } from "@/components/hackathon-gallery/PhotoGallery";
+import { Button } from "@/components/ui/Button";
 import { hackathonTracks } from "@/data/hackathonTracks";
 import { clubLinks } from "@/data/links";
 import s from "./hackathon.module.css";
@@ -223,12 +224,12 @@ export default function HackathonPage() {
             people who ship. Students who join the club hear about it first.
           </p>
           <div className="actions">
-            <a className="btn" href="/sponsors">
-              Read the sponsorship package
-            </a>
-            <a className="btn btn-outline" href={clubLinks.signup} target="_blank" rel="noopener noreferrer">
+            <Button href="/sponsors">
+              Sponsorship package
+            </Button>
+            <Button variant="muted" href={clubLinks.signup} target="_blank" rel="noopener noreferrer">
               Join the club
-            </a>
+            </Button>
           </div>
         </div>
       </section>
