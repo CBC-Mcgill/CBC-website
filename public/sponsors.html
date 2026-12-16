@@ -9,7 +9,7 @@
 <style>
   :root{
     --surface:#ffffff; --text:#141413; --muted:#626260; --border:rgba(20,20,19,.14); --rule:#b0aea5;
-    --light:#e8e6dc; --orange:#d97757; --blue:#6a9bcc; --green:#788c5d;
+    --light:#e8e6dc; --orange:#d97757; --orange-ink:#b4532a; --blue:#6a9bcc; --green:#788c5d;
     --orange-tint:rgba(217,119,87,.13); --blue-tint:rgba(106,155,204,.16); --green-tint:rgba(120,140,93,.16);
     --soft:rgba(232,230,220,.72);
     --backdrop:#dedcd3;
@@ -31,11 +31,10 @@
   .deco{position:absolute;z-index:-1;pointer-events:none}
   .spark{background:url(/assets/ui/claude_spark.png) center/contain no-repeat}
   .deco path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-  h1,h2,h3,h4,.ui{font-family:Poppins,Arial,sans-serif}
+  h1,h2,h3,.ui{font-family:Poppins,Arial,sans-serif}
   h1{font-size:56px;font-weight:600;line-height:60px;letter-spacing:-.02em;margin:0}
   h2{font-size:40px;font-weight:600;line-height:46px;letter-spacing:-.01em;margin:0}
   h3{font-size:24px;font-weight:600;line-height:30px;margin:0}
-  h4{font-size:18px;font-weight:600;line-height:24px;margin:0}
   .overline{font-family:Poppins,Arial,sans-serif;font-size:12px;font-weight:600;line-height:16px;
             letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
   p{margin:0;font-size:16px;line-height:28px}
@@ -57,6 +56,7 @@
   hr{border:none;border-top:1px solid var(--rule);margin:0}
 
   .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+  .card h3{font-size:18px;line-height:24px}
   .card p{color:var(--muted)}
   .photo{flex:1;height:108px;border-radius:12px;overflow:hidden;background:var(--light)}
   .photo img{width:100%;height:100%;object-fit:cover;display:block}
@@ -106,7 +106,7 @@
   .co-tile img{max-width:100%;max-height:100%;object-fit:contain;display:block}
   .co-name{font-family:Poppins,Arial,sans-serif;font-size:16px;font-weight:600;line-height:22px;text-align:center}
   .co-tag{font-family:Poppins,Arial,sans-serif;font-size:12.5px;line-height:17px;color:var(--muted);text-align:center}
-  .co-note{font-size:11px;line-height:15px;color:var(--orange);text-align:center;white-space:nowrap}
+  .co-note{font-size:12px;line-height:16px;color:var(--orange-ink);text-align:center;white-space:nowrap}
   .pgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:70px;gap:10px}
   .ptile{display:flex;align-items:center;justify-content:center;padding:4px 14px;min-height:0}
   .ptile img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
@@ -198,7 +198,7 @@
     <span class="row" style="align-items:center;gap:8px"><img src="/assets/partners/project_atlas_mark.png" alt="" style="height:30px"><span class="ui" style="font-size:15px;font-weight:600;line-height:20px">Project Atlas</span></span>
   </div>
   <p class="caption" style="position:relative;margin-top:18px"><a href="https://www.claudebuildersmcgill.ca/">Claude Builder Club</a> is a student-run club in the McGill community.</p>
-  <p class="caption" style="position:relative;margin-top:6px;font-size:9px;line-height:12px;white-space:nowrap">Not officially affiliated with McGill University.</p>
+  <p class="caption" style="position:relative;margin-top:6px;font-size:11px;line-height:14px;white-space:nowrap">Not officially affiliated with McGill University.</p>
 </div></div>
 
 <!-- 1: THE EVENT -->
@@ -251,19 +251,19 @@
     </div>
     <div class="cards">
       <div class="card">
-        <h4>Brand visibility where it compounds</h4>
+        <h3>Brand visibility where it compounds</h3>
         <p class="sm">Your name in front of builders at the moment they choose what to build with, and it follows them into internships, first jobs and their own companies.</p>
       </div>
       <div class="card">
-        <h4>Product showcase and real feedback</h4>
+        <h3>Product showcase and real feedback</h3>
         <p class="sm">Put your API and product in the hands of 400+ people working against a deadline. You learn more about your developer experience in a weekend than in a quarter of surveys.</p>
       </div>
       <div class="card">
-        <h4>Access to top talent</h4>
+        <h3>Access to top talent</h3>
         <p class="sm">Resume access, a booth, and a day with 150+ selected engineers. Brim Financial hired two interns from our 2026 hackathon, one of them its sub-challenge winner.</p>
       </div>
       <div class="card">
-        <h4>First look at what's next</h4>
+        <h3>First look at what's next</h3>
         <p class="sm">Montréal is a leading hub for AI research. As its only Anthropic-backed Claude AI hackathon, we give you first pick of the city&rsquo;s builders.</p>
       </div>
     </div>
