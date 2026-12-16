@@ -1,252 +1,459 @@
-/* Hero */
-.heroClawd {
-  margin-right: var(--s-2);
-  vertical-align: -4px;
+/*
+  Home page. Every block uses the same three text roles:
+  --text (primary), --text-subtle and --text-muted. Coloured panels retint all three.
+*/
+.page {
+  --text: var(--black);
+  --text-subtle: #454545;
+  --text-muted: #707070;
+  --panel-radius: 14px;
+
+  color: var(--text-subtle);
 }
 
-.hero {
-  position: relative;
-  overflow-x: clip;
-  padding-block: clamp(40px, 5vw, 72px) var(--section-y);
+.page h1,
+.page h2,
+.page h3 {
+  color: var(--text);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 
-/* Fade the dot grid into the white page below */
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 120px;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--white));
-  pointer-events: none;
-}
-
-.heroGrid {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  gap: var(--s-7);
-  align-items: center;
-}
-
-.heroText {
-  container-type: inline-size;
-  display: grid;
-  justify-items: start;
-  gap: var(--s-5);
-}
-
-/* The headline spans the full hero width at the shared h1 size, on two lines:
-   "Build <rolling word>" then "people actually use." The first line never wraps,
-   so the rolling word always ends it; the second wraps only on the narrowest phones. */
-.heroTitle {
-  grid-column: 1 / -1;
-  /* Sit as close to the lead as before, not a full grid gap away */
-  margin-bottom: calc(var(--s-5) - var(--s-7));
-}
-
-.heroLine {
-  display: block;
-}
-
-.heroLine:first-child {
-  white-space: nowrap;
-}
-
-.heroText :global(.actions) {
-  margin-top: var(--s-2);
-}
-
-@media (min-width: 900px) {
-  .heroGrid {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--s-8);
-  }
-
-  .heroTitle {
-    margin-bottom: calc(var(--s-5) - var(--s-8));
-  }
-
-  /* With the headline above, start the lead right under it instead of centring it on the bench */
-  .heroText {
-    align-self: start;
-  }
-}
-
-/* How the club works */
-.bandTitle {
-  margin-bottom: clamp(32px, 4vw, 56px);
-}
-
-.columns {
-  display: grid;
-  gap: var(--s-6) var(--s-7);
-}
-
-.column {
-  display: grid;
-  align-content: start;
-  gap: var(--s-3);
-  padding-top: var(--s-5);
-  border-top: 1px solid rgba(0, 0, 0, 0.25);
-}
-
-@media (min-width: 800px) {
-  .columns {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* Section head aside: intro plus a small button */
-.headAside {
-  display: grid;
-  justify-items: start;
-  gap: var(--s-4);
-}
-
-/* Built here */
-.feature {
-  display: grid;
-  gap: var(--s-6) var(--s-7);
-  align-items: center;
-  padding-bottom: clamp(48px, 6vw, 80px);
-  margin-bottom: clamp(48px, 6vw, 80px);
-  border-bottom: 1px solid var(--line);
-}
-
-.featureText {
-  display: grid;
-  justify-items: start;
-  gap: var(--s-4);
-}
-
-.featureText h3 {
-  font-size: var(--text-h2);
+.page h2 {
+  font-size: clamp(2rem, 3.8vw, 3.25rem);
   line-height: 1.05;
 }
 
-.featureText :global(.actions) {
-  margin-top: var(--s-2);
+.page h3 {
+  font-size: 1.75rem;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
 }
 
-@media (min-width: 900px) {
-  .feature {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  }
-}
-
-.cards {
-  display: grid;
-  gap: var(--s-7) var(--s-6);
-}
-
-@media (min-width: 640px) {
-  .cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1000px) {
-  .cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* Hackathon */
-.hackathon {
-  display: grid;
-  gap: var(--s-7);
-  align-items: start;
-}
-
-.hackathonText {
-  display: grid;
-  justify-items: start;
-  gap: var(--s-5);
-}
-
-.hackathonText :global(.actions) {
-  margin-top: var(--s-2);
-}
-
-.stats {
-  display: grid;
-  gap: var(--s-4);
-  margin: 0;
-}
-
-.stats > div {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: var(--s-1);
-  padding-top: var(--s-4);
-  border-top: 1px solid rgba(255, 255, 255, 0.22);
-}
-
-.stats dd {
-  margin: 0;
-  color: var(--white);
-  font-size: var(--text-h2);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.025em;
-  font-variant-numeric: tabular-nums;
-}
-
-.strip {
-  margin-top: clamp(48px, 6vw, 80px);
-}
-
-@media (min-width: 900px) {
-  .hackathon {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-    gap: var(--s-9);
-  }
-
-  .stats {
-    gap: var(--s-5);
-  }
-}
-
-.people {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
-  gap: var(--s-6) var(--s-4);
-  margin: 0;
+.page ul {
   padding: 0;
   list-style: none;
 }
 
-.portrait {
+.page .muted {
+  color: var(--text-muted);
+}
+
+.blue {
+  --panel: var(--blue);
+  --text: var(--white);
+  --text-subtle: #e3e7ff;
+  --text-muted: #b9c2ff;
+}
+
+.yellow {
+  --panel: var(--marigold);
+  --text: var(--black);
+  --text-subtle: #433200;
+  --text-muted: #6b5100;
+}
+
+.pale {
+  --panel: #dde1ff;
+  --text: #0e1866;
+  --text-subtle: #2b3682;
+  --text-muted: #4d58a3;
+}
+
+.section {
+  padding-block: clamp(72px, 8.5vw, 128px);
+}
+
+.section + .section {
+  padding-top: 0;
+}
+
+.sectionTitle {
+  margin-bottom: 36px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-5);
+  margin-bottom: 36px;
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-5);
+}
+
+/* Hero */
+.heroPhoto {
+  width: 100%;
+  height: clamp(220px, min(45svh, 60vw), 620px);
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+
+.hero {
+  padding-top: clamp(32px, 4vw, 56px);
+}
+
+.page .hero h1 {
+  font-size: clamp(2.75rem, 7.1vw, 5.625rem);
+  font-weight: var(--title-weight);
+  letter-spacing: var(--title-tracking);
+  line-height: 1;
+}
+
+.hero h1 span {
+  display: block;
+  color: var(--blue);
+}
+
+.heroText {
+  max-width: 35em;
+  margin: 20px 0 28px;
+  font-size: clamp(1.125rem, 1.5vw, 1.3125rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* What the club does */
+.panels,
+.cards {
+  display: grid;
+  gap: 20px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--panel-radius);
+  background: var(--panel);
+  color: var(--text-subtle);
+}
+
+.panel > div {
+  padding: 28px 28px 8px;
+}
+
+.panel h3 {
+  margin-bottom: var(--s-3);
+}
+
+.panel svg {
+  width: 100%;
+  height: auto;
+}
+
+.panel svg > rect:first-child {
+  fill: var(--panel);
+}
+
+/* Built by members */
+.feature {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--panel-radius);
+  background: var(--panel);
+  color: var(--text-subtle);
+}
+
+.feature > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 28px 24px 12px;
+}
+
+.page .feature h3 {
+  margin-bottom: var(--s-4);
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  letter-spacing: -0.04em;
+}
+
+.feature img {
+  width: calc(100% - 24px);
+  margin-left: 24px;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px 0 0 0;
+  object-fit: cover;
+  object-position: 0 0;
+}
+
+.cards {
+  row-gap: 36px;
+  margin-top: 20px;
+}
+
+.cards li {
+  min-width: 0;
+}
+
+.cardMedia {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 18px;
+  overflow: hidden;
+  border-radius: var(--panel-radius);
+  background: var(--marigold);
+}
+
+.cardMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cardMedia span {
+  color: var(--black);
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+
+.page .cards h3 {
+  margin-bottom: 6px;
+  font-size: 1.5rem;
+}
+
+/* Hackathon */
+.hackathon {
+  --text: var(--white);
+  --text-subtle: #d0d0d0;
+  --text-muted: #979797;
+
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--panel-radius);
+  background: var(--black);
+  color: var(--text-subtle);
+}
+
+.hackathon > div {
+  min-width: 0;
+  padding: 28px 24px;
+}
+
+.hackathon p {
+  margin: 18px 0 8px;
+}
+
+.hackathon img {
+  order: -1;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.hackathon dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 36px;
+  margin-top: clamp(40px, 5vw, 80px);
+}
+
+.hackathon dl div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  max-width: 10.5em;
+}
+
+.hackathon dd {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(2.125rem, 3.4vw, 2.875rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.hackathon dt {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+/* Team */
+.people {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px var(--s-4);
+}
+
+.people img,
+.initials {
+  width: 100%;
   aspect-ratio: 1;
   margin-bottom: var(--s-3);
+  border-radius: var(--r-lg);
+  object-fit: cover;
 }
 
 .initials {
   display: grid;
   place-items: center;
-  height: 100%;
+  background: var(--ice);
   color: var(--blue-deep);
-  font-size: var(--text-h3);
-  font-weight: 700;
+  font-size: 1.5rem;
 }
 
-.personName {
-  font-size: var(--text-body);
+.page .people h3 {
+  font-size: 0.9375rem;
   font-weight: 600;
-  letter-spacing: -0.005em;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+.people p {
+  font-size: 0.875rem;
+  line-height: 1.35;
 }
 
 /* Join */
-.join {
+.ideaSection {
+  padding-bottom: clamp(72px, 8.5vw, 128px);
+}
+
+.idea {
   display: grid;
-  justify-items: start;
+  align-items: center;
   gap: var(--s-5);
+  padding: 32px 24px 16px;
+  border-radius: var(--panel-radius);
+  background: var(--panel);
+  color: var(--text-subtle);
 }
 
-.join h2 {
-  max-width: 18ch;
+.idea > * {
+  min-width: 0;
 }
 
-.join :global(.actions) {
-  margin-top: var(--s-2);
+.page .idea h2 {
+  font-size: clamp(2.375rem, 5.2vw, 4.5rem);
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.idea h2 span {
+  display: block;
+  color: var(--text-muted);
+}
+
+.idea p {
+  max-width: 28em;
+  margin: 20px 0 28px;
+  font-size: 1.1875rem;
+}
+
+.idea svg {
+  width: 100%;
+  height: auto;
+}
+
+.page .lightButton {
+  border-color: var(--white);
+  background: var(--white);
+  color: var(--black);
+}
+
+.page .lightButton:hover {
+  border-color: var(--marigold);
+  background: var(--marigold);
+}
+
+.hackathon :focus-visible,
+.idea :focus-visible {
+  outline-color: var(--white);
+}
+
+@media (min-width: 720px) {
+  .page .hero h1 {
+    font-size: min(6.4vw, 5.625rem);
+    white-space: nowrap;
+  }
+
+  .hero h1 span {
+    display: inline;
+  }
+
+  .panels,
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .feature {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: var(--s-5);
+  }
+
+  .feature > div {
+    padding: 36px 0 28px 36px;
+  }
+
+  .feature .textLink {
+    margin-top: auto;
+  }
+
+  .feature img {
+    width: 100%;
+    height: 100%;
+    min-height: 380px;
+    margin: 36px 0 0;
+    aspect-ratio: auto;
+  }
+
+  .hackathon {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hackathon > div {
+    padding: 40px 36px 36px;
+  }
+
+  .hackathon img {
+    order: 0;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .people {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .idea {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    padding: 40px 36px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .people {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .people img,
+  .initials {
+    aspect-ratio: 4 / 5;
+  }
 }
