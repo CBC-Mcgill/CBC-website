@@ -53,17 +53,8 @@ export default function HomePage() {
 
   return (
     <div className={s.page}>
-      <section>
-        <Image
-          className={s.heroPhoto}
-          src="/assets/hackathon_26_photos/2U3A6039.jpg"
-          alt="The full room at the 2026 Claude Builders Hackathon"
-          width={5878}
-          height={3919}
-          sizes="100vw"
-          preload
-        />
-        <div className={`container ${s.hero}`}>
+      <section className={s.hero}>
+        <div className={`container ${s.heroCopy}`}>
           <h1>
             Build things <span>people actually use.</span>
           </h1>
@@ -78,6 +69,15 @@ export default function HomePage() {
             Join the club
           </Button>
         </div>
+        <Image
+          className={s.heroPhoto}
+          src="/assets/hackathon_26_photos/2U3A6039.jpg"
+          alt="The full room at the 2026 Claude Builders Hackathon"
+          width={5878}
+          height={3919}
+          sizes="100vw"
+          preload
+        />
       </section>
 
       <section className={`container ${s.section}`}>

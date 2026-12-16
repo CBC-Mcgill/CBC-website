@@ -48,8 +48,9 @@
 
 /* the event name, date and apply command sit centred at the top of the scene and fade out as the camera moves in (--scene-labels) */
 .hk .hero-copy { position: relative; z-index: 2; width: min(100% - 2.5rem, 48rem); margin: 0 auto; padding-top: max(1.5rem, 9svh); text-align: center; color: #fff; opacity: var(--scene-labels, 1); }
-.hk .event-date { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .65rem; margin: 0 0 .85rem; font: 400 16.5px/1.4 var(--hero-mono); text-shadow: 0 1px 2px #1a0806, 0 0 10px #1a0806; }
-.hk .event-date > span { width: .29rem; height: .29rem; background: var(--amber); }
+.hk .event-date { margin: 1.1rem 0 0; font-size: clamp(1.0625rem, 1.4vw, 1.25rem); line-height: 1.5; text-wrap: balance; text-shadow: 0 1px 2px #1a0806, 0 0 10px #1a0806; }
+.hk .event-date > span { color: #d3cabd; }
+@media (max-width: 1000px) { .hk .event-date > span { display: block; } }
 .hk .hero-copy h1 { margin: 0; color: #fff; font-family: var(--hero-sans); font-weight: var(--title-weight); font-size: clamp(2.75rem, min(6vw, 8svh), 5.5rem); line-height: var(--title-leading); letter-spacing: var(--title-tracking); text-wrap: balance; text-shadow: 0 2px 24px #23100d88; }
 /* Apply: the shared button (ui/Button.tsx) as a disclosure. Pressing it opens the reply as its own panel just under it, wider than the
    button and centred on it, so the button never changes size. */
@@ -88,14 +89,13 @@
 @media (max-width: 700px) {
 	.hk .hero-copy { padding-top: 1.75rem; }
 	.hk .hero-copy h1 { font-size: clamp(2.6rem, 11.5vw, 4.5rem); }
-	.hk .event-date { gap: .5rem; font-size: 14px; }
 	.hk .apply-status { padding: .9rem 1.1rem 1rem; font-size: 15px; }
 	.hk .apply-status .apply-status-title { font-size: 16.5px; }
 }
 @media (max-height: 630px) and (min-width: 701px) {
 	.hk .hero-copy { padding-top: .9rem; }
 	.hk .hero-copy h1 { font-size: min(7.5svh, 4.25rem); }
-	.hk .event-date { margin-bottom: .5rem; }
+	.hk .event-date { margin-top: .6rem; font-size: 1rem; }
 	.hk .apply { margin-top: .9rem; }
 }
 

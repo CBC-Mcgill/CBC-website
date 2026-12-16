@@ -100,20 +100,33 @@
   gap: var(--s-2) var(--s-5);
 }
 
-/* Hero */
-.heroPhoto {
-  width: 100%;
-  height: clamp(220px, min(45svh, 60vw), 620px);
-  object-fit: cover;
-  object-position: 50% 62%;
+/* Hero: centred copy, then the photo in a rounded frame that fills the rest of the first screen */
+.hero {
+  --frame-inset: 12px;
+
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--header-h));
+  padding-bottom: var(--frame-inset);
 }
 
-.hero {
-  padding-top: clamp(32px, 4vw, 56px);
+.heroCopy {
+  padding-block: clamp(32px, 6svh, 60px) clamp(32px, 5svh, 52px);
+  text-align: center;
+}
+
+.heroPhoto {
+  flex: 1 0 clamp(280px, 34vw, 520px);
+  width: calc(100% - 2 * var(--frame-inset));
+  height: 0;
+  margin-inline: auto;
+  border-radius: var(--panel-radius);
+  object-fit: cover;
+  object-position: 50% 60%;
 }
 
 .page .hero h1 {
-  font-size: clamp(2.75rem, 7.1vw, 5.625rem);
+  font-size: min(10vw, 4rem);
   font-weight: var(--title-weight);
   letter-spacing: var(--title-tracking);
   line-height: 1;
@@ -125,11 +138,15 @@
 }
 
 .heroText {
-  max-width: 35em;
-  margin: 20px 0 28px;
-  font-size: clamp(1.125rem, 1.5vw, 1.3125rem);
+  max-width: none;
+  margin: 18px 0 26px;
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
   line-height: 1.5;
-  text-wrap: pretty;
+  text-wrap: balance;
+}
+
+.heroText span {
+  display: block;
 }
 
 /* What the club does */
@@ -377,8 +394,12 @@
 }
 
 @media (min-width: 720px) {
+  .hero {
+    --frame-inset: 24px;
+  }
+
   .page .hero h1 {
-    font-size: min(6.4vw, 5.625rem);
+    font-size: min(6.4vw, 5rem);
     white-space: nowrap;
   }
 
@@ -444,5 +465,12 @@
   .people img,
   .initials {
     aspect-ratio: 4 / 5;
+  }
+}
+
+/* wide enough for the whole hero text on one line */
+@media (min-width: 1280px) {
+  .heroText span {
+    display: inline;
   }
 }

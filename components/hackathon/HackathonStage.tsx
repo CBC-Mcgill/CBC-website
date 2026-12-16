@@ -29,15 +29,14 @@ export function HackathonStage() {
         <canvas className="terminal-3d" aria-hidden="true"></canvas>
         <div className="screen-fill" aria-hidden="true"></div>
         <div className="hero-copy">
-          <p className="event-date">
-            <time dateTime="2027-04-07">April 7, 2027</time>
-            <span aria-hidden="true"></span>McGill University
-          </p>
           <h1 id="event-name">
             Claude Builders
             <br />
             AI Hackathon
           </h1>
+          <p className="event-date">
+            <time dateTime="2027-04-07">April 7, 2027</time> at McGill University. <span>One day to build with Claude.</span>
+          </p>
           <details className="apply">
             <Button variant="yellow" as="summary">Apply</Button>
             <div className="apply-status">
