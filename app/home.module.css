@@ -47,13 +47,6 @@
   --text-muted: #b9c2ff;
 }
 
-.yellow {
-  --panel: var(--marigold);
-  --text: var(--black);
-  --text-subtle: #433200;
-  --text-muted: #6b5100;
-}
-
 .pale {
   --panel: #dde1ff;
   --text: #0e1866;
@@ -149,41 +142,6 @@
   display: block;
 }
 
-/* What the club does */
-.panels,
-.cards {
-  display: grid;
-  gap: 20px;
-}
-
-.panel {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-width: 0;
-  overflow: hidden;
-  border-radius: var(--panel-radius);
-  background: var(--panel);
-  color: var(--text-subtle);
-}
-
-.panel > div {
-  padding: 28px 28px 8px;
-}
-
-.panel h3 {
-  margin-bottom: var(--s-3);
-}
-
-.panel svg {
-  width: 100%;
-  height: auto;
-}
-
-.panel svg > rect:first-child {
-  fill: var(--panel);
-}
-
 /* Built by members */
 .feature {
   display: grid;
@@ -217,7 +175,8 @@
 }
 
 .cards {
-  row-gap: 36px;
+  display: grid;
+  gap: 36px 20px;
   margin-top: 20px;
 }
 
@@ -407,7 +366,6 @@
     display: inline;
   }
 
-  .panels,
   .cards {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

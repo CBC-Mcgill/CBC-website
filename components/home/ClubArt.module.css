@@ -2,29 +2,14 @@
   animation: piece-float 4s ease-in-out infinite alternate;
 }
 
-.pieceLate {
-  animation-delay: -2s;
-}
-
-.cursor {
-  animation: cursor-blink 1.1s steps(2, jump-none) infinite;
-}
-
 @keyframes piece-float {
   to {
     transform: translateY(-8px);
   }
 }
 
-@keyframes cursor-blink {
-  to {
-    opacity: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .piece,
-  .cursor {
+  .piece {
     animation: none;
   }
 }

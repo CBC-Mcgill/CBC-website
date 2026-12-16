@@ -1,36 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BuildTeamArt, DemoDayArt, IdeaArt, WorkshopArt } from "@/components/home/ClubArt";
+import { IdeaArt } from "@/components/home/ClubArt";
+import { ClubCards } from "@/components/home/ClubCards";
 import { Button } from "@/components/ui/Button";
 import { clubLinks } from "@/data/links";
 import { leadership } from "@/data/people";
 import { projects } from "@/data/projects";
 import { projectLinkText } from "@/lib/projectLinkText";
 import s from "./home.module.css";
-
-const formats = [
-  {
-    title: "Workshops",
-    text: "Hands-on sessions on Claude Code, the Claude API and agent patterns.",
-    detail: "Bring a laptop, leave with something running.",
-    tone: s.blue,
-    Art: WorkshopArt,
-  },
-  {
-    title: "Build teams",
-    text: "Small teams ship a real tool for McGill students over the semester.",
-    detail: "Weekly check-ins and a demo at the end.",
-    tone: s.yellow,
-    Art: BuildTeamArt,
-  },
-  {
-    title: "Hackathon and demo days",
-    text: "The Claude Builders Hackathon every spring, plus demo days through the year.",
-    detail: "Members show what they made to the club and our partners.",
-    tone: s.pale,
-    Art: DemoDayArt,
-  },
-];
 
 const stats = [
   { value: "250+", label: "students hosted" },
@@ -82,19 +59,7 @@ export default function HomePage() {
 
       <section className={`container ${s.section}`}>
         <h2 className={s.sectionTitle}>What the club does</h2>
-        <ul className={s.panels}>
-          {formats.map(({ title, text, detail, tone, Art }) => (
-            <li key={title} className={`${s.panel} ${tone}`}>
-              <div>
-                <h3>{title}</h3>
-                <p>
-                  {text} <span className={s.muted}>{detail}</span>
-                </p>
-              </div>
-              <Art />
-            </li>
-          ))}
-        </ul>
+        <ClubCards />
       </section>
 
       <section className={`container ${s.section}`}>

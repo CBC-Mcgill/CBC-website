@@ -59,6 +59,7 @@ Use `next/image` for every raster image; `next.config.ts` allows `/assets/**`.
 ### Motion
 
 One orchestrated moment per page at most (the home hero prints settle in on load), plus motion that answers the visitor: dragging the prints on the home bench, hover feedback.
+The home page's "What the club does" cards (`components/home/ClubCards.tsx`) are worn metal plates in the hackathon page's style: gradients, wear and grain are allowed there. Each drawing loops while its card is pointed at, through `PlayOnHover`; every moving part shares the card's one loop and rests in its first frame.
 No scroll reveals, pointer tilt, marquees, countdowns, or ambient animation.
 `globals.css` already collapses all motion under `prefers-reduced-motion`.
 
