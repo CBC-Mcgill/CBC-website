@@ -1,5 +1,4 @@
 import { getImageProps } from "next/image";
-import { ScrollCue } from "./ScrollCue";
 import { Button } from "@/components/ui/Button";
 import { clubLinks } from "@/data/links";
 
@@ -8,7 +7,7 @@ import { clubLinks } from "@/data/links";
 function HeroStill() {
   // getImageProps does not preload, so ask for the still eagerly and ahead of everything else
   const common = { alt: "", sizes: "100vw", loading: "eager", fetchPriority: "high" } as const;
-  const wide = getImageProps({ ...common, src: "/hackathon-3d/assets/hero-room-still-landscape.jpg", width: 1268, height: 742 }).props;
+  const wide = getImageProps({ ...common, src: "/hackathon-3d/assets/hero-room-still-landscape-2.jpg", width: 1268, height: 742 }).props;
   const tall = getImageProps({ ...common, src: "/hackathon-3d/assets/hero-room-still-portrait.jpg", width: 692, height: 1363 }).props;
   return (
     <picture className="hero-still" aria-hidden="true">
@@ -35,7 +34,7 @@ export function HackathonStage() {
             AI Hackathon
           </h1>
           <p className="event-date">
-            <time dateTime="2027-04-07">April 7, 2027</time> at McGill University. <span>One day to build with Claude.</span>
+            <time dateTime="2027-04-07">April 7, 2027</time> at McGill University
           </p>
           <details className="apply">
             <Button variant="yellow" as="summary">Apply</Button>
@@ -45,7 +44,6 @@ export function HackathonStage() {
             </div>
           </details>
         </div>
-        <ScrollCue />
       </div>
     </div>
   );

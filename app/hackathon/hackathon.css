@@ -66,26 +66,7 @@
 .hk .apply-status a { color: #000; text-decoration: underline; text-underline-offset: 3px; }
 .hk .apply-status a:hover { color: var(--blue); }
 .hk .apply-status a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 2px; }
-/* the scroll cue (ScrollCue.tsx): a mouse whose wheel rolls down, bottom centre. It fades in only once the visitor
-   has been idle a moment, and out again with the headline as the camera moves in. */
-.hk .scroll-cue {
-	position: absolute; z-index: 2; left: 50%; bottom: max(1.25rem, 3svh); translate: -50% 0;
-	display: grid; place-items: center; width: 44px; height: 56px; border-radius: 22px;
-	color: var(--ink-2);
-	opacity: 0; transition: opacity .6s ease-out;
-}
-.hk .scroll-cue[data-idle="true"] { opacity: calc(var(--scene-labels, 1) * .85); }
-.hk .scroll-cue:focus-visible { opacity: 1; outline: 2px solid currentColor; outline-offset: 2px; }
-.hk .scroll-cue-mouse { position: relative; width: 24px; height: 38px; border: 2px solid currentColor; border-radius: 12px; }
-.hk .scroll-cue-wheel { position: absolute; left: 50%; top: 7px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: currentColor; animation: scroll-cue 1.6s cubic-bezier(.65, 0, .35, 1) infinite; }
-@keyframes scroll-cue {
-	0% { opacity: 0; transform: translateY(-3px); }
-	25% { opacity: 1; }
-	70% { opacity: 0; transform: translateY(9px); }
-	100% { opacity: 0; transform: translateY(9px); }
-}
-@media (prefers-reduced-motion: reduce) { .hk .scroll-cue-wheel { animation: none; } }
-.hk .stage[data-copy-hidden] :is(.scroll-cue, .hero-copy) { visibility: hidden; }
+.hk .stage[data-copy-hidden] .hero-copy { visibility: hidden; }
 @media (max-width: 700px) {
 	.hk .hero-copy { padding-top: 1.75rem; }
 	.hk .hero-copy h1 { font-size: clamp(2.6rem, 11.5vw, 4.5rem); }
@@ -100,7 +81,7 @@
 }
 
 /* the dither-fade transition (dive.js): journey length, and the About section overlapping the last screen */
-.hk.dive .journey { height: calc(var(--stage-h) + var(--dive-length, 228svh)); }
+.hk.dive .journey { height: calc(var(--stage-h) + var(--dive-length, 258svh)); }
 
 /* ---- style.css */
 
@@ -220,6 +201,11 @@
 		var(--h) left bottom / var(--mark) var(--stroke) no-repeat, var(--h) left bottom / var(--stroke) var(--mark) no-repeat,
 		var(--h) right bottom / var(--mark) var(--stroke) no-repeat, var(--h) right bottom / var(--stroke) var(--mark) no-repeat;
 }
+/* with the dive, the text pops in only once the processor has popped (inside-cpu.js sets .cpu-popped when the chip's
+   pop has played), and drops away quickly when the cover closes again */
+.hk.dive .about-text { opacity: 0; transform: translateY(20px) scale(.96); transition: opacity .2s ease-in, transform .2s ease-in; }
+.hk.dive .about.cpu-popped .about-text { opacity: 1; transform: none; transition: opacity .4s ease-out, transform .6s cubic-bezier(.34, 1.5, .64, 1); }
+@media (prefers-reduced-motion: reduce) { .hk.dive .about-text, .hk.dive .about.cpu-popped .about-text { transition: none; } }
 .hk .logic h2 { max-width: 15em; font-size: clamp(2rem, min(4.2vw, 6svh), 3.25rem); font-weight: 500; line-height: 1.05; color: #fff; }
 .hk .logic-copy { margin-top: var(--head-gap); max-width: 40rem; color: #d9d0c3; font-size: clamp(1rem, 1.4vw, 1.125rem); line-height: 1.6; text-wrap: pretty; }
 .hk .logic-copy strong { font-weight: 600; color: #fff; }
@@ -380,27 +366,16 @@
 }
 .hk .notice strong { font-weight: 700; }
 
-/* the Tracks heading is a chip on the board: a black epoxy package with a row of tinned legs along its top and
-   bottom edges, the DIP notch in its left end, a pin-1 dot, and its part number silkscreened in the corner */
+/* the Tracks heading is a chip on the board: one plain black epoxy package with sharp corners, sitting on the board
+   with a soft shadow under it, and its part number silkscreened in the corner */
 .hk .tracks .chip-head {
 	margin-block: 20px clamp(2.5rem, 6svh, 3.5rem);
 	background:
-		radial-gradient(circle at 0 50%, #0a0a0b 0 15px, #ffffff1a 15.5px, #0000 17px) left center / 18px 40px no-repeat,
-		radial-gradient(circle, #3a3a3e 0 4px, #0000 4.5px) left 26px top 18px / 9px 9px no-repeat,
 		radial-gradient(140% 120% at 15% 0, #ffffff0d, #0000 55%),
 		linear-gradient(#1f1f22, #141416 55%, #0e0e10);
-	border: 1px solid #000; border-radius: 7px;
-	box-shadow: inset 0 1px 0 #ffffff1f, inset 0 -2px 0 #0009, 0 0 0 1px #ffffff0a, 0 16px 30px #000b;
+	border: 1px solid #000; border-radius: 0;
+	box-shadow: inset 0 1px 0 #ffffff1f, inset 0 -2px 0 #0009, 0 0 0 1px #ffffff0a, 0 6px 12px #0009, 0 24px 48px #000c;
 }
-.hk .tracks .chip-head::before, .hk .tracks .chip-head::after {
-	content: ""; position: absolute; left: clamp(28px, 4vw, 56px); right: clamp(28px, 4vw, 56px); height: 16px; pointer-events: none;
-	background:
-		repeating-linear-gradient(90deg, #0000 0 14px, #00000059 14px 15px, #0000 15px 34px),
-		repeating-linear-gradient(90deg, #8d9196 0 2px, #e3e6ea 2px 6px, #b4b8bd 6px 11px, #6c7075 11px 14px, #0000 14px 34px);
-	filter: drop-shadow(0 3px 2px #0009);
-}
-.hk .tracks .chip-head::before { bottom: 100%; border-radius: 2px 2px 0 0; }
-.hk .tracks .chip-head::after { top: 100%; border-radius: 0 0 2px 2px; }
 .hk .tracks .silk { position: absolute; top: clamp(1rem, 2.4vw, 1.6rem); right: clamp(1.25rem, 3vw, 2.25rem); font: 400 11px/1.4 var(--hero-mono); color: #8f8f96; letter-spacing: .08em; opacity: .8; }
 @media (max-width: 480px) { .hk .tracks .silk { display: none; } }
 

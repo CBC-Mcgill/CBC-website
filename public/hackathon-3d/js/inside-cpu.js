@@ -41,6 +41,8 @@ export function createCpu(section) {
 		s.setProperty("--swing", easeInOut(clamp((v - 0.15) / 0.5)).toFixed(4));
 		s.setProperty("--reveal", popOut(clamp((v - 0.6) / 0.4)).toFixed(4));
 		section.classList.toggle("cpu-lit", v > 0.6);
+		// the About text pops in once the chip's own pop has played (hackathon.css)
+		section.classList.toggle("cpu-popped", v >= 0.97);
 	}
 
 	function step(now) {
