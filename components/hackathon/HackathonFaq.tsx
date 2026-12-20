@@ -14,7 +14,7 @@ export function HackathonFaq() {
       <div className="wide">
         <div className="psu">
           <div className="psu-top">
-            <img className="psu-inlet" src={`${ART}/inlet.svg`} alt="" aria-hidden="true" />
+            <img fetchPriority="low" className="psu-inlet" src={`${ART}/inlet.svg`} alt="" aria-hidden="true" />
             <div className="psu-vents">
               {/* the section title, spray-painted across the grill */}
               <h2 id="faq-title" className="spray">
@@ -46,7 +46,7 @@ export function HackathonFaq() {
                 </svg>
               </h2>
             </div>
-            <img className="psu-fan" src={`${ART}/grille.svg`} alt="" aria-hidden="true" />
+            <img fetchPriority="low" className="psu-fan" src={`${ART}/grille.svg`} alt="" aria-hidden="true" />
           </div>
           <div className="bays">
             <ul>
@@ -90,7 +90,7 @@ export function HackathonFaq() {
               </li>
             </ul>
           </div>
-          <img className="psu-modular" src={`${ART}/modular.svg`} alt="" aria-hidden="true" />
+          <img fetchPriority="low" className="psu-modular" src={`${ART}/modular.svg`} alt="" aria-hidden="true" />
         </div>
       </div>
     </section>

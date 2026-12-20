@@ -75,7 +75,7 @@ export function HackathonRecap() {
         <ul className="sleds">
           {PROJECTS.map((p) => (
             <li className="sled" key={p.name}>
-              <img className="sled-handle" src={`${ART}/handle.svg`} alt="" aria-hidden="true" />
+              <img fetchPriority="low" className="sled-handle" src={`${ART}/handle.svg`} alt="" aria-hidden="true" />
               <div className="sled-body">
                 <div className="sled-label">
                   <h4>{p.name}</h4><p>{p.line}</p>
@@ -84,7 +84,7 @@ export function HackathonRecap() {
                   </Button>
                 </div>
               </div>
-              <img className="sled-sata" src={`${ART}/sata.svg`} alt="" aria-hidden="true" />
+              <img fetchPriority="low" className="sled-sata" src={`${ART}/sata.svg`} alt="" aria-hidden="true" />
             </li>
           ))}
         </ul>

@@ -56,11 +56,11 @@ export function HackathonSponsors() {
         <div className="xcards">
           {GROUPS.map((g, i) => (
             <div className={`xcard xcard-${i + 1}`} key={g.title}>
-              <img className="xcard-bracket" src={`${ART}/bracket-cover.svg`} alt="" aria-hidden="true" />
+              <img fetchPriority="low" className="xcard-bracket" src={`${ART}/bracket-cover.svg`} alt="" aria-hidden="true" />
               <div className="xcard-board">
                 <div className="xcard-wear" aria-hidden="true">
                   {["tl", "tr", "bl", "br"].map((c) => (
-                    <img key={c} className={`screw ${c}`} src="/hackathon-3d/assets/ram/screw.svg" alt="" />
+                    <img key={c} fetchPriority="low" className={`screw ${c}`} src="/hackathon-3d/assets/ram/screw.svg" alt="" />
                   ))}
                 </div>
                 <h3 className="xcard-label">{g.title}</h3>

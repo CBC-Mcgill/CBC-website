@@ -1,4 +1,4 @@
-// Hero room (?hero=room): the room round the terminal, after the reference painting (assets/hero-room/reference.jpg).
+// Hero room: the room round the terminal, after a reference painting (kept out of the site).
 //
 // The desk and the wall with the round window are modelled in Blender (archive-explorations/model/cbc-hero-room.blend,
 // Vassili's hand edits) and exported to assets/hero-room/room.glb by export_hero_room.py. The export also carries
@@ -106,7 +106,7 @@ function makeOutside(group, loadTexture) {
 	plane.renderOrder = -1;
 	plane.name = "Buildings";
 	group.add(plane);
-	loadTexture("/hackathon-3d/assets/hero-room/buildings.png").then((t) => {
+	loadTexture("/hackathon-3d/assets/hero-room/buildings.webp").then((t) => {
 		t.colorSpace = THREE.SRGBColorSpace;
 		plane.material.map = t;
 		plane.material.opacity = 1;

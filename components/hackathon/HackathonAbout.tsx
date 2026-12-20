@@ -23,47 +23,47 @@ export function HackathonAbout() {
       <div className="about-body">
         {/* a plain textured background behind the board and text (assets/about) */}
         <div className="about-scenery" aria-hidden="true">
-          <img className="scenery-texture" src={`${SCENERY}/texture.svg`} alt="" />
+          <img fetchPriority="low" className="scenery-texture" src={`${SCENERY}/texture.svg`} alt="" />
           <div className="scenery-fade" />
         </div>
         <div className="section-inner logic-core">
           {/* the machine around the board, 1900 × 2563 in Figma with the board's 1200-wide column at (350, 915) */}
           <div className="about-art" aria-hidden="true">
-            <img src={`${SCENERY}/parts.webp`} alt="" />
+            <img fetchPriority="low" src={`${SCENERY}/parts.webp`} alt="" />
             {/* mirrored copies above and below, so the art fills the section at any width with no seam */}
-            <img className="mirror above" src={`${SCENERY}/parts.webp`} alt="" />
-            <img className="mirror below" src={`${SCENERY}/parts.webp`} alt="" />
+            <img fetchPriority="low" className="mirror above" src={`${SCENERY}/parts.webp`} alt="" />
+            <img fetchPriority="low" className="mirror below" src={`${SCENERY}/parts.webp`} alt="" />
           </div>
           <div className="board">
             {/* pipes behind the board on the right (cpu-behind-right.svg, Figma "cpu-behind-right"): the thin pipes
                 come down into the top bar and the wide ones leave from under the bottom bar. One file, shown twice
                 through two clipped windows, so the bay can grow between them. */}
-            <div className="behind-pipes top" aria-hidden="true"><img src={`${ART}/cpu-behind-right.svg`} alt="" /></div>
-            <div className="behind-pipes bottom" aria-hidden="true"><img src={`${ART}/cpu-behind-right.svg`} alt="" /></div>
+            <div className="behind-pipes top" aria-hidden="true"><img fetchPriority="low" src={`${ART}/cpu-behind-right.svg`} alt="" /></div>
+            <div className="behind-pipes bottom" aria-hidden="true"><img fetchPriority="low" src={`${ART}/cpu-behind-right.svg`} alt="" /></div>
             <div className="bay-frame">
               <div className="bay">
-                <img className="bay-texture" src={`${ART}/bay-texture.svg`} alt="" aria-hidden="true" />
+                <img fetchPriority="low" className="bay-texture" src={`${ART}/bay-texture.svg`} alt="" aria-hidden="true" />
                 <div className="cpu">
-                  <img className="cpu-parts" src={`${ART}/board-art.svg`} alt="" aria-hidden="true" />
-                  <img className="cpu-housing" src={`${ART}/cpu-base.svg`} alt="" aria-hidden="true" />
+                  <img fetchPriority="low" className="cpu-parts" src={`${ART}/board-art.svg`} alt="" aria-hidden="true" />
+                  <img fetchPriority="low" className="cpu-housing" src={`${ART}/cpu-base.svg`} alt="" aria-hidden="true" />
                   <div className="cpu-glow" aria-hidden="true"></div>
-                  <img className="cpu-chip" src={`${ART}/die.svg`} alt="A dark processor with the pixel Claude mascot on its die" />
-                  <img className="cpu-door" src={`${ART}/cpu-cover-left.svg`} alt="" aria-hidden="true" />
-                  <img className="cpu-door right" src={`${ART}/cpu-cover-right.svg`} alt="" aria-hidden="true" />
+                  <img fetchPriority="low" className="cpu-chip" src={`${ART}/die.svg`} alt="A dark processor with the pixel Claude mascot on its die" />
+                  <img fetchPriority="low" className="cpu-door" src={`${ART}/cpu-cover-left.svg`} alt="" aria-hidden="true" />
+                  <img fetchPriority="low" className="cpu-door right" src={`${ART}/cpu-cover-right.svg`} alt="" aria-hidden="true" />
                 </div>
               </div>
               <div className="frame-bars" aria-hidden="true">
-                <img className="rail left" src={`${ART}/rail-left.svg`} alt="" />
-                <img className="rail right" src={`${ART}/rail-right.svg`} alt="" />
-                <img className="bar-top" src={`${ART}/top-edge.svg`} alt="" />
-                <img className="bar-bottom" src={`${ART}/bottom-edge.svg`} alt="" />
-                <img className="port left" src={`${ART}/top-part-left.svg`} alt="" />
-                <img className="port right" src={`${ART}/top-part-right.svg`} alt="" />
+                <img fetchPriority="low" className="rail left" src={`${ART}/rail-left.svg`} alt="" />
+                <img fetchPriority="low" className="rail right" src={`${ART}/rail-right.svg`} alt="" />
+                <img fetchPriority="low" className="bar-top" src={`${ART}/top-edge.svg`} alt="" />
+                <img fetchPriority="low" className="bar-bottom" src={`${ART}/bottom-edge.svg`} alt="" />
+                <img fetchPriority="low" className="port left" src={`${ART}/top-part-left.svg`} alt="" />
+                <img fetchPriority="low" className="port right" src={`${ART}/top-part-right.svg`} alt="" />
                 {["tl", "tr", "bl", "br"].map((c) => (
-                  <img key={c} className={`mount ${c}`} src={`${ART}/mount.svg`} alt="" />
+                  <img key={c} fetchPriority="low" className={`mount ${c}`} src={`${ART}/mount.svg`} alt="" />
                 ))}
-                <img className="bar-clip" src={`${ART}/clip.svg`} alt="" />
-                <img className="pins" src={`${ART}/pins.svg`} alt="" />
+                <img fetchPriority="low" className="bar-clip" src={`${ART}/clip.svg`} alt="" />
+                <img fetchPriority="low" className="pins" src={`${ART}/pins.svg`} alt="" />
               </div>
             </div>
           </div>

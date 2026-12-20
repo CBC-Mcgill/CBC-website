@@ -1,5 +1,4 @@
 // Inside the computer: About holds the Claude processor; from Tracks down to the footer the parts are mounted on the same plain ground.
-// (inside-laptop.js, the painted laptop that used to sit behind the team, is no longer drawn.)
 // About is plain: just the Claude processor (inside-cpu.js), which the dive transition (dive.js) can snapshot.
 import SPRITES from "./inside-sprites.js?v=4";
 import { createCpu } from "./inside-cpu.js?v=15";
