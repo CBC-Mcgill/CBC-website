@@ -1,3 +1,4 @@
+import { Cursor } from "./Cursor";
 import s from "./ClubCards.module.css";
 
 /*
@@ -187,84 +188,41 @@ export function WorkshopArt() {
   );
 }
 
-const traces = ["M93 176V118q0-6 4-10l12-12q4-4 10-4H152", "M200 176V142", "M307 176V118q0-6-4-10l-12-12q-4-4-10-4H248"];
-
 const parts = [
-  { x: 54, paint: "blue", wear: 0.5, icon: <path d="M18 26h26M18 37h40M18 48h18M42 48h14" stroke="#fff" strokeWidth="5" /> },
-  { x: 161, paint: "pale", wear: 0.35, icon: <path d="M16 50l13-15 12 8 20-22" fill="none" stroke="#2338e5" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /> },
-  { x: 268, paint: "yellow", wear: 0.35, icon: <path d="M18 54V38h10v16zM34 54V24h10v30zM50 54V32h10v22z" fill="#11121a" /> },
+  { x: 54, paint: "blue", icon: <path d="M18 26h26M18 37h40M18 48h18M42 48h14" stroke="#fff" strokeWidth="5" /> },
+  { x: 161, paint: "pale", icon: <path d="M16 50l13-15 12 8 20-22" fill="none" stroke="#2338e5" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /> },
+  { x: 268, paint: "yellow", icon: <path d="M18 54V38h10v16zM34 54V24h10v30zM50 54V32h10v22z" fill="#11121a" /> },
 ];
 
-/** The lights round the chip's face. */
-const chipLights = (
-  <>
-    {[53, 127.5].flatMap((y) => [169, 181, 210, 222].map((x) => <rect key={`${x}-${y}`} x={x} y={y} width="9" height="3.5" rx="1" />))}
-    {[161, 235.5].flatMap((x) => [62, 74, 101, 113].map((y) => <rect key={`${x}-${y}`} x={x} y={y} width="3.5" height="9" rx="1" />))}
-  </>
-);
-
-/** Three people's parts plug into one board, and it wakes up. */
+/** Three people each bring a piece, the pieces drop into one tray, and the project comes alive. */
 export function BuildTeamArt() {
   return (
-    <svg viewBox="0 0 400 320" role="img" aria-label="Three parts plugging into one circuit board">
-      <defs>
-        <clipPath id="club-board"><rect x="34" y="18" width="332" height="262" rx="16" /></clipPath>
-        <clipPath id="club-part"><rect width="78" height="78" rx="9" /></clipPath>
-      </defs>
-      <ellipse cx="200" cy="286" rx="190" ry="20" fill="url(#club-shadow)" />
+    <svg viewBox="0 0 400 320" role="img" aria-label="Three teammates drop their pieces into one project">
+      <ellipse cx="200" cy="290" rx="186" ry="18" fill="url(#club-shadow)" />
 
-      <rect x="34" y="18" width="332" height="262" rx="16" fill="#3b3d50" />
-      <rect x="34" y="18" width="332" height="262" rx="16" fill="url(#club-dark)" opacity=".55" />
-      <Wear clip="club-board" x={34} y={18} width={332} height={262} opacity={0.75} />
-      <Rim x={34} y={18} width={332} height={262} rx={16} opacity={0.22} />
-      <rect x="48" y="32" width="304" height="234" rx="9" fill="#171821" stroke="#000" strokeOpacity=".6" strokeWidth="3" />
-      <image href="/assets/home/plate-stain.webp" x="48" y="32" width="304" height="234" preserveAspectRatio="none" opacity=".045" />
-      <Screw x={62} y={46} r={4.6} turn={20} />
-      <Screw x={338} y={46} r={4.6} turn={55} />
-      <Screw x={62} y={252} r={4.6} turn={70} />
-      <Screw x={338} y={252} r={4.6} turn={10} />
-
-      {traces.map((d, i) =>
-        [-5, 0, 5].map((offset) => (
-          <path key={`${i}${offset}`} d={d} transform={`translate(${offset} ${i === 1 ? 0 : offset})`} fill="none" stroke="#05060a" strokeWidth="2.6" />
-        )),
-      )}
-      {traces.map((d, i) => (
-        <path key={d} className={a(`tP${i}`)} d={d} pathLength="100" fill="none" stroke="#ffc928" strokeWidth="3" strokeLinecap="round" strokeDasharray="26 200" strokeDashoffset="30" />
-      ))}
-
-      <ellipse className={`${a("tGlow")} ${s.off}`} data-clock="" cx="200" cy="92" rx="98" ry="88" fill="url(#club-glow-yellow)" />
-      <rect x="150" y="42" width="100" height="100" rx="16" fill="url(#club-dark)" />
-      <Rim x={150} y={42} width={100} height={100} rx={16} opacity={0.16} />
-      <rect x="158" y="50" width="84" height="84" rx="10" fill="#07080d" />
-      <g fill="#6d5717">{chipLights}</g>
-      <g className={`${a("tLed")} ${s.off}`} fill="#ffd95c">{chipLights}</g>
-      <rect x="168" y="60" width="64" height="64" rx="5" fill="url(#club-dark)" />
-      <g transform="translate(176 76)">
+      <ellipse className={`${a("tGlow")} ${s.off}`} data-clock="" cx="200" cy="74" rx="96" ry="66" fill="url(#club-glow-yellow)" />
+      <g transform="translate(176 50)">
         <g className={`${a("tHop")} ${s.standing}`}>
-          <g opacity=".5"><Creature fill="#b9bfe0" eye="#15161f" /></g>
+          <Creature fill="#5c5f78" eye="#2a2c3a" />
           <g className={`${a("tFace")} ${s.off}`}><Creature fill="#fff" eye="#15161f" /></g>
         </g>
       </g>
 
+      <rect x="34" y="110" width="332" height="168" rx="18" fill="url(#club-dark)" />
+      <Rim x={34} y={110} width={332} height={168} rx={18} opacity={0.18} />
+      <rect x="46" y="122" width="308" height="144" rx="11" fill="#171821" />
       {parts.map(({ x }) => (
-        <g key={x}>
-          <rect x={x} y="174" width="78" height="78" rx="9" fill="#05060a" />
-          <Rim x={x} y={174} width={78} height={78} rx={9} opacity={0.1} />
-          <path d={`M${x + 12} 183.5h54M${x + 12} 242.5h54`} stroke="#a57c12" strokeWidth="5" strokeDasharray="9 6" />
-        </g>
+        <rect key={x} x={x + 1.5} y="151.5" width="75" height="75" rx="9" fill="#0d0e14" stroke="#5c5f78" strokeWidth="3" strokeDasharray="8 7" />
       ))}
-      {parts.map(({ x, paint, wear, icon }, i) => (
-        <g key={x} transform={`translate(${x} 174)`}>
+
+      {parts.map(({ x, paint, icon }, i) => (
+        <g key={x} transform={`translate(${x} 150)`}>
           <g className={a(`tM${i}`)}>
-            <rect x="3" y="7" width="78" height="78" rx="10" fill="#05061a" opacity=".35" />
-            <rect width="78" height="78" rx="9" fill={`url(#club-${paint})`} />
-            <Wear clip="club-part" x={0} y={0} width={78} height={78} opacity={wear} />
-            <Rim x={0} y={0} width={78} height={78} rx={9} opacity={0.5} />
+            <rect x="2" y="6" width="78" height="78" rx="11" fill="#05061a" opacity=".3" />
+            <rect width="78" height="78" rx="10" fill={`url(#club-${paint})`} />
+            <Rim x={0} y={0} width={78} height={78} rx={10} opacity={0.5} />
             {icon}
-            <Screw x={9} y={9} r={2.6} turn={20 + i * 30} />
-            <Screw x={69} y={69} r={2.6} turn={60} />
-            <path className={a(`tC${i}`)} d="M58 54l7 37 10-11 14-1z" fill="#0b0c14" stroke="#fff" strokeWidth="3" strokeLinejoin="round" />
+            <Cursor className={a(`tC${i}`)} x={56} y={50} />
           </g>
         </g>
       ))}

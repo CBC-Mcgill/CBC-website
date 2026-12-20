@@ -10,7 +10,7 @@
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 // Shares of the window scrolled past the hand-off. On the way down it opens just past it; on the way back up it closes
 // well before it, so the cover is already shut when the section hands back to the dive's frame (drawn closed).
-const OPEN_AT = 0.03, CLOSE_AT = 0.22;
+const OPEN_AT = -0.002, CLOSE_AT = 0.22;
 const OPEN_MS = 1300, CLOSE_MS = 700;
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -26,10 +26,10 @@ export function createCpu(section) {
 		const past = -section.getBoundingClientRect().top / window.innerHeight;
 		const moved = window.scrollY - lastY;
 		lastY = window.scrollY;
-		if (past < 0.01) return 0;
+		if (past < OPEN_AT) return 0;
 		if (open < 0) return past > CLOSE_AT ? 1 : 0;          // first look: settle by position alone
 		if (moved < 0) return past < CLOSE_AT ? 0 : target;     // going up
-		if (moved > 0) return past > OPEN_AT ? 1 : target;      // going down
+		if (moved > 0) return past >= OPEN_AT ? 1 : target;     // going down: opens on its own at the hand-off
 		return target;                                          // no movement (a resize, a repeated event)
 	}
 
@@ -41,8 +41,8 @@ export function createCpu(section) {
 		s.setProperty("--swing", easeInOut(clamp((v - 0.15) / 0.5)).toFixed(4));
 		s.setProperty("--reveal", popOut(clamp((v - 0.6) / 0.4)).toFixed(4));
 		section.classList.toggle("cpu-lit", v > 0.6);
-		// the About text pops in once the chip's own pop has played (hackathon.css)
-		section.classList.toggle("cpu-popped", v >= 0.97);
+		// the About text pops in on its own as the chip pops (hackathon.css)
+		section.classList.toggle("cpu-popped", v >= 0.75);
 	}
 
 	function step(now) {

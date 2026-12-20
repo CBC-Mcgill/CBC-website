@@ -24,7 +24,7 @@ No gradients, glass, glows, or decorative art.
 | `--blue` | `#2338e5` | Brand colour: the blue band, link hover states, focus ring, links on hover. |
 | `--blue-deep` | `#1626b4` | Text on `--ice`. |
 | `--marigold` | `#ffc928` | The energy colour: yellow buttons, masking tape, the Live chip and stickers, selection, and at most one `.band-marigold` section per page. `--marigold-light` (`#ffd54f`) is the yellow button hover. |
-| `--claude` | `#d97757` | Claude orange, used only for Clawd the mascot (`components/Clawd.tsx`). Never for text, buttons or bands. |
+| `--claude` | `#d97757` | Claude orange, used for Clawd the mascot (`components/Clawd.tsx`) and the one free-credits panel on the home page (black text on it). Never for text or buttons. |
 | `--ice` | `#eef0ff` | Tinted surface behind screenshots and the In progress chip. |
 | `--ink-2` / `--ink-3` | `#262626` / `#5c5c5c` | Body copy / secondary copy. |
 
@@ -37,7 +37,7 @@ Shape: `--r-sm` 4px (chips), `--r-md` 6px (buttons), `--r-lg` 10px (frames). Not
 Two families. Switzer (`--font-sans`, from Fontshare, linked in `app/layout.tsx`) is the text face: page titles (every `h1` and `.display`) use the hackathon hero title style, weight 400 with tight tracking, from the `--title-weight`, `--title-leading` and `--title-tracking` tokens; other headings are weight 700; body is 400. Departure Mono (`--font-mono`, self-hosted in `public/fonts/`, declared in `app/globals.css`) is for small labels: chips, stickers, footer column headings, and the hackathon page headings.
 Switzer has no width axis, so do not use `font-stretch`.
 The header wordmark and the giant footer wordmark are plain text, "Claude Builder Club McGill". There is no logo mark; the favicon is just the letters CBC.
-Clawd, the Claude mascot, appears as a small orange figure in a few places (hero bench, hero footnote, footer, 404). It is a sticker, not a logo: keep it small and never put it in the header.
+Clawd, the Claude mascot, appears as a small orange figure (and, on the home free-credits plate, as a white pixel Clawd in a graduation cap, from the hackathon sprite set) in a few places (hero bench, hero footnote, footer, 404). It is a sticker, not a logo: keep it small and never put it in the header.
 Do not italicize or recolour a single word in a heading.
 Do not add eyebrow labels, all-caps labels, or numbered `01 / 02 / 03` markers. Use the mono face only for the small labels listed above.
 Join metadata with plain words or spacing, not middle dots.
@@ -48,7 +48,7 @@ Do not append arrows to link or button text.
 - Layout: `.container`, `.band`, `.band-blue`, `.band-black`, `.band-ice`, `.band-marigold`, `.section-head`, `.page-head`.
 - Workbench motifs: `.paper` (dot-grid engineering paper, hero only), `.tape` with `.tape-left` / `.tape-right` (a yellow masking-tape strip on a `position: relative` print), `.sticker` (a chip stuck on a frame corner). Every product screenshot is a taped-down print; portraits stay untaped.
 - Type: `.display`, `.lead`, `.muted`, `.small`.
-- Buttons: every button, on every page including `/hackathon`, is `Button` (`components/ui/Button.tsx`): sans text, no icon, one set width (240px, or 150px with `size="small"`; change it in `.btn`), so keep labels short. Variants: `primary` (black, the default), `yellow` (the hackathon page and blue panels), `muted` (the second choice beside either; it adapts to dark and marigold bands). Never restyle it per page. Group them in `.actions`.
+- Buttons: every button, on every page including `/hackathon`, is `Button` (`components/ui/Button.tsx`): sans text, no icon, one set width (240px, or 150px with `size="small"`; change it in `.btn`), so keep labels short. Variants: `primary` (black, the default), `yellow` (the hackathon page and blue panels), `muted` (the second choice beside either; it adapts to dark and marigold bands). Never restyle it per page. Group them in `.actions`. Calls to action are always buttons, never underlined text links.
 - Chips: `.chip` with `.chip-live`, `.chip-building`, `.chip-muted`. Use `statusChipClass` and `statusLabel` from `data/projects.ts`.
 - Media: `.frame` wraps an image with the standard radius, border and ice background.
 
@@ -60,7 +60,9 @@ Use `next/image` for every raster image; `next.config.ts` allows `/assets/**`.
 
 One orchestrated moment per page at most (the home hero prints settle in on load), plus motion that answers the visitor: dragging the prints on the home bench, hover feedback.
 The home page's "What the club does" cards (`components/home/ClubCards.tsx`) are worn metal plates in the hackathon page's style: gradients, wear and grain are allowed there. Each drawing loops while its card is pointed at, through `PlayOnHover`; every moving part shares the card's one loop and rests in its first frame.
-No scroll reveals, pointer tilt, marquees, countdowns, or ambient animation.
+The home page hackathon stats count up once as they scroll into view (`components/motion/CountUp.tsx`).
+The home page team row (`components/home/PeopleCarousel.tsx`) drifts slowly and can be dragged; it pauses on hover and focus and stays still under reduced motion.
+No other scroll reveals, and no pointer tilt, marquees, countdowns, or ambient animation.
 `globals.css` already collapses all motion under `prefers-reduced-motion`.
 
 ### Accessibility floor
@@ -70,6 +72,7 @@ Check every route at 360px, 768px and 1440px after layout changes.
 
 ## Content and routes
 
+- `/design-system` documents the tokens and components. It renders only in development (`notFound()` in production) and is noindexed; update it when tokens or shared components change.
 - `/` home, `/projects`, `/hackathon`, `/people`, `/about`, `/contact`.
 - `/sponsors` rewrites to `public/sponsors.html`, a standalone print-ready sponsorship package with its own styles. Leave it alone unless the package changes.
 - `/roulette` rewrites (in `vercel.json`) to the Claude Roulette app. Preserve them.

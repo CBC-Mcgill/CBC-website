@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { createDive } from "./dive.js?v=9";
-import { makeRoom, REF as ROOM_REF } from "./hero-room.js?v=30";
+import { makeRoom, REF as ROOM_REF } from "./hero-room.js?v=31";
 
 // Everything that outlives a mount registers a cleanup here; HackathonRuntime.tsx runs them on unmount.
 const cleanups = (window.__hackathonCleanups ??= []);
@@ -78,23 +78,20 @@ if (ROOM) Object.assign(POSE, {
 // Scroll positions. "plain" is the fallback, in shares of the journey (0..1). "dive" is in svh scrolled
 // (100 = one screen), so each stretch can be retimed without moving the others.
 const PATH = {
-	plain: { glow: [0, 0.02, 0.05, 0.1], fade: [0.015, 0.055], center: [0.02, 0.11], turn: [0.12, 0.5], aim: [0.15, 0.74], dolly: (p) => smoothRange(p, 0.32, 0.92), labels: [0.015, 0.22] },
+	plain: { turn: [0.03, 0.48], aim: [0.1, 0.74], dolly: (p) => smoothRange(p, 0.3, 0.92), labels: [0.015, 0.22] },
 	dive: {
-		length: 258,                  // total scroll; dive.css takes the journey height from this
-		// first the room fades to white round the terminal (fade), then the camera moves in
-		// first a warm glow pops round the terminal (glow: in, hold, out), the room fades out fast and smooth (fade)
-		// while the terminal glides to the middle of the frame (center), then the camera turns and moves in
-		glow: [0, 5, 12, 26], fade: [4, 14], center: [6, 30], turn: [33, 105], aim: [40, 125], labels: [1.5, 22],
+		length: 228,                  // total scroll; dive.css takes the journey height from this
+turn: [3, 75], aim: [10, 95], labels: [1.5, 22],
 		// [scroll, zoom]: move in, ease to a slow creep as the first dots show (about 127), then accelerate
 		// through the break up. The last stop must come before the shader reaches 0.5 (about 187), where it
 		// holds the final frame.
-		dolly: (s) => glide(s, [[58, 0], [105, 0.2], [160, 0.27], [190, 0.62], [215, 1]]),
+		dolly: (s) => glide(s, [[28, 0], [75, 0.2], [130, 0.27], [160, 0.62], [185, 1]]),
 		// [scroll, shader time]: tease and break up up to the red beam (0.535), then resolve all the way. About opens
 		// still (the processor's cover is closed and nothing on it moves), so the shader's last frame, a copy of the
 		// section, matches the live section and the hand-off at the end of the journey is seamless.
 		// The last stretch is kept short: the frame is pinned while About resolves, so a long one reads as the scroll
 		// stalling before the section starts to move.
-		transition: [[145, 0], [222.5, 0.535], [258, 0.98]],
+		transition: [[115, 0], [192.5, 0.535], [228, 0.98]],
 	},
 };
 
@@ -211,8 +208,6 @@ function init() {
 	const brush = brushTexture();
 	const screen = makeScreen();
 	const post = makePost();
-	const maskRT = new THREE.WebGLRenderTarget(2, 2);
-	post.uniforms.tMask.value = maskRT.texture;
 	const state = { ready: false };
 	root.style.setProperty("--dive-length", `${PATH.dive.length}svh`);
 	const dive = createDive({ stage, source: canvas, about: document.getElementById("about") });
@@ -265,13 +260,6 @@ function init() {
 		}
 		if (ROOM) {
 			dressRoom(pond.group, brush);
-			// everything in the room can fade to white on scroll, leaving the terminal alone on the page
-			pond.group.traverse((o) => {
-				if (!o.isMesh) return;
-				fadeToWhite(o.material);
-				// the city and the window glow are transparent: they fade out early as well, so no cut-outs show mid-fade
-				if (o.name === "Buildings" || o.name === "Window_Glow") (state.fadeOut ||= []).push(o.material);
-			});
 		}
 		const mats = makeMaterials(brush, screen, model);
 		// pond: keep only the terminal (the desk, wall and props stay out of the scene)
@@ -283,7 +271,6 @@ function init() {
 			const owner = ownerName(o);
 			o.material = mats.byObject[owner] || mats.byMaterial[o.material.name] || mats.generic(o.material);
 			if (owner === "Blueprint" || owner.startsWith("Tape")) o.castShadow = false;
-			o.layers.enable(1);                                 // layer 1: the terminal alone, for the outline's mask
 		});
 		scene.add(model);
 		model.updateMatrixWorld(true);
@@ -318,9 +305,7 @@ function init() {
 
 		// terminal contact shadow rides with the terminal
 		const tb = new THREE.Box3().setFromObject(term);
-		state.termCentre = tb.getCenter(new THREE.Vector3());
-		state.contact = contactShadow(tb.max.x - tb.min.x, tb.max.z - tb.min.z);
-		term.add(state.contact);
+		term.add(contactShadow(tb.max.x - tb.min.x, tb.max.z - tb.min.z));
 
 		// camera path anchors: the glass centre and its normal
 		const glass = model.getObjectByName("Screen_Main");
@@ -350,7 +335,6 @@ function init() {
 		W = stage.clientWidth; H = stage.clientHeight;
 		renderer.setSize(W, H, false);
 		post.setSize(canvas.width, canvas.height, W * SCENE, H * SCENE);
-		maskRT.setSize(Math.round(W * SCENE / 2), Math.round(H * SCENE / 2));
 		dive?.resize();
 		draw();
 	}
@@ -371,17 +355,6 @@ function init() {
 		const turn = smoothRange(at, ...path.turn);
 		const aim = smoothRange(at, ...path.aim);
 		const dolly = path.dolly(at);
-		const fade = ROOM ? smoothRange(at, ...path.fade) : 0;
-		ROOM_FADE.value = fade;
-		ROOM_FADE_H.value = Math.round(H * SCENE);                     // the scene target's height, for the wipe
-		post.uniforms.uClean.value = smoothRange(fade, 0, 0.12);
-		for (const m of state.fadeOut || []) if (m.map) m.opacity = 1 - smoothRange(fade, 0, 0.5);
-		if (state.contact) state.contact.material.opacity = 0.7 * (1 - 0.75 * smoothRange(fade, 0, 0.3));
-		// the subject-lift outline (like holding a subject in Apple Photos): pops in, a shimmer runs round it, fades
-		const [g0, g1, g2, g3] = ROOM ? path.glow : [0, 1, 1, 1];
-		const glow = ROOM ? smoothRange(at, g0, g1) * (1 - smoothRange(at, g2, g3)) : 0;
-		post.uniforms.uOutline.value = glow;
-		post.uniforms.uOutlineT.value = smoothRange(at, g0, g3);   // a faint shadow stays to ground it
 		const transition = diving ? along(at, path.transition) : 0;
 
 		camera.aspect = view.w / view.h;
@@ -390,9 +363,7 @@ function init() {
 		const d0 = Math.max(width / 2 / Math.tan(hfov / 2), POSE.startHeight / 2 / Math.tan(vfov / 2));
 		const fillDistance = Math.min(state.screenW / 2 / Math.tan(hfov / 2), state.screenH / 2 / Math.tan(vfov / 2)) * POSE.fillOverscan;
 		const d1 = diving ? Math.max(fillDistance, state.screenW * POSE.diveMinScreenShare / 2 / Math.tan(hfov / 2)) : fillDistance;
-		// the terminal glides to the middle of the frame first: the camera keeps its angle and re-centres on it
-		const center = ROOM ? smoothRange(at, ...path.center) : 0;
-		const target = new THREE.Vector3(...POSE.startTarget).lerp(state.termCentre, center).lerp(state.screenCentre, aim);
+		const target = new THREE.Vector3(...POSE.startTarget).lerp(state.screenCentre, aim);
 		const look = dir(POSE.startYaw * (1 - turn), POSE.startElev).lerp(state.normal, aim).normalize();
 		camera.position.copy(target).addScaledVector(look, d0 * Math.pow(d1 / d0, dolly));
 		camera.lookAt(target);
@@ -424,7 +395,7 @@ function init() {
 		stage.toggleAttribute("data-copy-hidden", labels === 0 && !stage.contains(document.activeElement));
 
 		// once the camera has landed the dive reuses its last copy of the frame, so the 3D scene can rest
-		const frameKey = `${W}x${H}:${fade.toFixed(4)}:${at.toFixed(2)}:${view.y.toFixed(1)}:${view.w.toFixed(1)}x${view.h.toFixed(1)}:${turn.toFixed(4)}:${aim.toFixed(4)}:${dolly.toFixed(4)}`;
+		const frameKey = `${W}x${H}:${view.y.toFixed(1)}:${view.w.toFixed(1)}x${view.h.toFixed(1)}:${turn.toFixed(4)}:${aim.toFixed(4)}:${dolly.toFixed(4)}`;
 		if (!diving || transition < 0.5 || dive.needsFrame(frameKey)) {
 			post.uniforms.uSpread.value = POSE.paint * GRAIN * (1 - Math.pow(dolly, 0.6));
 			// no bloom on the room hero: the screen's glow read too strong on the terminal (set ROOM_BLOOM above 0 to bring
@@ -446,17 +417,7 @@ function init() {
 				r.set(Math.min(r.x, u), Math.min(r.y, w), Math.max(r.z, u), Math.max(r.w, w));
 			}
 			if (DEBUG_NOPOST) renderer.render(scene, camera);
-			else {
-				if (post.uniforms.uOutline.value > 0.001) {
-					// the terminal's silhouette, white on black, for the outline in the post pass
-					const bg = scene.background;
-					scene.background = MASK_BLACK; scene.overrideMaterial = MASK_WHITE; camera.layers.set(1);
-					renderer.setRenderTarget(maskRT); renderer.clear(); renderer.render(scene, camera);
-					scene.background = bg; scene.overrideMaterial = null; camera.layers.set(0);
-					renderer.setRenderTarget(null);
-				}
-				post.render(renderer, scene, camera);
-			}
+			else post.render(renderer, scene, camera);
 			if (diving && transition > 0) dive.capture(frameKey);      // same task as the render, so the pixels are still there
 		}
 		dive?.draw(transition, post.uniforms.uTime.value);
@@ -680,37 +641,11 @@ function dressRoom(group, brush) {
 		// the desk's base: the same worn wood, darker, falling off to a dark grey towards the floor
 		Desk_Apron: fadeDown(make(THREE.MeshStandardMaterial, { color: "#2a1d15", roughness: 0.85 },
 			{ paint: { amt: 0.12, scale: 4, rim: 0.04, ground: 0 }, surface: [wood, 1.6, 1], wx: { grime: 0.2, moss: 0, rust: 0, key: "room-apron" } }), 0.02, 0.22, "#121212"),
-		// desk props, matched by material name: a matte charcoal stoneware mug with a raw clay foot
-		Mug_Glaze: worn(paintify(new THREE.MeshStandardMaterial({ color: "#2b2826", roughness: 0.8 }), brush, { amt: 0.12, scale: 9, rim: 0.12, ground: 0 })),
+		// desk props, matched by material name: a matte beige stoneware mug, dusty, with a raw clay foot
+		Mug_Glaze: worn(dusty(paintify(new THREE.MeshStandardMaterial({ color: "#c8b89c", roughness: 0.88 }), brush, { amt: 0.12, scale: 9, rim: 0.12, ground: 0 }), 0.15, 0.12, 0.35)),
 		Mug_Clay: worn(paintify(new THREE.MeshStandardMaterial({ color: "#c2a582", roughness: 0.9 }), brush, { amt: 0.12, scale: 9, rim: 0.08, ground: 0 })),
 		// a cloth desk mat, a little darker than the desk, with a soft sheen where the window light grazes it
 		Desk_Mat: worn(paintify(new THREE.MeshPhysicalMaterial({ color: "#2f231c", roughness: 0.95, sheen: 0.6, sheenColor: "#6b5444", sheenRoughness: 0.8 }), brush, { amt: 0.12, scale: 6, rim: 0.05, ground: 0 })),
-		Paper: worn(prop("#b9ad98", 0.92)),
-		Sticky_Yellow: worn(prop("#b5a46f", 0.9)),
-		Sticky_Pink: worn(prop("#b09484", 0.9)),
-		Lip_Balm: worn(prop("#8f9c93", 0.5)),
-		Lip_Balm_Cap: worn(prop("#b8b0a2", 0.5)),
-		Key_Brass: worn(prop("#a88a5c", 0.42, 0.9), 0.45, 0.25),
-		Key_Steel: worn(prop("#9a968e", 0.38, 0.9), 0.45, 0.25),
-		// the books: plain crisp boards with a little dust, thickest on top
-		Book_Cover_Dark: worn(dusty(prop("#4a4642", 0.8), 0.2, 0.06, 0.4)),
-		Book_Cover_Light: worn(dusty(prop("#8c8274", 0.8), 0.2, 0.06, 0.4)),
-		Book_Pages: worn(dusty(prop("#d6cbb4", 0.9), 0.2, 0.08, 0.3)),
-		Book_Band: worn(dusty(prop("#9a8660", 0.6), 0.2, 0.06, 0.3)),
-		Clip_Box: worn(prop("#7a5a40", 0.85)),
-		Clip_Box_Lid: worn(prop("#6a4c36", 0.85)),
-		// pen, pencil and camera: plain shapes in flat colours, so the terminal stays the one detailed thing
-		Pen_Barrel: worn(prop("#2f3b33", 0.45)),
-		Pen_Cap: worn(prop("#2a332d", 0.45)),
-		Pen_Trim: worn(prop("#a88a5c", 0.4, 0.8), 0.45, 0.2),
-		Pencil_Paint: worn(prop("#8a5a44", 0.7)),
-		Pencil_Wood: worn(prop("#c9a882", 0.8)),
-		Pencil_Ferrule: worn(prop("#9a968e", 0.5, 0.6)),
-		Pencil_Eraser: worn(prop("#b98c84", 0.9)),
-		Cam_Body: worn(dusty(prop("#cfc5b2", 0.85), 0.1, 0.03, 0.2)),
-		Cam_Top: worn(prop("#8f8a82", 0.45, 0.6), 0.45, 0.15),
-		Cam_Lens: worn(prop("#2c2a28", 0.6)),
-		Cam_Glass: worn(prop("#3c4247", 0.25)),
 	};
 	group.traverse((o) => {
 		if (!o.isMesh || o.name === "Buildings" || o.name === "Window_Glow") return;
@@ -720,10 +655,28 @@ function dressRoom(group, brush) {
 		// the cable: a worn warm grey that sits in the light, not a black line
 		else if (matName === "Material" || /^B.?zierCurve/.test(o.name))     // the cable (Blender's default material name)
 			o.material = worn(paintify(new THREE.MeshStandardMaterial({ color: "#6a6058", roughness: 0.75 }), brush, { amt: 0.12, scale: 9, rim: 0.12, ground: 0 }));
-		// the plant and its pot keep their textures, muted and dusted to sit in the room: the pot loses its orange
-		else if (matName === "WOODEN_LEGS_POT") o.material = worn(dusty(paintify(o.material, brush, { amt: 0.12, scale: 9, rim: 0.1, ground: 0 }), 0.85, 0.3));
-		else if (matName === "POTHOS_Mat") o.material = worn(dusty(paintify(o.material, brush, { amt: 0.12, scale: 9, rim: 0.1, ground: 0 }), 0.4, 0.12));
+		// the pen keeps its own textures (Poly Haven, CC0), with the same brush and rim as the rest of the room
+		// recoloured to the mug's beige: the texture's light and dark stay as shading, so the gold trim still reads
+		else if (matName === "Pen") o.material = worn(beige(paintify(o.material, brush, { amt: 0.1, scale: 9, rim: 0.12, ground: 0 })));
 	});
+}
+
+// recolour a textured material to the mug's dusty beige, keeping its texture's light and dark as shading
+function beige(mat) {
+	const prev = mat.onBeforeCompile;
+	mat.onBeforeCompile = (sh, r) => {
+		prev?.(sh, r);
+		sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+	{
+		float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+		diffuseColor.rgb = vec3(0.58, 0.49, 0.36) * (0.7 + 1.1 * sqrt(lum));
+	}`);
+	};
+	const inner = mat.customProgramCacheKey.bind(mat);
+	mat.customProgramCacheKey = () => `beige|${inner()}`;
+	mat.metalness = 0; mat.roughness = Math.max(mat.roughness ?? 0.6, 0.7);
+	mat.needsUpdate = true;
+	return mat;
 }
 
 // mute a textured material toward the room: desaturate by sat (0-1), lay a pale warm dust over it by dust (0-1), and
@@ -744,33 +697,8 @@ function dusty(mat, sat, dust, top = 0) {
 	return mat;
 }
 
-const MASK_BLACK = new THREE.Color("#000"), MASK_WHITE = new THREE.MeshBasicMaterial({ color: "#fff" });
-
-// the room's fade to white (0..1), shared by every room material; set per frame from the scroll in draw(). It is a
-// plain fade: the whole room goes to white together, the terminal untouched in front
+// no bloom on the room hero: the screen's glow read too strong on the terminal
 const ROOM_BLOOM = 0;
-const ROOM_FADE = { value: 0 }, ROOM_FADE_H = { value: 1 };
-function fadeToWhite(mat) {
-	if (mat.userData.fadeToWhite) return;
-	mat.userData.fadeToWhite = true;
-	const prev = mat.onBeforeCompile;
-	mat.onBeforeCompile = (sh, r) => {
-		prev?.(sh, r);
-		sh.uniforms.uRoomFade = ROOM_FADE;
-		sh.uniforms.uRoomH = ROOM_FADE_H;
-		sh.fragmentShader = sh.fragmentShader
-			.replace("void main() {", "uniform float uRoomFade; uniform float uRoomH;\nvoid main() {")
-			.replace("#include <dithering_fragment>", `{
-	float w = uRoomFade;                                           // a plain, smooth fade (no dither)
-	gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0), w * step(0.0001, uRoomFade));
-}
-#include <dithering_fragment>`);
-	};
-	const inner = mat.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey ? null : mat.customProgramCacheKey.bind(mat);
-	mat.customProgramCacheKey = () => `white|${inner ? inner() : prev?.toString() || ""}`;
-	mat.needsUpdate = true;
-}
-
 // darken a material towards a colour as it goes down from the desk top (world y from -y0 to -y1)
 function fadeDown(mat, y0, y1, color) {
 	const prev = mat.onBeforeCompile, c = new THREE.Color(color);
@@ -1785,10 +1713,6 @@ function makePost() {
 		uLift: { value: ROOM ? new THREE.Vector3(0.012, 0.008, 0.005) : SKIN ? new THREE.Vector3(0.009, 0.010, 0.005) : new THREE.Vector3(0.013, 0.008, 0.011) },
 		uDarkTone: { value: ROOM ? new THREE.Vector3(1.06, 1.0, 0.93) : SKIN ? new THREE.Vector3(0.98, 1.04, 1.04) : new THREE.Vector3(1.12, 0.96, 1.04) },
 		uBloom: { value: 0 },
-		uClean: { value: 0 },        // the room's fade to white (room hero), see ROOM_FADE
-		uOutline: { value: 0 },      // the terminal's subject-lift outline (0..1) and its shimmer's travel (0..1)
-		uOutlineT: { value: 0 },
-		tMask: { value: null },      // the terminal's silhouette, white on black
 		tBloom: { value: null },     // soft warm bloom off the bright window and the screen (room hero only)   // uv rect of the terminal glass, rendered without the retro grid
 	};
 	const vertexShader = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
@@ -1833,8 +1757,7 @@ function makePost() {
 			float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
 				return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 			uniform float uPix; uniform float uRetro; uniform vec4 uSharp; uniform float uWarm; uniform float uDither; uniform vec3 uLift; uniform vec3 uDarkTone;
-			uniform float uBloom; uniform sampler2D tBloom; uniform float uClean;
-			uniform float uOutline; uniform float uOutlineT; uniform sampler2D tMask;
+			uniform float uBloom; uniform sampler2D tBloom;
 			float bayer2(vec2 a){ a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
 			float bayer4(vec2 a){ return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 			void main(){
@@ -1852,7 +1775,6 @@ function makePost() {
 					col += bl * uBloom * vec3(1.0, 0.84, 0.64) * 2.0;
 				}
 
-				vec3 cbcRaw = col;                                     // before the grade: the faded room is pure white here
 				vec2 inFrame = (vUv - uFrame.xy) / uFrame.zw;
 				float air = 1.0 - 0.85 * smoothstep(0.52, 0.94, inFrame.y);
 				float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
@@ -1884,29 +1806,6 @@ function makePost() {
 				vec2 f = fract(vUv * uRes / pix);
 				float seam = (pix > 1.5) ? step(pix - 1.0, f.x * pix) + step(pix - 1.0, f.y * pix) : 0.0;
 				gl_FragColor.rgb *= 1.0 - 0.045 * min(seam, 1.0) * uRetro;
-				// the room's fade to white: what the room drew as pure white leaves here as pure white (after the grade, the
-				// vignette and the tone map), so the page and the scene meet without a seam and only the terminal is left
-				gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0), uClean * smoothstep(0.955, 0.99, min(min(cbcRaw.r, cbcRaw.g), cbcRaw.b)));
-				// subject-lift outline: a bright rim that hugs the terminal's silhouette with a soft warm glow outside it,
-				// and a band of light that sweeps across it once
-				if (uOutline > 0.001) {
-					float m0 = texture2D(tMask, vUv).r;
-					vec2 px = 1.0 / uRes * (uRes.y / 900.0);
-					float rim = 0.0, halo = 0.0;
-					for (int k = 0; k < 16; k++) {
-						float a = float(k) * 0.3927;
-						vec2 d = vec2(cos(a), sin(a));
-						rim = max(rim, texture2D(tMask, vUv + d * px * 5.0).r);
-						halo += texture2D(tMask, vUv + d * px * 14.0).r + texture2D(tMask, vUv + d * px * 26.0).r * 0.6;
-					}
-					rim = clamp(rim - m0, 0.0, 1.0);
-					halo = clamp(halo / 25.6 * 1.6, 0.0, 1.0) * (1.0 - m0);
-					float sweep = exp(-pow((vUv.x * 0.8 + vUv.y * 0.6 - mix(-0.2, 1.6, uOutlineT)) * 7.0, 2.0));
-					vec3 glowC = mix(vec3(1.0, 0.66, 0.32), vec3(1.0, 0.86, 0.6), sweep);
-					gl_FragColor.rgb = mix(gl_FragColor.rgb, glowC, halo * 0.55 * uOutline);
-					gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0, 0.97, 0.9), rim * (0.75 + 0.25 * sweep) * uOutline);
-					gl_FragColor.rgb += vec3(1.0, 0.9, 0.7) * rim * sweep * 0.35 * uOutline;
-				}
 			}`,
 		depthTest: false, depthWrite: false,
 	});

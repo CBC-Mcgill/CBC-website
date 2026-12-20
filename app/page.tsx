@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { IdeaArt } from "@/components/home/ClubArt";
-import { ClubCards } from "@/components/home/ClubCards";
+import { ClubCards, CreditsCard } from "@/components/home/ClubCards";
+import { CountUp } from "@/components/motion/CountUp";
+import { PeopleCarousel } from "@/components/home/PeopleCarousel";
 import { Button } from "@/components/ui/Button";
 import { clubLinks } from "@/data/links";
 import { leadership } from "@/data/people";
@@ -10,9 +12,9 @@ import { projectLinkText } from "@/lib/projectLinkText";
 import s from "./home.module.css";
 
 const stats = [
-  { value: "250+", label: "students hosted" },
-  { value: "7+", label: "schools represented" },
-  { value: "$5,000+", label: "in sponsorship for student projects" },
+  { value: 250, prefix: "", label: "students hosted" },
+  { value: 7, prefix: "", label: "schools represented" },
+  { value: 5000, prefix: "$", label: "in sponsorship for student projects" },
 ];
 
 const external = { target: "_blank", rel: "noopener noreferrer" };
@@ -35,13 +37,7 @@ export default function HomePage() {
           <h1>
             Build things <span>people actually use.</span>
           </h1>
-          <p className={s.heroText}>
-            Claude Builder Club is where McGill students learn to build with AI,
-            together.{" "}
-            <span className={s.muted}>
-              Free to join. Members get Claude Pro and API credits.
-            </span>
-          </p>
+          <p className={s.heroText}>Where McGill students build with AI, together.</p>
           <Button href={clubLinks.signup} {...external}>
             Join the club
           </Button>
@@ -60,6 +56,7 @@ export default function HomePage() {
       <section className={`container ${s.section}`}>
         <h2 className={s.sectionTitle}>What the club does</h2>
         <ClubCards />
+        <CreditsCard />
       </section>
 
       <section className={`container ${s.section}`}>
@@ -79,9 +76,9 @@ export default function HomePage() {
                 <span className={s.muted}>Led by {featured.leads}.</span>
               </p>
               {featured.url && (
-                <a className={s.textLink} href={featured.url} {...external}>
+                <Button className={s.featureCta} href={featured.url} {...external}>
                   Try it
-                </a>
+                </Button>
               )}
             </div>
             {featured.image && (
@@ -118,9 +115,9 @@ export default function HomePage() {
                 <span className={s.muted}>Led by {project.leads}.</span>
               </p>
               {project.url && (
-                <a className={s.textLink} href={project.url} {...external}>
+                <Button variant="muted" size="small" className={s.cardCta} href={project.url} {...external}>
                   {projectLinkText(project.urlLabel)}
-                </a>
+                </Button>
               )}
             </li>
           ))}
@@ -137,18 +134,20 @@ export default function HomePage() {
               <span className={s.muted}>Last held April 4, 2026.</span>
             </p>
             <div className={s.links}>
-              <Link className={s.textLink} href="/hackathon">
+              <Button as={Link} variant="yellow" href="/hackathon">
                 See the 2026 recap
-              </Link>
-              <a className={s.textLink} href="/sponsors">
+              </Button>
+              <Button variant="muted" href="/sponsors">
                 Sponsor the next one
-              </a>
+              </Button>
             </div>
             <dl>
               {stats.map((stat) => (
                 <div key={stat.label}>
                   <dt>{stat.label}</dt>
-                  <dd>{stat.value}</dd>
+                  <dd>
+                    <CountUp value={stat.value} prefix={stat.prefix} suffix="+" />
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -170,7 +169,8 @@ export default function HomePage() {
             Meet the whole team
           </Link>
         </div>
-        <ul className={s.people}>
+        <div className={s.people}>
+        <PeopleCarousel label="The students running the club">
           {leadership.map((person) => (
             <li key={person.name}>
               {person.photo ? (
@@ -179,7 +179,8 @@ export default function HomePage() {
                   alt={`Portrait of ${person.name}`}
                   width={600}
                   height={750}
-                  sizes="(min-width: 1000px) 150px, (min-width: 720px) 24vw, 46vw"
+                  sizes="250px"
+                  draggable={false}
                 />
               ) : (
                 <span className={s.initials} aria-hidden="true">
@@ -190,7 +191,8 @@ export default function HomePage() {
               <p className={s.muted}>{person.role}</p>
             </li>
           ))}
-        </ul>
+        </PeopleCarousel>
+        </div>
       </section>
 
       <section className={`container ${s.ideaSection}`}>
@@ -207,9 +209,9 @@ export default function HomePage() {
               <Button variant="yellow" href={clubLinks.signup} {...external}>
                 Join the club
               </Button>
-              <a className={s.textLink} href={clubLinks.discord} {...external}>
+              <Button variant="muted" href={clubLinks.discord} {...external}>
                 Say hi in Discord
-              </a>
+              </Button>
             </div>
           </div>
           <IdeaArt />

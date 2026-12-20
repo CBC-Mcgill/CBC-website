@@ -81,7 +81,7 @@
 }
 
 /* the dither-fade transition (dive.js): journey length, and the About section overlapping the last screen */
-.hk.dive .journey { height: calc(var(--stage-h) + var(--dive-length, 258svh)); }
+.hk.dive .journey { height: calc(var(--stage-h) + var(--dive-length, 228svh)); }
 
 /* ---- style.css */
 
@@ -180,7 +180,7 @@
 .hk .about-text {
 	--mark: clamp(16px, 1.8vw, 24px); --stroke: 2px;
 	position: relative; isolation: isolate; width: fit-content; max-width: 100%; box-sizing: border-box;
-	margin-top: calc(6% + clamp(1.75rem, 4vw, 3.5rem));
+	margin-top: calc(2% + clamp(1rem, 2vw, 1.75rem));
 	padding: clamp(2rem, 4vw, 3rem) clamp(2rem, 4.5vw, 3.5rem); text-align: left;
 	background:
 		radial-gradient(120% 90% at 0 0, #f6c24f3d, #f6c24f00 60%),

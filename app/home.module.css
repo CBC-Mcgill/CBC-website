@@ -271,16 +271,10 @@
 }
 
 /* Team */
-.people {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px var(--s-4);
-}
-
 .people img,
 .initials {
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 4 / 5;
   margin-bottom: var(--s-3);
   border-radius: var(--r-lg);
   object-fit: cover;
@@ -295,14 +289,14 @@
 }
 
 .page .people h3 {
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
   font-weight: 600;
   letter-spacing: 0;
   line-height: 1.35;
 }
 
 .people p {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   line-height: 1.35;
 }
 
@@ -405,24 +399,9 @@
     aspect-ratio: auto;
   }
 
-  .people {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
   .idea {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     padding: 40px 36px;
-  }
-}
-
-@media (min-width: 1000px) {
-  .people {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-  }
-
-  .people img,
-  .initials {
-    aspect-ratio: 4 / 5;
   }
 }
 
@@ -431,4 +410,36 @@
   .heroText span {
     display: inline;
   }
+}
+
+/* Buttons inside the dark and blue panels */
+.hackathon :global(.btn-muted),
+.idea :global(.btn-muted) {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--white);
+}
+
+.hackathon :global(.btn-muted:hover),
+.idea :global(.btn-muted:hover) {
+  background: rgba(255, 255, 255, 0.26);
+  color: var(--white);
+}
+
+.feature .featureCta {
+  margin-bottom: 16px;
+}
+
+.cardCta {
+  margin-top: 14px;
+}
+
+@media (min-width: 720px) {
+  .feature .featureCta {
+    margin-top: auto;
+    margin-bottom: 0;
+  }
+}
+
+.hackathon .links {
+  margin-top: 28px;
 }

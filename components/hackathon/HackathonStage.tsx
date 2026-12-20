@@ -10,9 +10,8 @@ function HeroStill() {
   const wide = getImageProps({ ...common, src: "/hackathon-3d/assets/hero-room-still-landscape-2.jpg", width: 1268, height: 742 }).props;
   const tall = getImageProps({ ...common, src: "/hackathon-3d/assets/hero-room-still-portrait.jpg", width: 692, height: 1363 }).props;
   return (
-    <picture className="hero-still" aria-hidden="true">
+    <picture className="hero-still">
       <source media="(max-aspect-ratio: 1/1)" srcSet={tall.srcSet} sizes={tall.sizes} />
-      {/* eslint-disable-next-line @next/next/no-img-element -- art-directed <picture>; the props come from next/image */}
       <img {...wide} alt="" />
     </picture>
   );
