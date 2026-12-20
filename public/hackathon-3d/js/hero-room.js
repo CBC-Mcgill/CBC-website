@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const RAD = Math.PI / 180;
-const ROOM_V = "14";             // bump after re-exporting room.glb (busts the browser cache)
+const ROOM_V = "15";             // bump after re-exporting room.glb (busts the browser cache)
 
 // REF is the opening camera: it sees the terminal where the painting has it (24° fov, 16:9, 5.5° down, 1.44 m back).
 // site-3d.js starts the camera here; the buildings plane is set square to it.
@@ -41,7 +41,10 @@ export function makeRoom(loadTexture) {
 		room.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
 		group.add(room);
 		const ring = room.getObjectByName("Window_Surround");
-		if (ring) group.add(windowGlow(new THREE.Box3().setFromObject(ring)));
+		if (ring) {
+			const box = new THREE.Box3().setFromObject(ring);
+			group.add(windowGlow(box), windowRecess(box));
+		}
 		return pose;
 	}).catch((err) => { console.warn("Could not load the hero room.", err); return null; });
 
@@ -58,9 +61,9 @@ function windowGlow(box) {
 	// clear across the opening (the sky stays white), a ring of warm light on the rim, fading out onto the wall
 	grd.addColorStop(0, "rgba(255,238,206,0)");
 	grd.addColorStop(0.42, "rgba(255,238,206,0)");
-	grd.addColorStop(0.53, "rgba(255,226,186,0.4)");
-	grd.addColorStop(0.64, "rgba(255,220,170,0.2)");
-	grd.addColorStop(0.8, "rgba(255,210,160,0.06)");
+	grd.addColorStop(0.53, "rgba(255,226,186,0.18)");    // kept light: a hint of spill on the rim, not a milky haze
+	grd.addColorStop(0.64, "rgba(255,220,170,0.08)");
+	grd.addColorStop(0.8, "rgba(255,210,160,0.02)");
 	grd.addColorStop(1, "rgba(255,210,160,0)");
 	g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
 	const map = new THREE.CanvasTexture(c);
@@ -74,6 +77,34 @@ function windowGlow(box) {
 	glow.name = "Window_Glow";
 	glow.renderOrder = 2;
 	return glow;
+}
+
+// depth in the window's recess: a soft shadow just inside the rim, deepest on the upper left, away from the sun
+// (low on the right), so the opening reads as cut into a thick wall rather than painted on it
+function windowRecess(box) {
+	const c = document.createElement("canvas"); c.width = c.height = 512;
+	const g = c.getContext("2d");
+	const ring = (cx, cy, alpha) => {
+		const grd = g.createRadialGradient(cx, cy, 0, cx, cy, 256);
+		grd.addColorStop(0, "rgba(30,18,10,0)");
+		grd.addColorStop(0.5, "rgba(30,18,10,0)");
+		grd.addColorStop(0.555, `rgba(30,18,10,${alpha})`);
+		grd.addColorStop(0.62, "rgba(30,18,10,0)");
+		g.fillStyle = grd; g.fillRect(0, 0, 512, 512);
+	};
+	ring(256, 256, 0.16);                 // all round the rim
+	ring(244, 268, 0.14);                 // shifted down-right, so the band thickens on the upper left
+	const map = new THREE.CanvasTexture(c);
+	map.colorSpace = THREE.SRGBColorSpace;
+	const size = box.getSize(new THREE.Vector3()), centre = box.getCenter(new THREE.Vector3());
+	const m = new THREE.Mesh(
+		new THREE.PlaneGeometry(size.x * 1.6, size.y * 1.6),
+		new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false, fog: false }),
+	);
+	m.position.set(centre.x, centre.y, box.max.z + 0.019);
+	m.name = "Window_Recess";
+	m.renderOrder = 2;
+	return m;
 }
 
 // the city's flat ground strip dissolves downward into the sky, so when the camera looks down through the window
@@ -106,6 +137,13 @@ function makeOutside(group, loadTexture) {
 	plane.renderOrder = -1;
 	plane.name = "Buildings";
 	group.add(plane);
+	// the city stays high-key and a little hazy: light contrast, soft silhouettes, slightly see-through to the bright sky
+	plane.material.onBeforeCompile = (sh) => {
+		sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+	diffuseColor.rgb = clamp((diffuseColor.rgb - 0.88) * 1.2 + 0.9, 0.0, 1.0);
+	diffuseColor.a = mix(diffuseColor.a, smoothstep(0.2, 0.8, diffuseColor.a), 0.35) * 0.85;`);
+	};
+	plane.material.customProgramCacheKey = () => "buildings-crisp";
 	loadTexture("/hackathon-3d/assets/hero-room/buildings.webp").then((t) => {
 		t.colorSpace = THREE.SRGBColorSpace;
 		plane.material.map = t;
