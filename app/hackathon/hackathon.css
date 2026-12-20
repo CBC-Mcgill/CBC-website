@@ -25,7 +25,7 @@
 /* ---- the 3D scene. Without script, WebGL or with reduced motion it is a plain picture-less dark panel with the copy on it;
    with scroll motion the stage pins under the header and the camera moves as the journey scrolls (site-3d.js). */
 .hk .journey { position: relative; }
-.hk .stage { position: relative; height: var(--stage-h); overflow: hidden; isolation: isolate; background: #1f0d09; }
+.hk .stage { position: relative; height: var(--stage-h); overflow: hidden; isolation: isolate; background: #f6ecdb; }
 .hk.scroll-ready .journey { height: calc(var(--stage-h) + 188svh); }
 .hk.scroll-ready .stage { position: sticky; top: var(--header-h); }
 .hk .screen-fill { position: absolute; inset: 0; pointer-events: none; }
@@ -47,11 +47,11 @@
 .hk .hero-photo img { object-fit: cover; object-position: 50% 55%; }
 
 /* the event name, date and apply command sit centred at the top of the scene and fade out as the camera moves in (--scene-labels) */
-.hk .hero-copy { position: relative; z-index: 2; width: min(100% - 2.5rem, 48rem); margin: 0 auto; padding-top: max(1.5rem, 9svh); text-align: center; color: #fff; opacity: var(--scene-labels, 1); }
-.hk .event-date { margin: 1.1rem 0 0; font-size: clamp(1.0625rem, 1.4vw, 1.25rem); line-height: 1.5; text-wrap: balance; text-shadow: 0 1px 2px #1a0806, 0 0 10px #1a0806; }
-.hk .event-date > span { color: #d3cabd; }
+.hk .hero-copy { position: relative; z-index: 2; width: min(100% - 2.5rem, 48rem); margin: 0 auto; padding-top: max(1.5rem, 9svh); text-align: center; color: var(--black); opacity: var(--scene-labels, 1); }
+.hk .event-date { margin: 1.1rem 0 0; font-size: clamp(1.0625rem, 1.4vw, 1.25rem); line-height: 1.5; text-wrap: balance; }
+.hk .event-date > span { color: var(--ink-3); }
 @media (max-width: 1000px) { .hk .event-date > span { display: block; } }
-.hk .hero-copy h1 { margin: 0; color: #fff; font-family: var(--hero-sans); font-weight: var(--title-weight); font-size: clamp(2.75rem, min(6vw, 8svh), 5.5rem); line-height: var(--title-leading); letter-spacing: var(--title-tracking); text-wrap: balance; text-shadow: 0 2px 24px #23100d88; }
+.hk .hero-copy h1 { margin: 0; color: var(--black); font-family: var(--hero-sans); font-weight: var(--title-weight); font-size: clamp(2.75rem, min(6vw, 8svh), 5.5rem); line-height: var(--title-leading); letter-spacing: var(--title-tracking); text-wrap: balance; }
 /* Apply: the shared button (ui/Button.tsx) as a disclosure. Pressing it opens the reply as its own panel just under it, wider than the
    button and centred on it, so the button never changes size. */
 .hk .apply { position: relative; display: inline-block; margin-top: 1.5rem; text-align: left; }
@@ -71,7 +71,7 @@
 .hk .scroll-cue {
 	position: absolute; z-index: 2; left: 50%; bottom: max(1.25rem, 3svh); translate: -50% 0;
 	display: grid; place-items: center; width: 44px; height: 56px; border-radius: 22px;
-	color: #fff4e6;
+	color: var(--ink-2);
 	opacity: 0; transition: opacity .6s ease-out;
 }
 .hk .scroll-cue[data-idle="true"] { opacity: calc(var(--scene-labels, 1) * .85); }

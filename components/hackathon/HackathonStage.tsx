@@ -8,8 +8,8 @@ import { clubLinks } from "@/data/links";
 function HeroStill() {
   // getImageProps does not preload, so ask for the still eagerly and ahead of everything else
   const common = { alt: "", sizes: "100vw", loading: "eager", fetchPriority: "high" } as const;
-  const wide = getImageProps({ ...common, src: "/hackathon-3d/assets/hero-still-landscape.jpg", width: 2400, height: 1380 }).props;
-  const tall = getImageProps({ ...common, src: "/hackathon-3d/assets/hero-still-portrait.jpg", width: 720, height: 1416 }).props;
+  const wide = getImageProps({ ...common, src: "/hackathon-3d/assets/hero-still-landscape.jpg", width: 1268, height: 742 }).props;
+  const tall = getImageProps({ ...common, src: "/hackathon-3d/assets/hero-still-portrait.jpg", width: 692, height: 1363 }).props;
   return (
     <picture className="hero-still" aria-hidden="true">
       <source media="(max-aspect-ratio: 1/1)" srcSet={tall.srcSet} sizes={tall.sizes} />
