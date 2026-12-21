@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { createDive } from "./dive.js?v=9";
-import { makeRoom, REF as ROOM_REF } from "./hero-room.js?v=34";
+import { makeRoom, REF as ROOM_REF } from "./hero-room.js?v=42";
 
 // Everything that outlives a mount registers a cleanup here; HackathonRuntime.tsx runs them on unmount.
 const cleanups = (window.__hackathonCleanups ??= []);
@@ -21,7 +21,7 @@ const clamp = (v) => Math.min(1, Math.max(0, v));
 const ease = (v) => v * v * (3 - 2 * v);
 const smoothRange = (v, a, b) => ease(clamp((v - a) / (b - a)));
 const RAD = Math.PI / 180;
-const ASSET_V = "25";                            // bump after re-exporting cbc-terminal.glb (busts the browser cache)
+const ASSET_V = "26";                            // bump after re-exporting cbc-terminal.glb (busts the browser cache)
 // weathering (?hero=2|3): declared up here because the plinth is weathered too, and it is built before the model loads
 const DECAL_RECT = [-0.15, 0.05, -0.03, 0.152];     // world z0, y0, z1, y1 on the right flank (x > 0)
 const STRIPE_RECT = [-0.15, 0.007, 0.15, 0.026];      // world x0, y0, x1, y1 on the front lip under the keys (z > 0.08)
@@ -598,6 +598,13 @@ function dressRoom(group, brush) {
 		// the pothos and its pot: muted and dusted to sit in the room; the leaves glow warm green where the sun is behind them
 		else if (matName === "WOODEN_LEGS_POT") o.material = worn(dusty(paintify(o.material, brush, { amt: 0.12, scale: 9, rim: 0.1, ground: 0 }), 0.85, 0.3));
 		else if (matName === "POTHOS_Mat") o.material = translucent(worn(dusty(paintify(o.material, brush, { amt: 0.12, scale: 9, rim: 0.1, ground: 0 }), 0.4, 0.12)), 0.45);
+		// coffee: glossy and clean (no grime), dark with a lighter band painted at its edge
+		else if (matName === "Coffee") o.material = liquid(paintify(o.material, brush, { amt: 0.06, scale: 9, rim: 0, ground: 0 }), o.getWorldPosition(new THREE.Vector3()));
+		// the old hardback keeps its painted cover; sharp filtering, since the low camera sees it at a glancing angle
+		else if (matName === "Book" || matName === "Book_Pages") {
+			if (o.material.map) o.material.map.anisotropy = 16;
+			o.material = worn(paintify(o.material, brush, { amt: 0.1, scale: 9, rim: 0.1, ground: 0 }), 0.4);
+		}
 		else if (matName === "Pen") o.material = worn(beige(paintify(o.material, brush, { amt: 0.1, scale: 9, rim: 0.12, ground: 0 })));
 	});
 	// contact shadows: a tight dark core right under each prop, so the mug, pen and desk mat sit on the desk
@@ -627,7 +634,38 @@ function dressRoom(group, brush) {
 	};
 	ground("Mug", 0.95, 0.75);
 	ground("Pen", 0.85, 0.6);
+	ground("Book", 0.8, 0.7);
 	ground("Desk_Mat", 0.76, 0.5);
+}
+
+// the coffee's shine: the bright window mirrored on the flat surface (where the mug's wall doesn't block it), and a
+// glint where the edge curls up the wall and faces the light. `mug` is the mug's place on the desk.
+function liquid(mat, mug) {
+	const prev = mat.onBeforeCompile;
+	mat.onBeforeCompile = (sh, r) => {
+		prev?.(sh, r);
+		sh.uniforms.uMug = { value: mug };
+		sh.fragmentShader = sh.fragmentShader
+			.replace("#include <common>", "#include <common>\nuniform vec3 uMug;")
+			.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+	{
+		vec3 n = normalize(vWN), v = normalize(cameraPosition - vWP), r = reflect(-v, n);
+		float fres = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
+		// the way out of the mug (radius 39 mm, rim at 98 mm), then on to the window (round, in the back wall)
+		vec2 p = vWP.xz - uMug.xz, d = r.xz;
+		float a = max(dot(d, d), 1e-5), b = dot(p, d);
+		float out_ = (-b + sqrt(max(b * b - a * (dot(p, p) - 0.00155), 0.0))) / a;
+		float clear = smoothstep(-0.004, 0.006, vWP.y + r.y * out_ - uMug.y - 0.098);
+		vec3 hit = vWP + r * ((-0.44 - vWP.z) / min(r.z, -1e-3));
+		float win = r.z < 0.0 ? 1.0 - smoothstep(0.5, 0.6, distance(hit.xy, vec2(0.01, 0.65))) : 0.0;
+		totalEmissiveRadiance += vec3(1.0, 0.93, 0.82) * 2.2 * fres * win * clear;
+		vec3 h = normalize(v + normalize(vec3(-0.45, 0.85, 0.3)));
+		totalEmissiveRadiance += vec3(1.0, 0.92, 0.78) * 2.4 * pow(max(dot(n, h), 0.0), 260.0);
+	}`);
+	};
+	const inner = mat.customProgramCacheKey.bind(mat);
+	mat.customProgramCacheKey = () => `liquid|${inner()}`;
+	return mat;
 }
 
 // leaf translucency: light passing through from behind (the sun outside the window) shows as a warm green glow,
@@ -891,6 +929,8 @@ function makeMaterials(brush, screen, model) {
 		Bezel_Plum: std({ color: COLORS.bezel, roughness: 0.5 }, { amt: 0.18, rim: 0.16 }, { rust: 0.5, moss: 0.4, key: "bezel" }),
 		Knob_Black: std({ color: COLORS.knob, roughness: 0.4 }, { amt: 0.1, rim: 0.2 }, { rust: 0.6, moss: 0, key: "knob" }),
 		Side_Bar: std({ color: COLORS.knob, roughness: 0.5 }, { amt: 0.1, rim: 0.2 }, { rust: 0.6, moss: 0, key: "bar" }),
+		// the inset face beside the knob: a small orange LED panel, lit from within
+		Side_LED: new THREE.MeshBasicMaterial({ map: tex(ledPanel()), color: new THREE.Color(1.5, 1.5, 1.5) }),
 		// the dark plate the keycaps sit on (the key well, cut out of the shell in export_terminal_from_room.py)
 		Key_Well: std({ color: "#2a2623", roughness: 0.78 }, { amt: 0.14, rim: 0.06, ground: 0 }, { grime: 0.6, rust: 0.25, moss: 0.15, key: "well" }),
 		// the side vents' slats, frame and fans: dark iron, rustier than the knob
@@ -938,7 +978,20 @@ function makeMaterials(brush, screen, model) {
 	};
 }
 
-/* ------------------------------------------------------------------ canvases: keycaps, badge, blueprint */
+/* ------------------------------------------------------------------ canvases: LED panel, keycaps, badge, blueprint */
+// the LED panel beside the knob: rows of round orange diodes on a lit orange ground, a little brighter in the middle
+function ledPanel() {
+	const c = document.createElement("canvas"); c.width = 220; c.height = 385;
+	const g = c.getContext("2d"), step = 27.5;
+	g.fillStyle = "#a84a00"; g.fillRect(0, 0, c.width, c.height);
+	for (let y = step / 2; y < c.height; y += step) for (let x = step / 2; x < c.width; x += step) {
+		const mid = 1 - Math.hypot((x / c.width - 0.5) * 1.1, y / c.height - 0.5);
+		g.fillStyle = `rgb(255,${Math.round(118 + 52 * mid)},${Math.round(4 + 20 * mid)})`;
+		g.beginPath(); g.arc(x, y, 10.5, 0, Math.PI * 2); g.fill();
+	}
+	return c;
+}
+
 // keycaps carry a top-down "atlas" UV (see build_terminal_v4.py): one cell per key unit, rows from the back
 function keycapAtlas(keys) {
 	const layout = keys && keys.userData.layout ? JSON.parse(keys.userData.layout) : [];
