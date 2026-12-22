@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const RAD = Math.PI / 180;
-const ROOM_V = "23";             // bump after re-exporting room.glb (busts the browser cache)
+const ROOM_V = "24";             // bump after re-exporting room.glb (busts the browser cache)
 
 // REF is the opening camera: it sees the terminal where the painting has it (24° fov, 16:9, 5.5° down, 1.44 m back).
 // site-3d.js starts the camera here; the buildings plane is set square to it.
@@ -73,7 +73,7 @@ function windowGlow(box) {
 		new THREE.PlaneGeometry(size.x * 1.6, size.y * 1.6),
 		new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false }),
 	);
-	glow.position.set(centre.x, centre.y, box.max.z + 0.02);
+	glow.position.set(centre.x, centre.y, box.max.z + 0.002);      // hugs the wall: the book leans right against it
 	glow.name = "Window_Glow";
 	glow.renderOrder = 2;
 	return glow;

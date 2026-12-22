@@ -26,7 +26,7 @@ function HeroStill() {
 function preloadScene() {
   const base = "/hackathon-3d";
   preload(`${base}/assets/cbc-terminal.glb?v=26`, { as: "fetch", crossOrigin: "anonymous" });
-  preload(`${base}/assets/hero-room/room.glb?v=23`, { as: "fetch", crossOrigin: "anonymous" });
+  preload(`${base}/assets/hero-room/room.glb?v=24`, { as: "fetch", crossOrigin: "anonymous" });
   preload(`${base}/assets/hero-room/buildings.webp`, { as: "image", crossOrigin: "anonymous" });   // three loads it with CORS
 }
 

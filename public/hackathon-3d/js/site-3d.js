@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { createDive } from "./dive.js?v=9";
-import { makeRoom, REF as ROOM_REF } from "./hero-room.js?v=42";
+import { makeRoom, REF as ROOM_REF } from "./hero-room.js?v=44";
 
 // Everything that outlives a mount registers a cleanup here; HackathonRuntime.tsx runs them on unmount.
 const cleanups = (window.__hackathonCleanups ??= []);
@@ -609,7 +609,7 @@ function dressRoom(group, brush) {
 	});
 	// contact shadows: a tight dark core right under each prop, so the mug, pen and desk mat sit on the desk
 	group.updateMatrixWorld(true);
-	const ground = (name, spread, opacity) => {
+	const ground = (name, spread, opacity, pad = 0) => {       // pad: metres added all round, for thin things standing up
 		const o = group.getObjectByName(name);
 		if (!o) return;
 		const b = new THREE.Box3().setFromObject(o), pts = [], v = new THREE.Vector3();
@@ -626,7 +626,7 @@ function dressRoom(group, brush) {
 		const dir = new THREE.Vector2(Math.cos(yaw), Math.sin(yaw));
 		let L = 0, D = 0;
 		for (const p of pts) { const dx = p.x - c.x, dz = p.z - c.z; L = Math.max(L, Math.abs(dx * dir.x + dz * dir.y)); D = Math.max(D, Math.abs(-dx * dir.y + dz * dir.x)); }
-		const sh = contactShadow(2 * L * spread, 2 * D * spread, true);
+		const sh = contactShadow(2 * (L * spread + pad), 2 * (D * spread + pad), true);
 		sh.material.opacity = opacity;
 		sh.position.set(c.x, b.min.y + 0.0006, c.z);
 		sh.rotation.z = -yaw;
@@ -634,7 +634,7 @@ function dressRoom(group, brush) {
 	};
 	ground("Mug", 0.95, 0.75);
 	ground("Pen", 0.85, 0.6);
-	ground("Book", 0.8, 0.7);
+	ground("Book", 0.8, 0.85, 0.022);
 	ground("Desk_Mat", 0.76, 0.5);
 }
 
