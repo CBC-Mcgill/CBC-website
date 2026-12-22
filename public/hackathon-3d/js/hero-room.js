@@ -26,7 +26,8 @@ export const REF = (() => {
 const BUILDINGS_LIFT = 0.125;   // share of the buildings picture's height it is raised by (see makeOutside)
 
 /* ------------------------------------------------------------------ the room */
-// Returns at once; `ready` resolves with the terminal's pose (a Matrix4, or null) once room.glb is in.
+// Returns at once; `ready` resolves with the terminal's pose (a Matrix4, or null) once room.glb is in, and rejects if it
+// fails to load, so site-3d.js keeps the still picture instead of showing the terminal without its room.
 export function makeRoom(loadTexture) {
 	const group = new THREE.Group();
 	group.name = "HeroRoom";
@@ -46,7 +47,7 @@ export function makeRoom(loadTexture) {
 			group.add(windowGlow(box), windowRecess(box));
 		}
 		return pose;
-	}).catch((err) => { console.warn("Could not load the hero room.", err); return null; });
+	});
 
 	makeOutside(group, loadTexture);
 
@@ -149,5 +150,5 @@ function makeOutside(group, loadTexture) {
 		plane.material.map = t;
 		plane.material.opacity = 1;
 		plane.material.needsUpdate = true;
-	});
+	}).catch((err) => console.warn("Could not load the city outside the window.", err));
 }

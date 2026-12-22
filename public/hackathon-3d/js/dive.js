@@ -66,7 +66,11 @@ export function createDive({ stage, source, about }) {
 	aboutWatcher.observe(about);
 	document.fonts.ready.then(repaint);
 	document.fonts.addEventListener("loadingdone", repaint);
+	// images still loading are missing from the snapshot: retake it as each one arrives
+	const loading = [...about.querySelectorAll("img")].filter((img) => !img.complete);
+	for (const img of loading) img.addEventListener("load", repaint);
 	(window.__hackathonCleanups ??= []).push(() => {
+		for (const img of loading) img.removeEventListener("load", repaint);
 		window.removeEventListener("scroll", arrive);
 		window.removeEventListener("resize", arrive);
 		reducedMotion.removeEventListener("change", apply);
@@ -74,7 +78,8 @@ export function createDive({ stage, source, about }) {
 		aboutWatcher.disconnect();
 		root.classList.remove("dive");
 	});
-	canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost = true; apply(); });
+	let disposed = false;
+	canvas.addEventListener("webglcontextlost", (e) => { if (disposed) return; e.preventDefault(); lost = true; apply(); });
 	canvas.addEventListener("webglcontextrestored", () => { lost = !build(); capturedKey = ""; repaint(); apply(); });
 	apply();
 
@@ -82,6 +87,14 @@ export function createDive({ stage, source, about }) {
 		get active() { return active(); },
 		/** Turn the transition off for good (for example if the 3D scene fails to load). */
 		disable() { enabled = false; apply(); },
+		/** Unmount: remove the layer and release its GPU memory. */
+		dispose() {
+			disposed = true;
+			enabled = false;
+			canvas.remove();
+			paper.width = paper.height = 1;
+			gl.getExtension("WEBGL_lose_context")?.loseContext();
+		},
 		resize() {
 			const dpr = source.width / Math.max(1, stage.clientWidth);
 			const scale = Math.min(1, (stage.clientWidth < 700 ? TUNING.phoneMaxDpr : TUNING.maxDpr) / dpr);
@@ -169,17 +182,87 @@ function upload(gl, unit, texture, image) {
 // Boxes on the About board are rounded and some are filled with a plain top-to-bottom gradient (hackathon.css,
 // "About"). Read both, so the copy matches: the radius from the top-left corner, the gradient's colour stops in order.
 const COLOR = /rgba?\([^)]*\)/g;
-function boxFill(g, s, y, h) {
-	const image = s.backgroundImage;
-	if (image.startsWith("linear-gradient(") && !image.includes("deg") && !image.includes(" to ")) {
-		const stops = image.match(COLOR);
-		if (stops && stops.length > 1) {
-			const grad = g.createLinearGradient(0, y, 0, y + h);
-			stops.forEach((c, i) => grad.addColorStop(i / (stops.length - 1), c));
-			return grad;
-		}
+// The stops of a plain top-to-bottom linear-gradient(): [colour, position 0..1]. Stops without a position are spread
+// evenly between their neighbours, as in CSS. Null for anything else.
+function readStops(image) {
+	if (!image.startsWith("linear-gradient(") || image.includes("deg") || image.includes(" to ")) return null;
+	const stops = [...image.matchAll(/(rgba?\([^)]*\))(?:\s+(-?[\d.]+)%)?/g)].map((m) => [m[1], m[2] === undefined ? null : m[2] / 100]);
+	if (stops.length < 2) return null;
+	stops[0][1] ??= 0;
+	stops[stops.length - 1][1] ??= 1;
+	for (let i = 1; i < stops.length; i++) {
+		if (stops[i][1] !== null) continue;
+		let j = i;
+		while (stops[j][1] === null) j++;
+		stops[i][1] = stops[i - 1][1] + (stops[j][1] - stops[i - 1][1]) / (j - i + 1);
 	}
-	return null;
+	return stops;
+}
+function boxFill(g, s, y, h) {
+	const stops = readStops(s.backgroundImage);
+	if (!stops) return null;
+	const grad = g.createLinearGradient(0, y, 0, y + h);
+	for (const [color, at] of stops) grad.addColorStop(Math.min(1, Math.max(0, at)), color);
+	return grad;
+}
+
+// The fade over the section's top edge (.about-fade-top): a gradient of one colour under a grain, inside a gradient
+// mask. The grain is left out; the gradient and the mask are multiplied into one.
+function fadeFill(g, s, y, h) {
+	const fill = readStops(s.backgroundImage.slice(s.backgroundImage.indexOf("linear-gradient(")));
+	const mask = readStops(s.maskImage || s.webkitMaskImage || "");
+	if (!fill || !mask) return null;
+	const rgba = (c) => c.match(/[\d.]+/g).map(Number);
+	const alphaAt = (stops, x) => {
+		let i = 0;
+		while (i < stops.length - 2 && x > stops[i + 1][1]) i++;
+		const [[c0, x0], [c1, x1]] = [stops[i], stops[i + 1]];
+		const t = Math.min(1, Math.max(0, (x - x0) / (x1 - x0 || 1)));
+		return (rgba(c0)[3] ?? 1) * (1 - t) + (rgba(c1)[3] ?? 1) * t;
+	};
+	const [r, gr, b] = rgba(fill[0][0]);
+	const grad = g.createLinearGradient(0, y, 0, y + h);
+	for (let i = 0; i <= 24; i++) grad.addColorStop(i / 24, `rgba(${r},${gr},${b},${(alphaAt(fill, i / 24) * alphaAt(mask, i / 24)).toFixed(4)})`);
+	return grad;
+}
+
+// The colour part of a CSS filter (saturate, hue-rotate, brightness), baked into a copy of the image. Worked out on the
+// pixels rather than with the canvas filter property, which Safari does not have. Kept per image file.
+const tinted = new Map();
+function tint(img, filter) {
+	const steps = [...filter.matchAll(/(saturate|hue-rotate|brightness)\((-?[\d.]+)(?:deg)?\)/g)];
+	if (!steps.length) return img;
+	const key = `${img.currentSrc || img.src} ${filter}`;
+	if (tinted.has(key)) return tinted.get(key);
+	let m = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+	const L = [0.213, 0.715, 0.072];
+	for (const [, kind, amount] of steps) {
+		const v = +amount, c = Math.cos(v * Math.PI / 180), n = Math.sin(v * Math.PI / 180);
+		const S = [-0.213, -0.715, 0.928, 0.143, 0.14, -0.283, -0.787, 0.715, 0.072];     // the filter spec's sine terms
+		const step = Array.from({ length: 9 }, (_, i) => {
+			const row = Math.floor(i / 3), col = i % 3, one = row === col ? 1 : 0;
+			if (kind === "brightness") return one * v;
+			if (kind === "saturate") return L[col] + (one - L[col]) * v;
+			return L[col] + (one - L[col]) * c + S[i] * n;
+		});
+		m = Array.from({ length: 9 }, (_, i) => [0, 1, 2].reduce((sum, k) => sum + step[Math.floor(i / 3) * 3 + k] * m[k * 3 + (i % 3)], 0));
+	}
+	const copy = document.createElement("canvas");
+	copy.width = img.naturalWidth;
+	copy.height = img.naturalHeight;
+	const g = copy.getContext("2d", { willReadFrequently: true });
+	g.drawImage(img, 0, 0, copy.width, copy.height);
+	const data = g.getImageData(0, 0, copy.width, copy.height), p = data.data;       // clamps to 0..255 as it is written
+	for (let i = 0; i < p.length; i += 4) {
+		if (!p[i + 3]) continue;
+		const r = p[i], gr = p[i + 1], b = p[i + 2];
+		p[i] = m[0] * r + m[1] * gr + m[2] * b;
+		p[i + 1] = m[3] * r + m[4] * gr + m[5] * b;
+		p[i + 2] = m[6] * r + m[7] * gr + m[8] * b;
+	}
+	g.putImageData(data, 0, 0);
+	tinted.set(key, copy);
+	return copy;
 }
 
 // Shadows, read from the computed style: box-shadow ("rgba(...) 0px 12px 30px 0px" with "inset" on the inner ones)
@@ -211,12 +294,15 @@ function paintSection(section, paper, width, height, cssWidth) {
 	g.setTransform(scale, 0, 0, scale, 0, 0);
 
 	const visibleColor = (c) => c && c !== "transparent" && !/rgba\([^)]*,\s*0\)$/.test(c);
+	// the text panel stays out: the live section opens without it and pops it in once the processor has opened
+	const absent = (el) => el.closest(".about-text");
 	for (const el of [section, ...section.querySelectorAll("*")]) {
+		if (absent(el)) continue;
 		const s = getComputedStyle(el);
 		for (const r of el.getClientRects()) {
 			const x = r.left - origin.left, y = r.top - origin.top;
 			const radius = Math.min(parseFloat(s.borderTopLeftRadius) || 0, r.width / 2, r.height / 2);
-			const gradient = boxFill(g, s, y, r.height);
+			const gradient = el.matches(".about-fade-top") ? fadeFill(g, s, y, r.height) : boxFill(g, s, y, r.height);
 			const shadows = readShadows(s.boxShadow);
 			if (gradient || visibleColor(s.backgroundColor)) {
 				g.fillStyle = gradient || s.backgroundColor;
@@ -249,9 +335,11 @@ function paintSection(section, paper, width, height, cssWidth) {
 					break;
 				}
 				g.globalAlpha = +s.opacity;
+				const art = tint(el, s.filter);
+				if (s.scale === "1 -1") { g.translate(0, 2 * y + r.height); g.scale(1, -1); }       // the mirrored copies
 				const drops = dropShadows(s.filter);
-				for (const sh of drops) { g.save(); setShadow(g, sh, scale); g.drawImage(el, x, y, r.width, r.height); g.restore(); }
-				if (!drops.length) g.drawImage(el, x, y, r.width, r.height);
+				for (const sh of drops) { g.save(); setShadow(g, sh, scale); g.drawImage(art, x, y, r.width, r.height); g.restore(); }
+				if (!drops.length) g.drawImage(art, x, y, r.width, r.height);
 				g.restore();
 			}
 			// a rounded box with one border all round: stroke it on the curve
@@ -277,7 +365,7 @@ function paintSection(section, paper, width, height, cssWidth) {
 	const range = document.createRange();
 	for (let node = walker.nextNode(); node; node = walker.nextNode()) {
 		const el = node.parentElement, s = getComputedStyle(el);
-		if (s.visibility === "hidden" || !node.textContent.trim()) continue;
+		if (absent(el) || s.visibility === "hidden" || !node.textContent.trim()) continue;
 		g.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
 		if ("letterSpacing" in g) g.letterSpacing = s.letterSpacing === "normal" ? "0px" : s.letterSpacing;
 		g.fillStyle = s.color;

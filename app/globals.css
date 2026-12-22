@@ -1,3 +1,11 @@
+/* Switzer's official variable web font from Fontshare, unmodified (its licence allows self-hosting, not converting or subsetting). */
+@font-face {
+  font-family: "Switzer";
+  src: url("/fonts/switzer-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 @font-face {
   font-family: "Departure Mono";
   src: url("/fonts/departure-mono.woff2") format("woff2");
@@ -216,7 +224,8 @@ button {
   color: rgba(0, 0, 0, 0.68);
 }
 
-.band-marigold a:hover {
+/* links only: a Button (.btn) sets its own hover colours on every band */
+.band-marigold a:not(.btn):hover {
   color: var(--blue-deep);
 }
 
@@ -279,8 +288,8 @@ button {
   color: rgba(255, 255, 255, 0.76);
 }
 
-.band-blue a:hover,
-.band-black a:hover {
+.band-blue a:not(.btn):hover,
+.band-black a:not(.btn):hover {
   color: var(--marigold);
 }
 

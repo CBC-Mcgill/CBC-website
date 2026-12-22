@@ -7,8 +7,8 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { createDive } from "./dive.js?v=9";
-import { makeRoom, REF as ROOM_REF } from "./hero-room.js?v=44";
+import { createDive } from "./dive.js?v=10";
+import { makeRoom, REF as ROOM_REF } from "./hero-room.js?v=45";
 
 // Everything that outlives a mount registers a cleanup here; HackathonRuntime.tsx runs them on unmount.
 const cleanups = (window.__hackathonCleanups ??= []);
@@ -200,7 +200,7 @@ function init() {
 	const brush = brushTexture();
 	const screen = makeScreen();
 	const post = makePost();
-	const state = { ready: false };
+	const state = { ready: false, failed: false, gone: false };      // gone: unmounted, so a late model load does nothing
 	root.style.setProperty("--dive-length", `${PATH.dive.length}svh`);
 	const dive = createDive({ stage, source: canvas, about: document.getElementById("about") });
 
@@ -212,7 +212,8 @@ function init() {
 
 	// the terminal alone, cut out of the earlier desk scene
 	const MODEL = "cbc-terminal.glb";
-	new GLTFLoader().load(`/hackathon-3d/assets/${MODEL}?v=${ASSET_V}`, (gltf) => (ROOM ? pond.ready : Promise.resolve(null)).then((pose) => {
+	Promise.all([new GLTFLoader().loadAsync(`/hackathon-3d/assets/${MODEL}?v=${ASSET_V}`), pond.ready]).then(([gltf, pose]) => {
+		if (state.gone) return;
 		const model = gltf.scene;
 		const term = model.getObjectByName("Terminal");
 		if (pose) {
@@ -266,7 +267,16 @@ function init() {
 		state.ready = true;
 		stage.classList.add("has-3d");
 		resize();
-	}), undefined, (err) => { dive?.disable(); console.warn("Could not load the 3D scene; keeping the painted one.", err); });
+	}).catch((err) => {
+		// either model missing: keep the still, and drop the scroll journey so the page scrolls straight on to About
+		if (state.gone) return;
+		console.warn("Could not load the 3D scene; keeping the painted one.", err);
+		state.ready = false;
+		state.failed = true;
+		stage.classList.remove("has-3d");
+		dive?.disable();
+		syncMotion();
+	});
 
 	/* ---------------- layout + scroll */
 	let W = 1, H = 1;
@@ -377,9 +387,20 @@ function init() {
 		draw();
 	}
 	frameId = requestAnimationFrame(loop);
-	cleanups.push(() => { cancelAnimationFrame(frameId); seen.disconnect(); dive?.dispose?.(); renderer.dispose(); });
+	cleanups.push(() => {
+		state.gone = true;
+		state.ready = false;
+		cancelAnimationFrame(frameId);
+		seen.disconnect();
+		dive?.dispose();
+		renderer.dispose();
+		// every visit imports this module afresh and the browser keeps the old copy, so give the GPU memory back by hand.
+		// Not while the canvas is still on the page (a hot reload): the next run needs its context.
+		if (!canvas.isConnected) renderer.forceContextLoss();
+		renderer = null;
+	});
 
-	const syncMotion = () => { root.classList.toggle("scroll-ready", !reducedMotion.matches); resize(); };
+	function syncMotion() { root.classList.toggle("scroll-ready", !reducedMotion.matches && !state.failed); resize(); }
 	root.classList.toggle("scroll-ready", !reducedMotion.matches);
 	reducedMotion.addEventListener("change", syncMotion);
 	window.addEventListener("resize", resize);
@@ -1486,8 +1507,12 @@ function contactShadow(w, d, tight = false) {
 	const c = document.createElement("canvas"); c.width = c.height = 256;
 	const g = c.getContext("2d");
 	// tight: a smaller blur, for props, so the darkest part hugs the footprint (ambient occlusion rather than a halo)
-	g.filter = tight ? "blur(10px)" : "blur(16px)"; g.fillStyle = tight ? "rgba(16,8,4,0.95)" : "rgba(20,6,4,0.9)";
-	g.beginPath(); g.roundRect(36, 40, 184, 176, tight ? 60 : 24); g.fill();
+	// drawn as the canvas shadow of a shape parked off the canvas: Safari has no canvas blur filter. shadowBlur is twice
+	// the blur radius a filter would take.
+	const off = 1000;
+	g.shadowBlur = tight ? 20 : 32; g.shadowOffsetX = off; g.shadowColor = tight ? "rgba(16,8,4,0.95)" : "rgba(20,6,4,0.9)";
+	g.fillStyle = "#000";
+	g.beginPath(); g.roundRect(36 - off, 40, 184, 176, tight ? 60 : 24); g.fill();
 	const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.35, d * 1.45),
 		new THREE.MeshBasicMaterial({ map: tex(c), transparent: true, depthWrite: false, opacity: tight ? 0.7 : 0.85 }));
 	m.rotation.x = -Math.PI / 2;

@@ -241,7 +241,7 @@ export default function DesignSystemPage() {
             </div>
           </div>
           <pre className={s.code}>{`<Button href="/join">Join the club</Button>
-<Button as={Link} variant="yellow" href="/hackathon">See the recap</Button>
+<Button as={Link} variant="yellow" href="/people">Meet the team</Button>
 <Button variant="muted" size="small" href={url}>Open it</Button>`}</pre>
           <table className={s.table}>
             <thead><tr><th>Property</th><th>Value</th></tr></thead>

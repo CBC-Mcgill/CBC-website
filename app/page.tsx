@@ -134,10 +134,7 @@ export default function HomePage() {
               <span className={s.muted}>Last held April 4, 2026.</span>
             </p>
             <div className={s.links}>
-              <Button as={Link} variant="yellow" href="/hackathon">
-                See the 2026 recap
-              </Button>
-              <Button variant="muted" href="/sponsors">
+              <Button variant="yellow" href="/sponsors">
                 Sponsor the next one
               </Button>
             </div>

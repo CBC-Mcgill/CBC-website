@@ -37,10 +37,8 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Switzer (Fontshare) is the site typeface; Departure Mono is self-hosted in globals.css. */}
-        <link rel="preconnect" href="https://api.fontshare.com" />
-        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="" />
-        <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" />
+        {/* Switzer is the site typeface. It and Departure Mono are self-hosted (public/fonts, declared in globals.css). */}
+        <link rel="preload" href="/fonts/switzer-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* Marks the document before paint so reveal styles never hide content from no-JS visitors. */}
         <script
           dangerouslySetInnerHTML={{

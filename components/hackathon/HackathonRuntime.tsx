@@ -36,11 +36,16 @@ export function HackathonRuntime() {
       if (cancelled) return;
       ensureImportMap();
       const run = Date.now();
+      // one at a time and each on its own: the sections (FAQ, photo previews, sprites) still work if the 3D scene fails
       try {
         await import(/* webpackIgnore: true */ `${BASE}/js/site-3d.js?run=${run}`);
-        await import(/* webpackIgnore: true */ `${BASE}/js/inside.js?run=${run}`);
       } catch (error) {
         console.warn("The hackathon scene failed to start.", error);
+      }
+      try {
+        await import(/* webpackIgnore: true */ `${BASE}/js/inside.js?run=${run}`);
+      } catch (error) {
+        console.warn("The hackathon sections failed to start.", error);
       }
       if (!cancelled && location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     });
