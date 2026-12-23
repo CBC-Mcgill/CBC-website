@@ -71,7 +71,7 @@ const orgGroups: { title: string; orgs: Org[] }[] = [
     title: "Sub-challenge sponsors",
     orgs: [
       { name: "Rootly", note: "Neuroscience and Mental Health", url: "https://rootly.com", logo: "/assets/sponsors/rootlyhq_logo.jpg", width: 200, height: 200 },
-      { name: "PCare+", note: "Biology and Physical Health", logo: "/assets/sponsors/pcare+_logo.jpg", width: 200, height: 200 },
+      { name: "PCare+ (now Compiled\u00a0Health)", note: "Biology and Physical Health", url: "https://compiledhealth.com", logo: "/assets/sponsors/pcare+_logo.jpg", width: 200, height: 200 },
       { name: "Brim Financial", note: "Economic Empowerment and Education", url: "https://brimfinancial.com", logo: "/assets/sponsors/brimfinancial_logo.jpg", width: 200, height: 200 },
     ],
   },
@@ -217,7 +217,7 @@ export default function HackathonPage() {
                         />
                       </span>
                       <span className={s.orgName}>{org.name}</span>
-                      {org.note && <span className="small muted">{org.note} track</span>}
+                      {org.note && <span className="small muted">{org.note}&nbsp;track</span>}
                     </OrgTile>
                   </li>
                 ))}

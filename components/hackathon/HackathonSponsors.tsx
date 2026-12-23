@@ -1,7 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- layered SVG art positioned by CSS, not photos for next/image */
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
-import { clubLinks } from "@/data/links";
 import type { CSSProperties, ReactNode } from "react";
 
 // Sponsors: a graphics card's sleeve: the heading is its shroud, sitting on top of a dark recess wider than the column
@@ -25,7 +24,7 @@ const GROUPS: { title: string; sponsors: Sponsor[] }[] = [
     sponsors: [
       { name: "Rootly", href: "https://rootly.com", logo: "rootly.svg", w: 998, h: 198 },
       // pcare.ca is offline, so no better file than the 200px original: its wordmark, cropped, on its own navy
-      { name: "PCare+", logo: "pcare-wordmark.png", w: 159, h: 45, bg: "#081e81", size: 0.8 },
+      { name: "PCare+ (now Compiled\u00a0Health)", href: "https://compiledhealth.com", logo: "pcare-wordmark.png", w: 159, h: 45, bg: "#081e81", size: 0.8 },
       { name: "Brim Financial", href: "https://brimfinancial.com", logo: "brim.png", w: 957, h: 322, size: 0.8 },
     ],
   },
@@ -42,7 +41,7 @@ const GROUPS: { title: string; sponsors: Sponsor[] }[] = [
     sponsors: [
       { name: "Anthropic", href: "https://anthropic.com", logo: "anthropic.svg", w: 35, h: 24, size: 0.75 },
       { name: "McGill Ventures", href: "https://mcgillvc.ca", logo: "mcgill-ventures.png", w: 2576, h: 302 },
-      { name: "Your company", href: `mailto:${clubLinks.email}?subject=Hackathon%202027%20sponsorship` },
+      { name: "Your company", href: "/sponsors" },
     ],
   },
 ];
