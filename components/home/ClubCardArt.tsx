@@ -14,59 +14,66 @@ const navy = "#0e1866";
 /** A laptop: code types in line by line, then a check pops up. */
 export function WorkshopArt() {
   const lines = [
-    { x: 122, w: 60, fill: "#ffc928" },
-    { x: 138, w: 96, fill: "#fff" },
-    { x: 138, w: 70, fill: "#8f9bff" },
-    { x: 122, w: 40, fill: "#fff" },
+    { x: 126, w: 56, fill: "#ffc928" },
+    { x: 142, w: 92, fill: "#fff" },
+    { x: 142, w: 66, fill: "#8f9bff" },
+    { x: 126, w: 38, fill: "#fff" },
   ];
   return (
     <svg viewBox="0 0 400 300" role="img" aria-label="A laptop with code being written on it">
-      <rect x="92" y="40" width="216" height="150" rx="14" fill="#fff" />
-      <rect x="104" y="52" width="192" height="126" rx="6" fill={navy} />
+      <rect x="96" y="40" width="208" height="150" rx="12" fill="#fff" />
+      <rect x="106" y="50" width="188" height="130" rx="4" fill={navy} />
+      <circle cx="200" cy="45" r="2" fill="#9aa5f5" />
       {lines.map(({ x, w, fill }, i) => (
-        <rect key={i} className={`${a(`wL${i}`)} ${s.fromLeft}`} data-clock={i === 0 ? "" : undefined} x={x} y={72 + i * 24} width={w} height="10" rx="5" fill={fill} />
+        <rect key={i} className={`${a(`wL${i}`)} ${s.fromLeft}`} data-clock={i === 0 ? "" : undefined} x={x} y={70 + i * 24} width={w} height="10" rx="5" fill={fill} />
       ))}
-      <rect className={a("wCursor")} x="170" y="144" width="8" height="14" rx="2" fill="#ffc928" />
-      <path d="M70 194h260l22 34a8 8 0 0 1-7 12H55a8 8 0 0 1-7-12z" fill="#c9cffd" />
-      <rect x="170" y="200" width="60" height="8" rx="4" fill="#9aa5f5" />
+      <rect className={a("wCursor")} x="172" y="142" width="8" height="14" rx="2" fill="#ffc928" />
+      <path d="M64 190h272a6 6 0 0 1 6 6v4a12 12 0 0 1-12 12H70a12 12 0 0 1-12-12v-4a6 6 0 0 1 6-6z" fill="#c9cffd" />
+      <path d="M176 190h48v3a5 5 0 0 1-5 5h-38a5 5 0 0 1-5-5z" fill="#9aa5f5" />
+      <path d="M70 212h260" stroke="#8f9bff" strokeWidth="3" strokeLinecap="round" opacity=".6" />
 
       <g className={`${a("wCheck")} ${s.fromCentre} ${s.off}`}>
-        <circle cx="300" cy="52" r="26" fill="#ffc928" />
-        <path d="M288 52l8 8 16-17" fill="none" stroke={navy} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="300" cy="50" r="26" fill="#ffc928" />
+        <path d="M288 50l8 8 16-17" fill="none" stroke={navy} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
       </g>
     </svg>
   );
 }
 
-/* Three puzzle pieces that make one shape: knobs of radius 14 at mid-height, outer corners rounded. */
+/* Three puzzle pieces of one picture: knobs of radius 14 at mid-height, outer corners rounded. */
 const pieces = [
-  {
-    d: "M92 90H160V148A14 14 0 1 1 160 172V230H92A12 12 0 0 1 80 218V102A12 12 0 0 1 92 90Z",
-    fill: "#2338e5",
-    icon: <path d="M98 136h34M98 152h44M98 168h24" stroke="#fff" strokeWidth="7" strokeLinecap="round" />,
-  },
-  {
-    d: "M160 90H240V148A14 14 0 1 1 240 172V230H160V172A14 14 0 1 0 160 148Z",
-    fill: "#fff",
-    icon: <path d="M178 178l14-16 12 9 20-24" fill="none" stroke="#2338e5" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />,
-  },
-  {
-    d: "M240 90H308A12 12 0 0 1 320 102V218A12 12 0 0 1 308 230H240V172A14 14 0 1 0 240 148Z",
-    fill: "#11121a",
-    icon: <path d="M262 180v-20M280 180v-38M298 180v-28" stroke="#ffc928" strokeWidth="10" strokeLinecap="round" />,
-  },
+  "M92 90H160V148A14 14 0 1 1 160 172V230H92A12 12 0 0 1 80 218V102A12 12 0 0 1 92 90Z",
+  "M160 90H240V148A14 14 0 1 1 240 172V230H160V172A14 14 0 1 0 160 148Z",
+  "M240 90H308A12 12 0 0 1 320 102V218A12 12 0 0 1 308 230H240V172A14 14 0 1 0 240 148Z",
 ];
 
-/** Three people's pieces slide together into one thing, and it sparkles. */
+/** The one picture the pieces share: a rising chart and a sun, which only reads whole once they fit. */
+const picture = (
+  <>
+    <rect x="80" y="90" width="240" height="140" fill="#2338e5" />
+    <circle cx="276" cy="124" r="16" fill="#ffc928" />
+    <path d="M80 230V196l52-30 44 22 56-48 42 20 46-36V230Z" fill="#4c60ff" />
+    <path d="M80 196l52-30 44 22 56-48 42 20 46-36" fill="none" stroke="#fff" strokeWidth="6" strokeLinejoin="round" />
+  </>
+);
+
+/** Three people's pieces of one puzzle slide together, the picture completes, and it sparkles. */
 export function BuildTeamArt() {
   return (
-    <svg viewBox="0 0 400 300" role="img" aria-label="Three puzzle pieces fitting together into one">
+    <svg viewBox="0 0 400 300" role="img" aria-label="Three puzzle pieces fitting together into one picture">
+      <defs>
+        {pieces.map((d, i) => (
+          <clipPath key={i} id={`club-piece-${i}`}>
+            <path d={d} />
+          </clipPath>
+        ))}
+      </defs>
       <ellipse cx="200" cy="262" rx="150" ry="12" fill="#000" opacity=".1" />
       <g className={`${a("tAll")} ${s.fromCentre}`} data-clock="">
-        {pieces.map(({ d, fill, icon }, i) => (
+        {pieces.map((d, i) => (
           <g key={i} className={`${a(`tP${i}`)} ${s[`tRest${i}`]}`}>
-            <path d={d} fill={fill} />
-            {icon}
+            <g clipPath={`url(#club-piece-${i})`}>{picture}</g>
+            <path d={d} fill="none" stroke="#11121a" strokeOpacity=".35" strokeWidth="2" />
           </g>
         ))}
       </g>
@@ -76,55 +83,36 @@ export function BuildTeamArt() {
   );
 }
 
-const reactions = [
-  { x: 128, fill: "#fff", icon: <path d="M128 268c-9-7-14-11-14-17a7 7 0 0 1 14-2 7 7 0 0 1 14 2c0 6-5 10-14 17z" fill="#e5484d" /> },
-  { x: 200, fill: "#fff", icon: <path d="M200 244l4.5 9 10 1.5-7.2 7 1.7 10-9-4.7-9 4.7 1.7-10-7.2-7 10-1.5z" fill="#ffc928" /> },
-  {
-    x: 272,
-    fill: "#fff",
-    icon: (
-      <g fill="#2338e5">
-        <circle cx="265" cy="251" r="3.2" />
-        <circle cx="279" cy="251" r="3.2" />
-        <path d="M262 259a10 10 0 0 0 20 0z" />
-      </g>
-    ),
-  },
-];
-
-/** A big screen flips through a project's slides, and reactions float up from the room. */
+/** A presentation screen on a stand flips through a project's slides. */
 export function DemoDayArt() {
   return (
-    <svg viewBox="0 0 400 300" role="img" aria-label="A presentation screen with reactions floating up">
-      <rect x="196" y="196" width="8" height="26" fill="#9aa5f5" />
-      <rect x="70" y="30" width="260" height="170" rx="14" fill={navy} />
+    <svg viewBox="0 0 400 300" role="img" aria-label="A presentation screen on a stand showing a project's slides">
+      <path d="M196 206h8l34 62M204 206h-8l-34 62" stroke="#9aa5f5" strokeWidth="8" strokeLinecap="round" fill="none" />
+      <path d="M200 206v62" stroke="#9aa5f5" strokeWidth="8" strokeLinecap="round" />
+      <rect x="56" y="30" width="288" height="176" rx="10" fill="#fff" />
+      <rect x="66" y="40" width="268" height="156" rx="4" fill={navy} />
 
       <g className={a("dSlide0")} data-clock="">
         {[
-          [112, 52, "#8f9bff"],
-          [148, 90, "#fff"],
-          [184, 70, "#8f9bff"],
-          [220, 112, "#ffc928"],
-          [256, 84, "#fff"],
+          [110, 52, "#8f9bff"],
+          [148, 88, "#fff"],
+          [186, 68, "#8f9bff"],
+          [224, 112, "#ffc928"],
+          [262, 84, "#fff"],
         ].map(([x, h, fill]) => (
-          <rect key={x} x={x as number} y={170 - (h as number)} width="24" height={h} rx="4" fill={fill as string} />
+          <rect key={x} x={x as number} y={174 - (h as number)} width="26" height={h} rx="4" fill={fill as string} />
         ))}
       </g>
       <g className={`${a("dSlide1")} ${s.off}`}>
-        <path d="M104 160l50-42 40 26 46-52 56 30" fill="none" stroke="#ffc928" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="240" cy="92" r="10" fill="#fff" />
+        <path d="M98 166l50-42 40 26 48-54 66 32" fill="none" stroke="#ffc928" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="236" cy="96" r="10" fill="#fff" />
       </g>
-
-      {reactions.map(({ x, fill, icon }, i) => (
-        <g key={x}>
-          <g className={`${a(`dR${i}`)} ${s.off}`}>
-            <circle cx={x} cy="256" r="22" fill={fill} />
-            {icon}
-          </g>
-          <circle cx={x} cy="256" r="22" fill={fill} />
-          {icon}
-        </g>
-      ))}
+      <g className={`${a("dSlide2")} ${s.off}`}>
+        <rect x="98" y="66" width="120" height="14" rx="7" fill="#fff" />
+        <rect x="98" y="94" width="180" height="10" rx="5" fill="#8f9bff" />
+        <rect x="98" y="116" width="150" height="10" rx="5" fill="#8f9bff" />
+        <rect x="98" y="146" width="72" height="26" rx="6" fill="#ffc928" />
+      </g>
     </svg>
   );
 }
