@@ -24,7 +24,7 @@ No gradients, glass, glows, or decorative art.
 | `--blue` | `#2338e5` | Brand colour: the blue band, link hover states, focus ring, links on hover. |
 | `--blue-deep` | `#1626b4` | Text on `--ice`. |
 | `--marigold` | `#ffc928` | The energy colour: yellow buttons, masking tape, the Live chip and stickers, selection, and at most one `.band-marigold` section per page. `--marigold-light` (`#ffd54f`) is the yellow button hover. |
-| `--claude` | `#d97757` | Claude orange, used for Clawd the mascot (`components/Clawd.tsx`) and the one free-credits panel on the home page (black text on it). Never for text or buttons. |
+| `--claude` | `#d97757` | Claude orange, used for Clawd the mascot (`components/PixelClawd.tsx`) and the one free-credits panel on the home page (black text on it). Never for text or buttons. |
 | `--ice` | `#eef0ff` | Tinted surface behind screenshots and the In progress chip. |
 | `--ink-2` / `--ink-3` | `#262626` / `#5c5c5c` | Body copy / secondary copy. |
 
@@ -37,7 +37,7 @@ Shape: `--r-sm` 4px (chips), `--r-md` 6px (buttons), `--r-lg` 10px (frames). Not
 Two families. Switzer (`--font-sans`, the Fontshare variable font, self-hosted in `public/fonts/`, declared in `app/globals.css`, preloaded in `app/layout.tsx`; never subset or convert the file, its licence forbids it) is the text face: page titles (every `h1` and `.display`) use the hackathon hero title style, weight 400 with tight tracking, from the `--title-weight`, `--title-leading` and `--title-tracking` tokens; other headings are weight 700; body is 400. Departure Mono (`--font-mono`, self-hosted in `public/fonts/`, declared in `app/globals.css`) is for small labels: chips, stickers, footer column headings, and the hackathon page headings.
 Switzer has no width axis, so do not use `font-stretch`.
 The header wordmark and the giant footer wordmark are plain text, "Claude Builder Club McGill". There is no logo mark; the favicon is just the letters CBC.
-Clawd, the Claude mascot, appears as a small orange figure (and, on the home free-credits panel, as a white pixel Clawd in a graduation cap, from the hackathon sprite set) in a few places (hero footnote, footer, 404). It is a sticker, not a logo: keep it small and never put it in the header.
+Clawd, the Claude mascot, is always the pixel version (`components/PixelClawd.tsx`). It appears as a small orange figure (and, on the home free-credits panel, as a white pixel Clawd in a graduation cap, from the hackathon sprite set) in a few places (footer, 404). It is a sticker, not a logo: keep it small and never put it in the header.
 Do not italicize or recolour a single word in a heading.
 Do not add eyebrow labels, all-caps labels, or numbered `01 / 02 / 03` markers. Use the mono face only for the small labels listed above.
 Join metadata with plain words or spacing, not middle dots.

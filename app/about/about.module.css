@@ -1,26 +1,53 @@
-.header h1 {
-  max-width: 18ch;
+/*
+  About page. Text roles, section spacing, .pale / .blue and the join panel come from home.module.css;
+  only what the home page doesn't have lives here.
+*/
+
+/* Page top: the same left-aligned title and intro as the other inner pages */
+.header {
+  padding-bottom: 0;
 }
 
+.header.header h1 {
+  max-width: 18ch;
+  font-weight: var(--title-weight);
+  letter-spacing: var(--title-tracking);
+}
+
+/* the hammer stays on the same line as "build" */
+.build {
+  white-space: nowrap;
+}
+
+.hammer {
+  margin-right: 0.14em;
+  font-size: 0.8em;
+  letter-spacing: 0;
+}
+
+/* What we do: copy left, photo right; stacked, the photo comes first */
 .split {
   display: grid;
-  gap: var(--s-7);
   align-items: center;
-  padding-bottom: var(--section-y);
+  gap: var(--s-6) clamp(32px, 5vw, 72px);
+  padding-block: clamp(72px, 8.5vw, 128px);
+}
+
+.split + section {
+  padding-top: 0;
 }
 
 .photo {
-  position: relative;
-}
-
-.photo :global(.frame) {
+  width: 100%;
   aspect-ratio: 3 / 2;
+  border-radius: var(--panel-radius);
+  object-fit: cover;
 }
 
 .prose {
   display: grid;
-  gap: var(--s-4);
   justify-items: start;
+  gap: var(--s-4);
 }
 
 .prose h2 {
@@ -31,106 +58,83 @@
   margin-top: var(--s-3);
 }
 
-@media (min-width: 900px) {
-  .split {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-
-  .photo {
-    grid-column: 1 / span 6;
-  }
-
-  .prose {
-    grid-column: 8 / span 5;
-  }
-}
-
-.sectionTitle {
-  margin-bottom: clamp(32px, 4vw, 56px);
-}
-
+/* What members get: a plain table, name on the left and detail on the right, on the same two columns as .split */
 .benefits {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  column-gap: var(--s-7);
+  border-bottom: 1px solid var(--line);
 }
 
 .benefits li {
   display: grid;
-  gap: var(--s-1);
-  padding-block: var(--s-5);
-  border-top: 1px solid rgba(22, 38, 180, 0.2);
+  align-items: baseline;
+  gap: var(--s-1) clamp(32px, 5vw, 72px);
+  padding-block: 22px;
+  border-top: 1px solid var(--line);
 }
 
-.benefits h3 {
-  font-weight: 600;
+.benefits.benefits h3 {
+  font-size: 1.5rem;
 }
 
-@media (min-width: 760px) {
-  .benefits {
+/* How a semester runs: one black panel, numbered like the home page's hackathon stats */
+.semester {
+  --text: var(--white);
+  --text-subtle: #d0d0d0;
+
+  padding: 32px 24px;
+  border-radius: var(--panel-radius);
+  background: var(--black);
+  color: var(--text-subtle);
+}
+
+.semester ol {
+  display: grid;
+  gap: 36px 28px;
+  margin-top: clamp(36px, 5vw, 80px);
+  padding: 0;
+  list-style: none;
+}
+
+.numeral {
+  display: block;
+  margin-bottom: var(--s-3);
+  color: var(--text);
+  font-size: clamp(2.125rem, 3.4vw, 2.875rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.semester ol h3 {
+  margin-bottom: var(--s-2);
+  font-size: 1.375rem;
+}
+
+@media (min-width: 720px) {
+  .benefits li {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .semester {
+    padding: 40px 36px;
+  }
+
+  .semester ol {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.steps {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: var(--s-6) var(--s-6);
-}
+@media (min-width: 860px) {
+  .split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
-.steps li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--s-4);
-  align-items: start;
-  padding-top: var(--s-5);
-  border-top: 2px solid var(--black);
-}
-
-.numeral {
-  font-size: var(--text-h2);
-  font-weight: 700;
-  line-height: 0.9;
-  letter-spacing: -0.03em;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.steps h3 {
-  margin-bottom: var(--s-2);
+  .photo {
+    order: 1;
+  }
 }
 
 @media (min-width: 1000px) {
-  .steps {
+  .semester ol {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-}
-
-.join {
-  display: grid;
-  gap: var(--s-6);
-}
-
-.join h2 {
-  max-width: 16ch;
-}
-
-.joinText {
-  margin-top: var(--s-4);
-  font-size: var(--text-lead);
-  line-height: 1.45;
-}
-
-@media (min-width: 900px) {
-  .join {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-  }
-}
-
-.titleClawd {
-  margin-right: var(--s-2);
-  vertical-align: -6px;
 }

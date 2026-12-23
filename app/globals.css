@@ -790,29 +790,11 @@ button {
   height: 16px;
 }
 
-/* Clawd */
+/* Clawd (components/PixelClawd.tsx) */
 .clawd {
-  display: inline-block;
-  flex: none;
+  width: 96px;
+  height: auto;
   color: var(--claude);
-  vertical-align: middle;
-}
-
-.clawd-eyes {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: blink 5200ms infinite;
-}
-
-@keyframes blink {
-  0%,
-  93%,
-  100% {
-    transform: scaleY(1);
-  }
-  96% {
-    transform: scaleY(0.12);
-  }
 }
 
 .footer-campus {

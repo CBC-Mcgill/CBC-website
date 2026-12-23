@@ -38,8 +38,11 @@
 .hub {
   width: var(--hub);
   height: var(--hub);
+  display: flex;
+  align-items: flex-end;
   position: relative;
   z-index: 1;
+  color: var(--claude);
 }
 
 .group {

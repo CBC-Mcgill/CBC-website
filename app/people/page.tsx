@@ -1,4 +1,4 @@
-import { Clawd } from "@/components/Clawd";
+import { PixelClawd } from "@/components/PixelClawd";
 import { PeopleGrid } from "@/components/people/PeopleGrid";
 import { leadership, associates } from "@/data/people";
 import s from "./people.module.css";
@@ -20,7 +20,7 @@ export default function PeoplePage() {
 
       <div className={s.tree}>
         <div className={s.hub}>
-          <Clawd size="100%" />
+          <PixelClawd />
         </div>
         <section className={s.group} aria-labelledby="leadership">
           <h2 id="leadership" className={s.groupTitle}>

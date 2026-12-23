@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Clawd } from "@/components/Clawd";
 import { PixelClawd } from "@/components/PixelClawd";
 import { CountUp } from "@/components/motion/CountUp";
 import { Button } from "@/components/ui/Button";
@@ -297,11 +296,10 @@ export default function DesignSystemPage() {
 
         <Section id="mascot" title="Clawd" intro="The Claude mascot. A sticker, not a logo: small, orange by default, never in the header.">
           <div className={`${s.demo} ${s.clawds}`}>
-            <Clawd size={32} />
-            <Clawd size={64} />
+            <PixelClawd className="clawd" />
             <PixelClawd className={s.pixelClawd} />
           </div>
-          <p className={s.caption}>Flat Clawd for small stickers; PixelClawd (the hackathon sprite grid) on the free credits plate, with a dark pixel outline.</p>
+          <p className={s.caption}>Always the pixel Clawd (PixelClawd, the hackathon sprite grid).</p>
         </Section>
 
         <Section id="numbers" title="Count up" intro="Stat numbers count from zero once, the first time they scroll into view. Static under reduced motion and without JavaScript.">
