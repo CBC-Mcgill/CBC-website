@@ -13,7 +13,7 @@ Live at https://www.claudebuildersmcgill.ca (canonical) and https://cbc-website-
 ## Design system
 
 The look is a workbench (the hackathon page is the one creative exception, see below): white paper, black type, one brand blue, flat colour bands with hard edges, and real artefacts (product screenshots and club photography) doing the visual work.
-No gradients, glass, glows, or decorative art.
+No gradients, glass, glows, or decorative art, except the site footer: one grainy gradient from black through blue to marigold, textured with `public/assets/textures/`.
 
 ### Tokens (`app/globals.css`)
 
@@ -36,7 +36,7 @@ Shape: `--r-sm` 4px (chips), `--r-md` 6px (buttons), `--r-lg` 10px (frames). Not
 
 Two families. Switzer (`--font-sans`, the Fontshare variable font, self-hosted in `public/fonts/`, declared in `app/globals.css`, preloaded in `app/layout.tsx`; never subset or convert the file, its licence forbids it) is the text face: page titles (every `h1` and `.display`) use the hackathon hero title style, weight 400 with tight tracking, from the `--title-weight`, `--title-leading` and `--title-tracking` tokens; other headings are weight 700; body is 400. Departure Mono (`--font-mono`, self-hosted in `public/fonts/`, declared in `app/globals.css`) is for small labels: chips, stickers, footer column headings, and the hackathon page headings.
 Switzer has no width axis, so do not use `font-stretch`.
-The header wordmark and the giant footer wordmark are plain text, "Claude Builder Club McGill". There is no logo mark; the favicon is just the letters CBC.
+The header wordmark and the footer wordmark are plain text, "Claude Builder Club McGill". There is no logo mark; the favicon is just the letters CBC.
 Clawd, the Claude mascot, is always the pixel version (`components/PixelClawd.tsx`). It appears as a small orange figure (and, on the home free-credits panel, as a white pixel Clawd in a graduation cap, from the hackathon sprite set) in a few places (footer, 404). It is a sticker, not a logo: keep it small and never put it in the header.
 Do not italicize or recolour a single word in a heading.
 Do not add eyebrow labels, all-caps labels, or numbered `01 / 02 / 03` markers. Use the mono face only for the small labels listed above.

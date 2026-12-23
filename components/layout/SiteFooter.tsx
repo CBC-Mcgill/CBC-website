@@ -22,11 +22,11 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="container">
-        <Link className="footer-wordmark" href="/">
-          Claude Builder Club McGill
-        </Link>
         <div className="footer-grid">
           <div className="footer-brand">
+            <Link className="footer-wordmark" href="/">
+              Claude Builder Club McGill
+            </Link>
             <p>
               A student community that learns to build with AI and ships tools
               people use. Montréal, Québec.
