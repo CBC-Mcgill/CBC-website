@@ -44,6 +44,14 @@ export function SiteHeader() {
   }, [pathname]);
   useEffect(() => () => document.documentElement.classList.remove("menu-open"), []);
 
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close(true);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [close]);
+
   const navigation = (
     <>
       {links.map(([label, href], i) => (
@@ -81,8 +89,9 @@ export function SiteHeader() {
           ref={menu}
           className="mobile-menu"
           onToggle={(e) => document.documentElement.classList.toggle("menu-open", e.currentTarget.open)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") close(true);
+          onBlur={(e) => {
+            const nextFocus = e.relatedTarget;
+            if (nextFocus && !e.currentTarget.contains(nextFocus)) close();
           }}
         >
           <summary

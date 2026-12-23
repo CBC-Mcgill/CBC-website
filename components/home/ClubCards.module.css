@@ -53,7 +53,7 @@
   --panel: var(--claude);
   --text: var(--black);
   --text-subtle: #2a1309;
-  --text-muted: #4f2616;
+  --text-muted: #451f10;
 }
 
 .copy {
@@ -204,6 +204,10 @@
 
 .credits .copy {
   padding-bottom: 28px;
+}
+
+.credits :focus-visible {
+  outline-color: var(--black);
 }
 
 .credits .copy p {

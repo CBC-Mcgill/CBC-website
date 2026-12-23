@@ -491,7 +491,7 @@ button {
   position: absolute;
   top: var(--s-2);
   left: var(--s-2);
-  z-index: 100;
+  z-index: 1001;
   padding: var(--s-3) var(--s-4);
   background: var(--black);
   color: var(--white);

@@ -1,5 +1,4 @@
 import { Cursor } from "./Cursor";
-import s from "./ClubArt.module.css";
 
 /** The drawing on the home page's "Bring an idea" panel. */
 
@@ -12,7 +11,7 @@ export function IdeaArt() {
       <rect x="66" y="88" width="104" height="170" rx="8" fill="none" stroke="#9aa5f5" strokeWidth="3" strokeDasharray="9 9"/>
       <rect x="190" y="88" width="204" height="96" rx="8" fill="none" stroke="#9aa5f5" strokeWidth="3" strokeDasharray="9 9"/>
       <rect x="190" y="202" width="92" height="56" rx="8" fill="none" stroke="#9aa5f5" strokeWidth="3" strokeDasharray="9 9"/>
-      <g className={s.piece}>
+      <g>
       <rect x="304" y="196" width="104" height="66" rx="8" fill="#ffc928" transform="rotate(-7 356 229)"/>
       <Cursor x={388} y={240} scale={1.3} />
       </g>

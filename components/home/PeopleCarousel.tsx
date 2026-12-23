@@ -26,6 +26,7 @@ export function PeopleCarousel({ children, label }: { children: ReactNode; label
     let pos = 0;
     let last = performance.now();
     let frame = 0;
+    let hovered = false;
     let paused = false;
     let visible = true;
     let drag: { x: number; start: number; id: number } | null = null;
@@ -77,8 +78,18 @@ export function PeopleCarousel({ children, label }: { children: ReactNode; label
       pos += e.key === "ArrowRight" ? 120 : -120;
       draw();
     };
-    const pause = () => (paused = true);
-    const resume = () => (paused = el.matches(":hover, :focus-within"));
+    const updatePaused = () => {
+      const hasKeyboardFocus = el.matches(":focus-visible, :has(:focus-visible)");
+      paused = hovered || hasKeyboardFocus;
+    };
+    const onEnter = () => {
+      hovered = true;
+      updatePaused();
+    };
+    const onLeave = () => {
+      hovered = false;
+      updatePaused();
+    };
 
     el.addEventListener("pointerdown", onDown);
     el.addEventListener("pointermove", onMove);
@@ -86,10 +97,10 @@ export function PeopleCarousel({ children, label }: { children: ReactNode; label
     el.addEventListener("pointercancel", onUp);
     el.addEventListener("wheel", onWheel, { passive: false });
     el.addEventListener("keydown", onKey);
-    el.addEventListener("pointerenter", pause);
-    el.addEventListener("pointerleave", resume);
-    el.addEventListener("focusin", pause);
-    el.addEventListener("focusout", resume);
+    el.addEventListener("pointerenter", onEnter);
+    el.addEventListener("pointerleave", onLeave);
+    el.addEventListener("focusin", updatePaused);
+    el.addEventListener("focusout", updatePaused);
     return () => {
       cancelAnimationFrame(frame);
       seen.disconnect();
@@ -99,10 +110,10 @@ export function PeopleCarousel({ children, label }: { children: ReactNode; label
       el.removeEventListener("pointercancel", onUp);
       el.removeEventListener("wheel", onWheel);
       el.removeEventListener("keydown", onKey);
-      el.removeEventListener("pointerenter", pause);
-      el.removeEventListener("pointerleave", resume);
-      el.removeEventListener("focusin", pause);
-      el.removeEventListener("focusout", resume);
+      el.removeEventListener("pointerenter", onEnter);
+      el.removeEventListener("pointerleave", onLeave);
+      el.removeEventListener("focusin", updatePaused);
+      el.removeEventListener("focusout", updatePaused);
     };
   }, []);
 
