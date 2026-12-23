@@ -13,7 +13,7 @@ export const metadata = {
 };
 
 const benefits = [
-  { title: "Free Claude Pro access", text: "For every member, for the whole year." },
+  { title: "Free Claude Pro access", text: "3 months, by coming to one of our workshops." },
   { title: "Anthropic API credits", text: "For your build team's project." },
   { title: "Claude Code workshops", text: "Hands-on, bi-weekly, laptop required." },
   { title: "Hackathons and demo days", text: "Build in a day, then show it to the room." },

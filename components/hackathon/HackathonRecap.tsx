@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- layered SVG art positioned by CSS, not photos for next/image */
 import Image from "next/image";
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 
 // Last year: the storage. The section's ground is a rusty drive cage wall (public/hackathon-3d/assets/drive/cage.svg);
@@ -87,7 +88,8 @@ export function HackathonRecap() {
           ))}
         </ul>
         <div className="recap-links">
-          <Button variant="yellow" href="https://cbc-mcgill.devpost.com/project-gallery">Explore on Devpost</Button>
+          <Button variant="yellow" as={Link} href="/hackathon/2026">See the 2026 recap</Button>
+          <Button variant="muted" href="https://cbc-mcgill.devpost.com/project-gallery">Explore on Devpost</Button>
         </div>
       </div>
     </section>

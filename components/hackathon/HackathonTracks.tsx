@@ -1,5 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- layered SVG art positioned by CSS, not photos for next/image */
 import type { CSSProperties, ReactNode } from "react";
+import { hackathonTracks } from "@/data/hackathonTracks";
+import type { HackathonTrackArt } from "@/types";
 
 // The weathering on each stick, drawn like the CPU board's grime (public/hackathon-3d/assets/ram): a rusty outer board
 // with a painted plate inset on it, moss on two corners and a corroded screw in each corner of the plate.
@@ -12,16 +14,15 @@ const ART = "/hackathon-3d/assets/ram";
 // the Claw'd to stand on, the track's motif on the left in warm cream line art, and one small mark on the right.
 // The weathering, glass and bezel are laid over it in CSS (.ram-art), with the same grime as the stick.
 const CREAM = "#fbecd3";
-type Track = "health" | "mind" | "learning" | "creative";
-type Palette = { sky: [string, string, string]; glow: string; ridge: string; ground: string; rim: string; accent: string };
-const PALETTE: Record<Track, Palette> = {
-  health: { sky: ["#4a1622", "#b8344d", "#ff9a6b"], glow: "#ffd9b0", ridge: "#8e2546", ground: "#3a1020", rim: "#ff8a74", accent: "#ff4d6d" },
-  mind: { sky: ["#1f1446", "#5a30a6", "#d877c6"], glow: "#ffd6f2", ridge: "#5f36ad", ground: "#22133d", rim: "#c48cff", accent: "#7ef0e0" },
-  learning: { sky: ["#1b4e70", "#2d9bcc", "#ffd873"], glow: "#fff2bd", ridge: "#3a9460", ground: "#1d4a37", rim: "#9be08a", accent: "#ffb13d" },
-  creative: { sky: ["#0d4544", "#169a8d", "#dcea7a"], glow: "#f7ffd2", ridge: "#c8643a", ground: "#5a1f45", rim: "#ff9a62", accent: "#ff4f8b" },
+type Palette = { shell: string; sky: [string, string, string]; glow: string; ridge: string; ground: string; rim: string; accent: string };
+const PALETTE: Record<HackathonTrackArt, Palette> = {
+  health: { shell: "#6e2a22", sky: ["#4a1622", "#b8344d", "#ff9a6b"], glow: "#ffd9b0", ridge: "#8e2546", ground: "#3a1020", rim: "#ff8a74", accent: "#ff4d6d" },
+  mind: { shell: "#4b2f60", sky: ["#1f1446", "#5a30a6", "#d877c6"], glow: "#ffd6f2", ridge: "#5f36ad", ground: "#22133d", rim: "#c48cff", accent: "#7ef0e0" },
+  learning: { shell: "#7c5a1a", sky: ["#1b4e70", "#2d9bcc", "#ffd873"], glow: "#fff2bd", ridge: "#3a9460", ground: "#1d4a37", rim: "#9be08a", accent: "#ffb13d" },
+  creative: { shell: "#1f5550", sky: ["#0d4544", "#169a8d", "#dcea7a"], glow: "#f7ffd2", ridge: "#c8643a", ground: "#5a1f45", rim: "#ff9a62", accent: "#ff4f8b" },
 };
 const line = { fill: "none", stroke: CREAM, strokeWidth: 6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
-const MOTIF: Record<Track, ReactNode> = {
+const MOTIF: Record<HackathonTrackArt, ReactNode> = {
   health: (
     <>
       <path d="M24 104H74L90 74L110 132L128 86L142 104H214" {...line} />
@@ -57,7 +58,7 @@ const MOTIF: Record<Track, ReactNode> = {
   ),
 };
 
-function Scene({ track }: { track: Track }) {
+function Scene({ track }: { track: HackathonTrackArt }) {
   const { sky, glow, ridge, ground, rim } = PALETTE[track];
   return (
     <svg className="scene" viewBox="0 0 480 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -106,74 +107,25 @@ export function HackathonTracks() {
           <p className="notice"><strong>Not confirmed yet.</strong> The four below are last year’s tracks. The 2027 tracks will be announced closer to the event.</p>
         </div>
         <ul className="bank">
-          <li className="ram ram-health" style={{ "--shell": "#6e2a22" } as CSSProperties}>
-            <div className="rgb" aria-hidden="true"><i></i></div>
-            <div className="ram-body">
-              <RamWear />
-              <div className="ram-text">
-                <h3>Biology and Physical Health</h3>
-                <p>Care is expensive, and medical knowledge hides behind jargon and paywalls.</p>
-                <ul><li>Diagnostic aids for underserved clinics</li><li>Patient education tools</li><li>Health literacy for treatment decisions</li></ul>
+          {hackathonTracks.map((track) => (
+            <li key={track.name} className={`ram ram-${track.art}`} style={{ "--shell": PALETTE[track.art].shell } as CSSProperties}>
+              <div className="rgb" aria-hidden="true"><i></i></div>
+              <div className="ram-body">
+                <RamWear />
+                <div className="ram-text">
+                  <h3>{track.name}</h3>
+                  <p>{track.description}</p>
+                  <ul>{track.examples.map((example) => <li key={example}>{example}</li>)}</ul>
+                </div>
+                <div className="ram-art">
+                  <Scene track={track.art} />
+                  <div className="art-glass" aria-hidden="true"></div>
+                  <canvas className="sprite" data-sprite={track.art} aria-hidden="true"></canvas>
+                </div>
               </div>
-              <div className="ram-art">
-                <Scene track="health" />
-                <div className="art-glass" aria-hidden="true"></div>
-                <canvas className="sprite" data-sprite="health" aria-hidden="true"></canvas>
-              </div>
-            </div>
-            <div className="contacts" aria-hidden="true"><i></i><i></i></div>
-          </li>
-          <li className="ram ram-mind" style={{ "--shell": "#4b2f60" } as CSSProperties}>
-            <div className="rgb" aria-hidden="true"><i></i></div>
-            <div className="ram-body">
-              <RamWear />
-              <div className="ram-text">
-                <h3>Neuroscience and Mental Health</h3>
-                <p>Too few therapists, plus stigma, cost and distance in the way of care.</p>
-                <ul><li>Evidence-based therapeutic support tools</li><li>Mental health literacy platforms</li><li>Early recognition and triage tools</li></ul>
-              </div>
-              <div className="ram-art">
-                <Scene track="mind" />
-                <div className="art-glass" aria-hidden="true"></div>
-                <canvas className="sprite" data-sprite="mind" aria-hidden="true"></canvas>
-              </div>
-            </div>
-            <div className="contacts" aria-hidden="true"><i></i><i></i></div>
-          </li>
-          <li className="ram ram-learning" style={{ "--shell": "#7c5a1a" } as CSSProperties}>
-            <div className="rgb" aria-hidden="true"><i></i></div>
-            <div className="ram-body">
-              <RamWear />
-              <div className="ram-text">
-                <h3>Economic Empowerment and Education</h3>
-                <p>Access to good education and opportunity is still unequal.</p>
-                <ul><li>Adaptive tutoring</li><li>Career transition guidance</li><li>Financial literacy for underserved communities</li></ul>
-              </div>
-              <div className="ram-art">
-                <Scene track="learning" />
-                <div className="art-glass" aria-hidden="true"></div>
-                <canvas className="sprite" data-sprite="learning" aria-hidden="true"></canvas>
-              </div>
-            </div>
-            <div className="contacts" aria-hidden="true"><i></i><i></i></div>
-          </li>
-          <li className="ram ram-creative" style={{ "--shell": "#1f5550" } as CSSProperties}>
-            <div className="rgb" aria-hidden="true"><i></i></div>
-            <div className="ram-body">
-              <RamWear />
-              <div className="ram-text">
-                <h3>Creative Flourishing</h3>
-                <p>As AI takes on routine work, questions of purpose and creativity get urgent.</p>
-                <ul><li>Community storytelling platforms</li><li>Language and culture preservation tools</li><li>Purpose and meaning exploration guides</li></ul>
-              </div>
-              <div className="ram-art">
-                <Scene track="creative" />
-                <div className="art-glass" aria-hidden="true"></div>
-                <canvas className="sprite" data-sprite="creative" aria-hidden="true"></canvas>
-              </div>
-            </div>
-            <div className="contacts" aria-hidden="true"><i></i><i></i></div>
-          </li>
+              <div className="contacts" aria-hidden="true"><i></i><i></i></div>
+            </li>
+          ))}
         </ul>
       </div>
     </section>

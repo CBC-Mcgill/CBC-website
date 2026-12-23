@@ -1,7 +1,8 @@
 /* eslint-disable @next/next/no-img-element -- layered SVG art positioned by CSS, not photos for next/image */
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
-import type { CSSProperties } from "react";
+import { clubLinks } from "@/data/links";
+import type { CSSProperties, ReactNode } from "react";
 
 // Sponsors: a graphics card's sleeve: the heading is its shroud, sitting on top of a dark recess wider than the column
 // (gpu-sleeve) with brass power pipes out of each side (gpu/pipe-*.svg) bending out to the page edge, and a
@@ -17,14 +18,14 @@ const LOGOS = "/hackathon-3d/assets/sponsors";
 // Every logo sits whole inside its window (object-fit: contain, padded), never cropped. Vector logos where the sponsor
 // publishes one; `w`/`h` are the file's own proportions. `bg` paints the window for a logo drawn in white on its brand
 // colour; `size` (default 1) evens out how big each one reads, since a long wordmark and a compact mark fill the box differently.
-type Sponsor = { name: string; href: string; logo?: string; w?: number; h?: number; bg?: string; size?: number };
+type Sponsor = { name: string; href?: string; logo?: string; w?: number; h?: number; bg?: string; size?: number };
 const GROUPS: { title: string; sponsors: Sponsor[] }[] = [
   {
     title: "Track prizes",
     sponsors: [
       { name: "Rootly", href: "https://rootly.com", logo: "rootly.svg", w: 998, h: 198 },
       // pcare.ca is offline, so no better file than the 200px original: its wordmark, cropped, on its own navy
-      { name: "PCare+", href: "https://pcare.ca", logo: "pcare-wordmark.png", w: 159, h: 45, bg: "#081e81", size: 0.8 },
+      { name: "PCare+", logo: "pcare-wordmark.png", w: 159, h: 45, bg: "#081e81", size: 0.8 },
       { name: "Brim Financial", href: "https://brimfinancial.com", logo: "brim.png", w: 957, h: 322, size: 0.8 },
     ],
   },
@@ -41,10 +42,19 @@ const GROUPS: { title: string; sponsors: Sponsor[] }[] = [
     sponsors: [
       { name: "Anthropic", href: "https://anthropic.com", logo: "anthropic.svg", w: 35, h: 24, size: 0.75 },
       { name: "McGill Ventures", href: "https://mcgillvc.ca", logo: "mcgill-ventures.png", w: 2576, h: 302 },
-      { name: "Your company", href: "mailto:mcgillclaudebuilders@gmail.com?subject=Hackathon%202027%20sponsorship" },
+      { name: "Your company", href: `mailto:${clubLinks.email}?subject=Hackathon%202027%20sponsorship` },
     ],
   },
 ];
+
+function SponsorTile({ sponsor, children }: { sponsor: Sponsor; children: ReactNode }) {
+  const className = sponsor.logo ? "sponsor" : "sponsor empty";
+  if (!sponsor.href) return <div className={className}>{children}</div>;
+
+  const isExternal = sponsor.href.startsWith("http");
+  const newTab = isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {};
+  return <a className={className} href={sponsor.href} {...newTab}>{children}</a>;
+}
 
 export function HackathonSponsors() {
   return (
@@ -84,12 +94,12 @@ export function HackathonSponsors() {
                   <ul>
                     {g.sponsors.map((s) => (
                       <li key={s.name}>
-                        <a className={s.logo ? "sponsor" : "sponsor empty"} href={s.href} {...(s.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                        <SponsorTile sponsor={s}>
                           <span className="logo" style={{ backgroundColor: s.bg, "--logo-size": s.size } as CSSProperties}>
                             {s.logo ? <Image src={`${LOGOS}/${s.logo}`} alt="" width={s.w ?? 200} height={s.h ?? 200} sizes="(max-width: 560px) 90vw, 400px" unoptimized={s.logo.endsWith(".svg")} /> : <span className="plus" aria-hidden="true"></span>}
                           </span>
                           <span className="sponsor-text"><strong>{s.name}</strong></span>
-                        </a>
+                        </SponsorTile>
                       </li>
                     ))}
                   </ul>

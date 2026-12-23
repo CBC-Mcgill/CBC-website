@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { PhotoGallery, type GalleryPhoto } from "@/components/hackathon-gallery/PhotoGallery";
@@ -56,7 +57,7 @@ const prizes = [
 
 type Org = {
   name: string;
-  url: string;
+  url?: string;
   logo: string;
   width: number;
   height: number;
@@ -70,7 +71,7 @@ const orgGroups: { title: string; orgs: Org[] }[] = [
     title: "Sub-challenge sponsors",
     orgs: [
       { name: "Rootly", note: "Neuroscience and Mental Health", url: "https://rootly.com", logo: "/assets/sponsors/rootlyhq_logo.jpg", width: 200, height: 200 },
-      { name: "PCare+", note: "Biology and Physical Health", url: "https://pcare.ca", logo: "/assets/sponsors/pcare+_logo.jpg", width: 200, height: 200 },
+      { name: "PCare+", note: "Biology and Physical Health", logo: "/assets/sponsors/pcare+_logo.jpg", width: 200, height: 200 },
       { name: "Brim Financial", note: "Economic Empowerment and Education", url: "https://brimfinancial.com", logo: "/assets/sponsors/brimfinancial_logo.jpg", width: 200, height: 200 },
     ],
   },
@@ -90,6 +91,16 @@ const orgGroups: { title: string; orgs: Org[] }[] = [
     ],
   },
 ];
+
+function OrgTile({ url, children }: { url?: string; children: ReactNode }) {
+  if (!url) return <div className={s.org}>{children}</div>;
+
+  return (
+    <a className={s.org} href={url} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  );
+}
 
 export default function HackathonPage() {
   return (
@@ -194,7 +205,7 @@ export default function HackathonPage() {
               <ul className={s.orgs}>
                 {group.orgs.map((org) => (
                   <li key={org.name}>
-                    <a className={s.org} href={org.url} target="_blank" rel="noopener noreferrer">
+                    <OrgTile url={org.url}>
                       <span className={s.logoTile}>
                         <Image
                           className={org.wordmark ? s.wordmark : undefined}
@@ -207,7 +218,7 @@ export default function HackathonPage() {
                       </span>
                       <span className={s.orgName}>{org.name}</span>
                       {org.note && <span className="small muted">{org.note} track</span>}
-                    </a>
+                    </OrgTile>
                   </li>
                 ))}
               </ul>
