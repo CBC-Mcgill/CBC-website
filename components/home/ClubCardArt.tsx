@@ -40,27 +40,29 @@ export function WorkshopArt() {
   );
 }
 
-/** A wrench turns a bolt down twice, then a star shines. Wrench and bolt turn about the bolt's centre (200, 160). */
+/** An open-end wrench grips a bolt from below and turns it twice, then a star shines. Both turn about (200, 130). */
 export function BuildTeamArt() {
-  const hex = "M224 160L212 180.8H188L176 160L188 139.2H212Z";
+  const hex = "M200 108L219 119V141L200 152L181 141V119Z";
   return (
     <svg viewBox="0 0 400 300" role="img" aria-label="A wrench tightening a bolt, then a star shining">
-      <ellipse cx="216" cy="246" rx="130" ry="10" fill="#000" opacity=".1" />
-      <rect x="120" y="96" width="160" height="128" rx="14" fill="#2338e5" />
-      <g transform="rotate(25 200 160)">
-        <g className={`${a("tBolt")} ${s.tPivot}`}>
-          <path d={hex} fill="#fff" />
-          <circle cx="200" cy="160" r="9" fill="#c9cffd" />
-        </g>
-        <g className={`${a("tWrench")} ${s.tPivot}`} data-clock="">
-          <rect x="232" y="148" width="92" height="24" rx="12" fill="#11121a" />
-          <circle cx="326" cy="160" r="24" fill="#11121a" />
-          <rect x="330" y="151" width="24" height="18" rx="2" fill="#ffc928" />
-          <path d={`M200 122a38 38 0 1 1 0 76a38 38 0 1 1 0-76z${hex}`} fill="#11121a" fillRule="evenodd" />
-        </g>
+      <defs>
+        <mask id="club-wrench-jaw" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="300">
+          <circle cx="200" cy="140" r="36" fill="#fff" />
+          <rect x="180" y="96" width="40" height="36" fill="#000" />
+          <circle cx="200" cy="132" r="20" fill="#000" />
+        </mask>
+      </defs>
+      <ellipse cx="200" cy="284" rx="70" ry="7" fill="#000" opacity=".1" />
+      <g className={`${a("tBolt")} ${s.tPivot}`}>
+        <path d={hex} fill="#fff" />
+        <circle cx="200" cy="130" r="8" fill="#e8b100" />
       </g>
-      <path className={`${a("tStar")} ${s.fromCentre} ${s.off}`} d="M300 40l9 22 22 9-22 9-9 22-9-22-22-9 22-9z" fill="#fff" />
-      <path className={`${a("tStar2")} ${s.fromCentre} ${s.off}`} d="M92 64l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#fff" />
+      <g className={`${a("tWrench")} ${s.tPivot}`} data-clock="">
+        <circle cx="200" cy="140" r="36" fill="#11121a" mask="url(#club-wrench-jaw)" />
+        <rect x="186" y="160" width="28" height="112" rx="14" fill="#11121a" />
+      </g>
+      <path className={`${a("tStar")} ${s.fromCentre} ${s.off}`} d="M286 50l9 22 22 9-22 9-9 22-9-22-22-9 22-9z" fill="#fff" />
+      <path className={`${a("tStar2")} ${s.fromCentre} ${s.off}`} d="M112 64l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#fff" />
     </svg>
   );
 }

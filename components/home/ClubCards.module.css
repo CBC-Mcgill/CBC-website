@@ -135,7 +135,7 @@
 /* Build teams: the wrench turns the bolt a sixth of a turn, swings back, turns it again, then a star shines */
 .tPivot {
   transform-box: view-box;
-  transform-origin: 200px 160px;
+  transform-origin: 200px 130px;
 }
 
 [data-playing] .tWrench { animation-name: tWrench; }
@@ -145,18 +145,18 @@
 
 @keyframes tWrench {
   0%, 6% { transform: none; }
-  20%, 24% { transform: rotate(-60deg); }
+  20%, 24% { transform: rotate(60deg); }
   32%, 36% { transform: none; }
-  50%, 54% { transform: rotate(-60deg); }
+  50%, 54% { transform: rotate(60deg); }
   64%, 100% { transform: none; }
 }
 
 /* a hexagon looks the same after 60 degrees, so the bolt can snap back unseen while the wrench swings back */
 @keyframes tBolt {
   0%, 6% { transform: none; }
-  20%, 35.9% { transform: rotate(-60deg); }
+  20%, 35.9% { transform: rotate(60deg); }
   36% { transform: none; }
-  50%, 100% { transform: rotate(-60deg); }
+  50%, 100% { transform: rotate(60deg); }
 }
 
 @keyframes tStar {
