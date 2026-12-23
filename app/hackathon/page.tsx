@@ -12,7 +12,7 @@ import "./hackathon.css";
 export const metadata: Metadata = {
   title: "Hackathon",
   description:
-    "Claude Builders AI Hackathon. One day to build with Claude at McGill University on April 7, 2027.",
+    "Claude Builders AI Hackathon. One day to build with Claude at McGill University on April 4, 2027.",
 };
 
 // The hackathon page is the one place the site gets creative: a 3D desk scene you scroll into. The header and footer

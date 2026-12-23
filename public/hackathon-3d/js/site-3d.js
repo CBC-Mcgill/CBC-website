@@ -8,22 +8,21 @@ import * as THREE from "../vendor/three/three.module.min.js";
 import { GLTFLoader } from "../vendor/three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "../vendor/three/addons/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "../vendor/meshoptimizer/meshopt_decoder.js";
-import { createDive } from "./dive.js?v=10";
+import { createDive } from "./dive.js?v=11";
 import { makeRoom, REF as ROOM_REF } from "./hero-room.js?v=62";
 
-// Everything that outlives a mount registers a cleanup here; HackathonRuntime.tsx runs them on unmount.
-const cleanups = (window.__hackathonCleanups ??= []);
-const root = document.querySelector(".hk");      // page wrapper: scoped CSS plus the scroll-ready / dive classes
-const journey = document.querySelector(".journey");
-const stage = document.querySelector(".stage");
-const canvas = document.querySelector(".terminal-3d");
+let root = null;                                 // page wrapper: scoped CSS plus the scroll-ready / dive classes
+let journey = null;
+let stage = null;
+let canvas = null;
+let renderer = null;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const clamp = (v) => Math.min(1, Math.max(0, v));
 const ease = (v) => v * v * (3 - 2 * v);
 const smoothRange = (v, a, b) => ease(clamp((v - a) / (b - a)));
 const RAD = Math.PI / 180;
 const ASSET_V = "27";                            // bump after re-exporting cbc-terminal.glb (busts the browser cache)
-const ROOM_TEX_V = "4";                          // bump after changing the room textures in assets/hero-room/textures
+const ROOM_TEX_V = "5";                          // bump after changing the room textures in assets/hero-room/textures
 const DECAL_RECT = [-0.15, 0.05, -0.03, 0.152];     // world z0, y0, z1, y1 on the right flank (x > 0)
 const STRIPE_RECT = [-0.15, 0.007, 0.15, 0.026];      // world x0, y0, x1, y1 on the front lip under the keys (z > 0.08)
 let weatherTex = null;
@@ -42,6 +41,7 @@ const OVERSCAN = Number(params.get("overscan")) || 1;
 // stay crisp instead of being scaled up.
 const QUALITY = {
 	output: 2,         // most canvas pixels per CSS px
+	maxPixels: 5e6,
 	samples: 4,        // antialiasing on the 3D pass
 	idleMs: 48,        // while nobody scrolls, redraw about 20 times a second (the screen's own pace)
 };
@@ -127,39 +127,68 @@ function measureFrame() {
 }
 
 /* ------------------------------------------------------------------ renderer */
-let renderer;
-try {
-	renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance" });
-} catch (e) {
-	console.warn("WebGL unavailable, keeping the painted scene.", e);
+export function mount() {
+	root = document.querySelector(".hk");
+	journey = document.querySelector(".journey");
+	stage = document.querySelector(".stage");
+	canvas = document.querySelector(".terminal-3d");
+	weatherTex = null;
+	artLoads.length = 0;
+	TERM_FRAME.identity();
+	try {
+		renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance" });
+	} catch (e) {
+		console.warn("WebGL unavailable, keeping the painted scene.", e);
+		return () => {};
+	}
+	return init();
 }
-if (renderer) init();
+
+function outputRatio(width, height) {
+	const density = Math.min(devicePixelRatio, QUALITY.output);
+	if (STILL) return density;
+	return Math.min(density, Math.sqrt(QUALITY.maxPixels / (width * height)));
+}
+
+function keepReaderInPlace(changeLayout) {
+	const sections = [...root.querySelectorAll("section")].map((section) => section.querySelector(".about-body") ?? section);
+	const isPastHero = sections[0].getBoundingClientRect().top < 1;
+	const reading = sections.find((section) => section.getBoundingClientRect().bottom > frame.stuck);
+	if (!isPastHero || !reading) {
+		changeLayout();
+		window.scrollTo({ top: 0, behavior: "instant" });
+		return;
+	}
+	const before = reading.getBoundingClientRect().top;
+	changeLayout();
+	const moved = reading.getBoundingClientRect().top - before;
+	window.scrollBy({ top: moved, behavior: "instant" });
+}
 
 function init() {
-	const OUT = Math.min(devicePixelRatio, QUALITY.output);
-	renderer.setPixelRatio(OUT);
 	renderer.outputColorSpace = THREE.SRGBColorSpace;
 	renderer.toneMapping = THREE.AgXToneMapping;          // filmic highlights: the window stays bright without washing out
 	renderer.toneMappingExposure = 1.3;
 	renderer.shadowMap.enabled = true;
 	renderer.shadowMap.type = THREE.PCFShadowMap;        // filtered PCF at 2K: soft, stable edges (VSM blurred into blotchy bands)
 	renderer.shadowMap.autoUpdate = false;               // nothing in the scene moves: shadows are drawn once
-	canvas.addEventListener("webglcontextrestored", () => { renderer.shadowMap.needsUpdate = true; });
 
 	const scene = new THREE.Scene();
 	scene.background = roomSky();
 	scene.backgroundIntensity = 1.7;            // AgX dims white; this keeps the sky in the window high-key
-	const pmrem = new THREE.PMREMGenerator(renderer);
-	scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+	const lightEnvironment = () => {
+		scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+	};
+	lightEnvironment();
 	scene.environmentIntensity = 0.2;              // enough for a crisp highlight on edges and glazes; the sun does the lighting
 
 	const camera = new THREE.PerspectiveCamera(POSE.fov, 1, 0.005, 60);
 	const brush = brushTexture();
 	const screen = makeScreen();
 	const post = makePost();
-	const state = { ready: false, failed: false, gone: false };      // gone: unmounted, so a late model load does nothing
+	const state = { loaded: false, ready: false, lost: false, journeyOn: false, gone: false };      // gone: unmounted, so a late model load does nothing
 	root.style.setProperty("--dive-length", `${PATH.dive.length}svh`);
-	const dive = createDive({ stage, source: canvas, about: document.getElementById("about") });
+	const dive = createDive({ stage, source: canvas, about: document.getElementById("about"), onLost: closeJourney, onRestored: openJourney });
 
 	const lights = roomLights();
 	scene.add(...lights);
@@ -230,32 +259,71 @@ function init() {
 		}
 		if (state.gone) return;
 
+		state.loaded = true;
+		if (!state.lost) showScene();
+	}).catch((err) => {
+		// either model missing: keep the still, and the page scrolls straight on to About
+		if (state.gone) return;
+		console.warn("Could not load the 3D scene; keeping the painted one.", err);
+	});
+
+	function showScene() {
 		state.ready = true;
 		stage.classList.add("has-3d");
 		resize();
-	}).catch((err) => {
-		// either model missing: keep the still, and drop the scroll journey so the page scrolls straight on to About
+		openJourney();
+	}
+
+	function openJourney() {
+		const isAtTop = window.scrollY <= 1;
+		if (!state.ready || state.journeyOn || reducedMotion.matches || !isAtTop) return;
+		state.journeyOn = true;
+		root.classList.add("scroll-ready");
+		dive?.setEnabled(true);
+		resize();
+	}
+
+	function closeJourney() {
+		if (!state.journeyOn) return;
+		state.journeyOn = false;
+		keepReaderInPlace(() => {
+			root.classList.remove("scroll-ready");
+			dive?.setEnabled(false);
+		});
+		resize();
+	}
+
+	function onContextLost() {
 		if (state.gone) return;
-		console.warn("Could not load the 3D scene; keeping the painted one.", err);
+		state.lost = true;
 		state.ready = false;
-		state.failed = true;
 		stage.classList.remove("has-3d");
-		dive?.disable();
-		syncMotion();
-	});
+		closeJourney();
+	}
+
+	function onContextRestored() {
+		if (state.gone) return;
+		state.lost = false;
+		lightEnvironment();
+		renderer.shadowMap.needsUpdate = true;
+		if (state.loaded) showScene();
+	}
+	canvas.addEventListener("webglcontextlost", onContextLost);
+	canvas.addEventListener("webglcontextrestored", onContextRestored);
 
 	/* ---------------- layout + scroll */
 	let W = 1, H = 1;
 	function resize() {
 		measureFrame();
 		W = stage.clientWidth; H = stage.clientHeight;
+		renderer.setPixelRatio(outputRatio(W, H));
 		renderer.setSize(W, H, false);
 		post.setSize(canvas.width, canvas.height);
 		dive?.resize();
 		draw();
 	}
 	function progress() {
-		if (reducedMotion.matches) return 0;
+		if (!state.journeyOn) return 0;
 		const distance = Math.max(1, journey.offsetHeight - H);
 		return clamp((frame.stuck - journey.getBoundingClientRect().top) / distance);
 	}
@@ -313,7 +381,7 @@ function init() {
 	seen.observe(stage);
 	function loop(t) {
 		frameId = requestAnimationFrame(loop);
-		if (!visible || !state.ready) return;
+		if (!visible || !state.ready || reducedMotion.matches) return;
 		// redraw on every scrolled frame, otherwise only as often as something on the desk changes
 		const idle = t - drawnAt >= QUALITY.idleMs;
 		if (!idle && window.scrollY === drawnScroll) return;
@@ -322,35 +390,43 @@ function init() {
 			post.uniforms.uTime.value = t / 1000;
 			// the screen's clock starts with the scene, so the live picture picks up exactly where the still left off
 			startedAt ||= t;
-			if (!reducedMotion.matches && !STILL) screen.tick((t - startedAt) / 1000);
+			if (!STILL) screen.tick((t - startedAt) / 1000);
 		}
 		drawnScroll = window.scrollY;
 		draw();
 	}
 	frameId = requestAnimationFrame(loop);
-	cleanups.push(() => {
+
+	function syncMotion() {
+		if (reducedMotion.matches) closeJourney();
+		else openJourney();
+		resize();
+	}
+	reducedMotion.addEventListener("change", syncMotion);
+	window.addEventListener("resize", resize);
+	window.addEventListener("scroll", openJourney, { passive: true });
+	resize();
+
+	return () => {
 		state.gone = true;
 		state.ready = false;
 		cancelAnimationFrame(frameId);
 		seen.disconnect();
-		dive?.dispose();
-		renderer.dispose();
-		// every visit imports this module afresh and the browser keeps the old copy, so give the GPU memory back by hand.
-		// Not while the canvas is still on the page (a hot reload): the next run needs its context.
-		if (!canvas.isConnected) renderer.forceContextLoss();
-		renderer = null;
-	});
-
-	function syncMotion() { root.classList.toggle("scroll-ready", !reducedMotion.matches && !state.failed); resize(); }
-	root.classList.toggle("scroll-ready", !reducedMotion.matches);
-	reducedMotion.addEventListener("change", syncMotion);
-	window.addEventListener("resize", resize);
-	cleanups.push(() => {
 		reducedMotion.removeEventListener("change", syncMotion);
 		window.removeEventListener("resize", resize);
+		window.removeEventListener("scroll", openJourney);
+		canvas.removeEventListener("webglcontextlost", onContextLost);
+		canvas.removeEventListener("webglcontextrestored", onContextRestored);
 		root.classList.remove("scroll-ready");
-	});
-	resize();
+		dive?.dispose();
+		renderer.dispose();
+		// give the GPU memory back by hand, but not while the canvas is still on the page (a hot reload): the next mount
+		// needs its context
+		if (!canvas.isConnected) renderer.forceContextLoss();
+		root = journey = stage = canvas = renderer = null;
+		weatherTex = null;
+		artLoads.length = 0;
+	};
 }
 
 // the models are meshopt-compressed (see archive-explorations/model/ship_room.sh)
@@ -996,14 +1072,14 @@ function labelDecal() {
 		g.textBaseline = "middle"; g.fillText("CLAUDE BUILDERS", L + 22, T + 34);
 		g.fillStyle = "#3a3022"; g.font = '600 22px ui-monospace, Menlo, monospace';
 		g.fillText("MODEL 27  TERMINAL", L + 22, T + 98);
-		g.fillText("SER  04-07-2027", L + 22, T + 130);
+		g.fillText("SER  04-04-2027", L + 22, T + 130);
 		g.fillText("PROPERTY OF MCGILL", L + 22, T + 162);
 		g.fillRect(L + 22, T + 182, R - L - 44, 3);
 		for (let x = L + 22; x < R - 30; x += 3 + Math.floor(rnd() * 3) * 2) {   // barcode
 			const bw = 2 + Math.floor(rnd() * 3) * 2;
 			g.fillRect(x, T + 198, bw, 74); x += bw;
 		}
-		g.font = '500 16px ui-monospace, Menlo, monospace'; g.fillText("0 4 0 7 2 0 2 7 1 3", L + 26, T + 290);
+		g.font = '500 16px ui-monospace, Menlo, monospace'; g.fillText("0 4 0 4 2 0 2 7 1 3", L + 26, T + 290);
 		// age: water stains, foxing, a scuff through the middle
 		for (let i = 0; i < 90; i++) {
 			g.globalAlpha = 0.05 + rnd() * 0.12; g.fillStyle = rnd() < 0.7 ? "#7a5a2c" : "#3c2c18";
@@ -1082,7 +1158,7 @@ function makeScreen() {
 		const fs = h * 0.048;
 		g.font = `500 ${fs}px ui-monospace, Menlo, monospace`; g.textBaseline = "middle";
 		g.textAlign = "left"; g.fillText("CLAUDE BUILDER CLUB", m * 1.2, m + fs * 0.6);
-		g.textAlign = "right"; g.fillText("HACKATHON  04·07·2027", w - m * 1.2, m + fs * 0.6);
+		g.textAlign = "right"; g.fillText("HACKATHON  04·04·2027", w - m * 1.2, m + fs * 0.6);
 		g.lineWidth = h * 0.004; g.globalAlpha = 0.6;
 		g.beginPath(); g.moveTo(m, m + fs * 1.5); g.lineTo(w - m, m + fs * 1.5); g.stroke();
 		g.beginPath(); g.moveTo(m, h - m - fs * 1.5); g.lineTo(w - m, h - m - fs * 1.5); g.stroke();

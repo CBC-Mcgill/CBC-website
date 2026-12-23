@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- layered SVG art positioned by CSS, not photos for next/image */
 import Link from "next/link";
+import { clubLinks } from "@/data/links";
 
 // FAQ: a power supply. The card trays sit in its housing, under a top strip with the mains inlet and switch
 // (psu/inlet.svg), a honeycomb of vents (psu/honeycomb.svg) and the fan behind its wire guard (psu/grille.svg); the
@@ -54,13 +55,13 @@ export function HackathonFaq() {
                 <button className="bay-face" type="button" aria-expanded="true" aria-controls="faq-when">
                   <span className="switch" aria-hidden="true"><i></i></span><span className="bay-question">When and where is it?</span>
                 </button>
-                <div className="bay-tray"><div className="bay-drawer" id="faq-when"><div><div className="bay-card"><p>Wednesday, April 7, 2027 at McGill University. The room hasn’t been announced yet.</p></div><i className="bay-lip" aria-hidden="true"></i></div></div></div>
+                <div className="bay-tray"><div className="bay-drawer" id="faq-when"><div><div className="bay-card"><p>Sunday, April 4, 2027 at McGill University. The room hasn’t been announced yet.</p></div><i className="bay-lip" aria-hidden="true"></i></div></div></div>
               </li>
               <li className="bay">
                 <button className="bay-face" type="button" aria-expanded="false" aria-controls="faq-apply">
                   <span className="switch" aria-hidden="true"><i></i></span><span className="bay-question">How do I apply?</span>
                 </button>
-                <div className="bay-tray"><div className="bay-drawer" id="faq-apply"><div><div className="bay-card"><p>Applications aren’t open yet. Join the <a href="https://discord.gg/BaEJnjnDdw">club’s Discord</a> to hear when they are.</p></div><i className="bay-lip" aria-hidden="true"></i></div></div></div>
+                <div className="bay-tray"><div className="bay-drawer" id="faq-apply"><div><div className="bay-card"><p>Applications aren’t open yet. Join the <a href={clubLinks.discord}>club’s Discord</a> to hear when they are.</p></div><i className="bay-lip" aria-hidden="true"></i></div></div></div>
               </li>
               <li className="bay">
                 <button className="bay-face" type="button" aria-expanded="false" aria-controls="faq-team-size">

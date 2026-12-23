@@ -16,7 +16,7 @@ const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) 
 const popOut = (t) => { const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 
 export function createCpu(section) {
-	if (!section.querySelector(".cpu")) return { update() {} };
+	if (!section.querySelector(".cpu")) return { update() {}, dispose() {} };
 	const root = section.closest(".hk") ?? document.documentElement;
 	let open = -1, target = 0, frame = 0, last = 0;
 
@@ -68,6 +68,10 @@ export function createCpu(section) {
 	window.addEventListener("scroll", onScroll, { passive: true });
 	window.addEventListener("resize", onScroll);
 	update();
-	(window.__hackathonCleanups ??= []).push(() => { cancelAnimationFrame(frame); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); });
-	return { update };
+	function dispose() {
+		cancelAnimationFrame(frame);
+		window.removeEventListener("scroll", onScroll);
+		window.removeEventListener("resize", onScroll);
+	}
+	return { update, dispose };
 }

@@ -1,4 +1,4 @@
-import { preload, preloadModule } from "react-dom";
+import { ScenePreloads } from "@/components/hackathon/ScenePreloads";
 import { Button } from "@/components/ui/Button";
 import heroStills from "@/data/heroStills.json";
 import { clubLinks } from "@/data/links";
@@ -48,22 +48,14 @@ function HeroStill() {
   );
 }
 
-// Start downloading the scene while the page hydrates instead of after: its scripts, the two models and the city.
-function preloadScene() {
-  const { version, scripts, models, city } = sceneFiles();
-  for (const src of scripts) preloadModule(src, { as: "script" });
-  for (const src of models) preload(src, { as: "fetch", crossOrigin: "anonymous", fetchPriority: "low" });
-  preload(city, { as: "image", crossOrigin: "anonymous", fetchPriority: "low" });   // three loads it with CORS
-  return version;
-}
-
 export function HackathonStage() {
-  const scene = preloadScene();
+  const { version: scene, scripts, models, city } = sceneFiles();
   if (process.env.NODE_ENV === "development" && scene !== heroStills.scene) {
     console.warn("The hackathon hero scene has changed since its loading pictures were captured: run scripts/hero-stills.mjs.");
   }
   return (
     <div className="journey">
+      <ScenePreloads scripts={scripts} models={models} city={city} />
       <div className="stage" data-scene={scene}>
         <HeroStill />
         <canvas className="terminal-3d" aria-hidden="true"></canvas>
@@ -75,7 +67,7 @@ export function HackathonStage() {
             AI Hackathon
           </h1>
           <p className="event-date">
-            <time dateTime="2027-04-07">April 7, 2027</time> at McGill University
+            <time dateTime="2027-04-04">April 4, 2027</time> at McGill University
           </p>
           <details className="apply">
             <Button variant="yellow" as="summary">Apply</Button>

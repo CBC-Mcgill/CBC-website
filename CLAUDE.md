@@ -77,7 +77,7 @@ Check every route at 360px, 768px and 1440px after layout changes.
 - `/sponsors` rewrites to `public/sponsors.html`, a standalone print-ready sponsorship package with its own styles. Leave it alone unless the package changes.
 - `/roulette` rewrites (in `vercel.json`) to the Claude Roulette app. Preserve them.
 - `/hackathon26` redirects to `/hackathon/2026`.
-- Edit `data/projects.ts` for projects, `data/people.ts` for the roster, `data/links.ts` for club destinations, `data/hackathonTracks.ts` for the hackathon tracks.
+- Edit `data/projects.ts` for projects, `data/people.ts` for the roster, `data/links.ts` for club destinations, `data/hackathonTracks.ts` for the hackathon tracks (`/hackathon` and `/hackathon/2026` both read it; `art` picks the drawing).
 - Keep club-supplied names, roles, taglines and numbers; never invent replacements.
 - Project screenshots live in `public/assets/projects/` and are real captures of the products. Club photos live in `public/assets/hackathon_26_photos/` and `public/assets/people/`. No stock or generated imagery.
 - There is no logo. The wordmark is text, and `app/icon.svg` is the letters CBC on marigold. The only Claude branding is Clawd in `--claude` orange, used as a small sticker.
@@ -87,7 +87,9 @@ Check every route at 360px, 768px and 1440px after layout changes.
 The one deliberately different page: a 3D desk scene that fills the screen under the header, then pixel-art sections. It reuses the site header, footer, fonts and `Button`; everything else is its own.
 
 - `app/hackathon/page.tsx` composes the page. Sections are components in `components/hackathon/` (`HackathonStage`, `HackathonAbout`, `HackathonTracks`, `HackathonRecap`, `HackathonSponsors`, `HackathonFaq`, `HackathonTeam`). The markup is server-rendered; the scene is drawn by plain scripts.
-- `components/hackathon/HackathonRuntime.tsx` is the only client component. It loads the scripts after mount and runs their cleanups on unmount, so client-side navigation in and out of the page works.
+- `components/hackathon/HackathonRuntime.tsx` imports the scripts after mount. Each script exports `mount()`, which returns its cleanup, so client-side navigation in and out of the page works.
+- `components/hackathon/ScenePreloads.tsx` must stay a client component. Preloads rendered on the server also fire when another page prefetches `/hackathon`, which makes the whole site download the 3D scene.
+- The long scroll journey only switches on once the scene is ready and the visitor is at the top, so the page never moves under a reader.
 - `public/hackathon-3d/` is the served runtime, not bundled and excluded from lint: `js/` (scene, dither-fade transition, pixel sections), `vendor/`, `assets/` (models, textures, loading pictures, sponsor logos). Credits are in `public/hackathon-3d/CREDITS.md`.
 - The loading pictures of the hero (`assets/hero-stills/`, `data/heroStills.json`) are captured by `scripts/hero-stills.mjs`: rerun it after any change to the scene.
 - `app/hackathon/hackathon.css` is scoped under `.hk` and must stay scoped. The scripts toggle `scroll-ready` and `dive` on `.hk`. Do not add rules for bare elements there.

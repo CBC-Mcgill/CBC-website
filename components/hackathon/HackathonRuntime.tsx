@@ -2,47 +2,32 @@
 
 import { useEffect } from "react";
 
-declare global {
-  interface Window {
-    __hackathonCleanups?: Array<() => void>;
-  }
-}
+type SceneModule = { mount: () => () => void };
 
-const BASE = "/hackathon-3d";
+const SCRIPTS = "/hackathon-3d/js";
 
-// Mounts and unmounts are queued one after another, so a quick unmount (React strict mode in development, or a fast
-// navigation) can never tear down a scene that a newer mount has just started.
-let queue: Promise<void> = Promise.resolve();
-const teardown = () => window.__hackathonCleanups?.splice(0).forEach((cleanup) => cleanup());
-
-// A module runs once per URL, so every mount after the first asks for a new one. The first uses the plain URL, which
-// HackathonStage preloads.
-let runs = 0;
-
-// Starts the plain-JS scene (public/hackathon-3d/js) once the server-rendered markup is on the page, and tears it
-// down on unmount so coming back to /hackathon starts from a clean page.
+// Starts the plain-JS sections and 3D scene (public/hackathon-3d/js) once the server-rendered markup is on the page,
+// each on its own so the sections never wait for the scene, and tears them down on unmount.
 export function HackathonRuntime() {
   useEffect(() => {
-    let cancelled = false;
-    queue = queue.then(async () => {
-      if (cancelled) return;
-      const run = runs++ ? `?run=${runs}` : "";
-      // one at a time and each on its own: the sections (FAQ, photo previews, sprites) still work if the 3D scene fails
+    let isMounted = true;
+    const unmounts: Array<() => void> = [];
+
+    async function start(file: string) {
       try {
-        await import(/* webpackIgnore: true */ `${BASE}/js/site-3d.js${run}`);
+        const { mount }: SceneModule = await import(/* webpackIgnore: true */ `${SCRIPTS}/${file}`);
+        if (isMounted) unmounts.push(mount());
       } catch (error) {
-        console.warn("The hackathon scene failed to start.", error);
+        console.warn(`The hackathon script ${file} failed to start.`, error);
       }
-      try {
-        await import(/* webpackIgnore: true */ `${BASE}/js/inside.js${run}`);
-      } catch (error) {
-        console.warn("The hackathon sections failed to start.", error);
-      }
-      if (!cancelled && location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
-    });
+    }
+
+    start("inside.js");
+    start("site-3d.js");
+
     return () => {
-      cancelled = true;
-      queue = queue.then(teardown);
+      isMounted = false;
+      unmounts.forEach((unmount) => unmount());
     };
   }, []);
   return null;

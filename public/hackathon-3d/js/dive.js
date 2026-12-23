@@ -25,8 +25,7 @@ const SHOW_FROM = 0.06;      // below this the shader output equals the 3D frame
 const DELAY = 0.12;
 const delayed = (t) => Math.min(1, Math.max(0, (t - DELAY) / (1 - DELAY)));
 
-export function createDive({ stage, source, about }) {
-	const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+export function createDive({ stage, source, about, onLost, onRestored }) {
 	const canvas = document.createElement("canvas");
 	canvas.className = "dive-canvas";
 	canvas.setAttribute("aria-hidden", "true");
@@ -48,9 +47,9 @@ export function createDive({ stage, source, about }) {
 	stage.querySelector(".screen-fill").after(canvas);
 
 	const paper = document.createElement("canvas");      // snapshot of the About section
-	let enabled = true, lost = false, capturedKey = "", aboutStale = true;
+	let enabled = false, lost = false, capturedKey = "", aboutStale = true;
 	let low = [1, 1], high = [1, 1], sharp = null;   // canvas sizes: cheap while the effect runs, full once About has resolved
-	const active = () => enabled && !lost && !reducedMotion.matches;
+	const active = () => enabled && !lost;
 
 	// the real section takes over once its top reaches the top of the screen, and keeps the screen until the visitor has
 	// scrolled back up through most of its empty lead (--cpu-lead, plain charcoal in both the live section and the
@@ -70,7 +69,6 @@ export function createDive({ stage, source, about }) {
 
 	window.addEventListener("scroll", arrive, { passive: true });
 	window.addEventListener("resize", arrive);
-	reducedMotion.addEventListener("change", apply);
 	const aboutWatcher = new ResizeObserver(repaint);
 	aboutWatcher.observe(about);
 	document.fonts.ready.then(repaint);
@@ -78,28 +76,29 @@ export function createDive({ stage, source, about }) {
 	// images still loading are missing from the snapshot: retake it as each one arrives
 	const loading = [...about.querySelectorAll("img")].filter((img) => !img.complete);
 	for (const img of loading) img.addEventListener("load", repaint);
-	(window.__hackathonCleanups ??= []).push(() => {
+	function removeListeners() {
 		for (const img of loading) img.removeEventListener("load", repaint);
 		window.removeEventListener("scroll", arrive);
 		window.removeEventListener("resize", arrive);
-		reducedMotion.removeEventListener("change", apply);
 		document.fonts.removeEventListener("loadingdone", repaint);
 		aboutWatcher.disconnect();
 		root.classList.remove("dive");
-	});
+	}
 	let disposed = false;
-	canvas.addEventListener("webglcontextlost", (e) => { if (disposed) return; e.preventDefault(); lost = true; apply(); });
-	canvas.addEventListener("webglcontextrestored", () => { lost = !build(); capturedKey = ""; repaint(); apply(); });
+	canvas.addEventListener("webglcontextlost", (e) => { if (disposed) return; e.preventDefault(); lost = true; onLost(); });
+	canvas.addEventListener("webglcontextrestored", () => { if (disposed) return; lost = !build(); capturedKey = ""; repaint(); if (!lost) onRestored(); });
 	apply();
 
 	return {
 		get active() { return active(); },
-		/** Turn the transition off for good (for example if the 3D scene fails to load). */
-		disable() { enabled = false; apply(); },
+		/** Turn the transition on once the 3D scene is ready, or off if it goes away. */
+		setEnabled(on) { enabled = on; apply(); },
 		/** Unmount: remove the layer and release its GPU memory. */
 		dispose() {
 			disposed = true;
 			enabled = false;
+			removeListeners();
+			tinted.clear();
 			canvas.remove();
 			paper.width = paper.height = 1;
 			gl.getExtension("WEBGL_lose_context")?.loseContext();
