@@ -3,11 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 
-// Last year: the storage. The section's ground is a rusty drive cage wall (public/hackathon-3d/assets/drive/cage.svg);
+// Last year: the storage. The section's ground is a rusty drive cage wall (public/hackathon-3d/assets/drive/cage.webp);
 // two counters sit beside the intro, the photos are the label on an M.2 SSD (gold edge fingers at one end, the screw
 // notch at the other, previews of the other photos down its right end like chips), and each project is a
-// hot-swap drive sled: a lever across the top (drive/handle.svg), a label on its face and the SATA plugs underneath
-// (drive/sata.svg). The sleds and the plate are weathered with drive/grime.svg (hackathon.css, "Last year").
+// hot-swap drive sled: a lever across the top (drive/handle.webp), a label on its face and the SATA plugs underneath
+// (drive/sata.svg). The sleds and the plate are weathered with drive/grime.webp (hackathon.css, "Last year").
 const ART = "/hackathon-3d/assets/drive";
 
 // The 2026 photos on the SSD: the first is the label; the rest show as previews down its right end and swap in when
@@ -74,7 +74,7 @@ export function HackathonRecap() {
         <ul className="sleds">
           {PROJECTS.map((p) => (
             <li className="sled" key={p.name}>
-              <img fetchPriority="low" className="sled-handle" src={`${ART}/handle.svg`} alt="" aria-hidden="true" />
+              <img fetchPriority="low" className="sled-handle" src={`${ART}/handle.webp`} alt="" aria-hidden="true" />
               <div className="sled-body">
                 <div className="sled-label">
                   <h4>{p.name}</h4><p>{p.line}</p>

@@ -87,8 +87,8 @@ function RamWear() {
   return (
     <div className="ram-wear" aria-hidden="true">
       <div className="ram-plate"></div>
-      <img fetchPriority="low" className="moss tl" src={`${ART}/moss-top-left.svg?v=2`} alt="" />
-      <img fetchPriority="low" className="moss br" src={`${ART}/moss-bottom-right.svg?v=2`} alt="" />
+      <img fetchPriority="low" className="moss tl" src={`${ART}/moss-top-left.webp`} alt="" />
+      <img fetchPriority="low" className="moss br" src={`${ART}/moss-bottom-right.webp`} alt="" />
       {["tl", "tr", "bl", "br"].map((c) => (
         <img key={c} fetchPriority="low" className={`screw ${c}`} src={`${ART}/screw.svg`} alt="" />
       ))}

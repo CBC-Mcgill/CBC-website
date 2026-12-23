@@ -2,8 +2,10 @@
 // The picture breaks up into a red beam, the beam dithers away, and About fades in through glitchy dither.
 //
 // How it fits together:
-//   - site-3d.js renders the 3D scene as before, then hands its canvas to capture() and calls draw(t).
-//   - A second canvas on top runs the shader over that frame and over a snapshot of the About section.
+//   - site-3d.js renders the 3D scene as before, then calls capture(), which copies the frame, and draw(t).
+//   - The shader runs over that frame and over a snapshot of the About section, on the scene's own canvas. It shares
+//     the scene's WebGL context so the frame never leaves the GPU: handing it to a second canvas took Safari about
+//     75 ms a frame.
 //   - At the end of the journey the real About section, overlapped by one screen, takes over.
 // Without WebGL 2, or with reduced motion, nothing here applies and the page keeps its plain scroll.
 // Explorations: ../explorations/screen-dive/ ("Dither fade", round 4).
@@ -25,31 +27,29 @@ const SHOW_FROM = 0.06;      // below this the shader output equals the 3D frame
 const DELAY = 0.12;
 const delayed = (t) => Math.min(1, Math.max(0, (t - DELAY) / (1 - DELAY)));
 
-export function createDive({ stage, source, about, onLost, onRestored }) {
-	const canvas = document.createElement("canvas");
-	canvas.className = "dive-canvas";
-	canvas.setAttribute("aria-hidden", "true");
-	const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
-	if (!gl) return null;
+export function createDive({ renderer, stage, about }) {
+	const canvas = renderer.domElement;
+	const gl = renderer.getContext();
 
-	let program, uniforms, textures;
+	let program, uniforms, textures, cheap;
 	function build() {
 		program = link(gl, VERTEX, FRAGMENT);
-		if (!program) return false;
-		uniforms = Object.fromEntries(["uScene", "uAbout", "uRes", "uT", "uTime"].map((n) => [n, gl.getUniformLocation(program, n)]));
-		textures = [makeTexture(gl), makeTexture(gl)];
-		gl.bindVertexArray(gl.createVertexArray());
-		return true;
+		if (program) {
+			uniforms = Object.fromEntries(["uScene", "uAbout", "uRes", "uT", "uTime"].map((n) => [n, gl.getUniformLocation(program, n)]));
+			textures = [makeTexture(gl), makeTexture(gl)];
+			cheap = { buffer: gl.createFramebuffer(), texture: makeTexture(gl, gl.LINEAR), vao: gl.createVertexArray() };
+		}
+		renderer.resetState();
+		return Boolean(program);
 	}
 	if (!build()) return null;
 
 	const root = document.querySelector(".hk");          // the .dive rules live in the scoped page CSS
-	stage.querySelector(".screen-fill").after(canvas);
-
 	const paper = document.createElement("canvas");      // snapshot of the About section
-	let enabled = false, lost = false, capturedKey = "", aboutStale = true;
-	let low = [1, 1], high = [1, 1], sharp = null;   // canvas sizes: cheap while the effect runs, full once About has resolved
-	const active = () => enabled && !lost;
+	let enabled = false, capturedKey = "", capturedSize = "", aboutStale = true, staleSince = 0;
+	// sizes in pixels: the scene's own canvas, the cheap one the effect runs at, and full density once About has resolved
+	let normal = [1, 1], low = [1, 1], high = [1, 1];
+	const active = () => enabled;
 
 	// the real section takes over once its top reaches the top of the screen, and keeps the screen until the visitor has
 	// scrolled back up through most of its empty lead (--cpu-lead, plain charcoal in both the live section and the
@@ -62,10 +62,9 @@ export function createDive({ stage, source, about, onLost, onRestored }) {
 	}
 	function apply() {
 		root.classList.toggle("dive", active());
-		if (!active()) canvas.style.visibility = "hidden";
 		arrive();
 	}
-	const repaint = () => { aboutStale = true; };
+	const repaint = () => { aboutStale = true; staleSince = performance.now(); };
 
 	window.addEventListener("scroll", arrive, { passive: true });
 	window.addEventListener("resize", arrive);
@@ -84,75 +83,118 @@ export function createDive({ stage, source, about, onLost, onRestored }) {
 		aboutWatcher.disconnect();
 		root.classList.remove("dive");
 	}
-	let disposed = false;
-	canvas.addEventListener("webglcontextlost", (e) => { if (disposed) return; e.preventDefault(); lost = true; onLost(); });
-	canvas.addEventListener("webglcontextrestored", () => { if (disposed) return; lost = !build(); capturedKey = ""; repaint(); if (!lost) onRestored(); });
+
+	// shared with three.js, so anything its last draw left on has to be off, and its record of the state is reset after
+	function begin(buffer, [width, height]) {
+		gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
+		for (const test of [gl.DEPTH_TEST, gl.STENCIL_TEST, gl.SCISSOR_TEST, gl.BLEND, gl.CULL_FACE]) gl.disable(test);
+		gl.colorMask(true, true, true, true);
+		gl.viewport(0, 0, width, height);
+		gl.useProgram(program);
+		gl.bindVertexArray(cheap.vao);
+	}
+	function snapshot() {
+		// the copy shows About as it first appears (the processor's cover shut), whatever its state right now:
+		// it can be retaken while the visitor is further down the page with the cover open
+		about.classList.add("is-snapshot");
+		paintSection(about, paper, high[0], high[1], stage.clientWidth);
+		about.classList.remove("is-snapshot");
+		upload(gl, 1, textures[1], paper);
+		aboutStale = false;
+	}
+	function setCanvas([width, height]) {
+		if (canvas.width !== width) canvas.width = width;
+		if (canvas.height !== height) canvas.height = height;
+	}
 	apply();
 
 	return {
 		get active() { return active(); },
 		/** Turn the transition on once the 3D scene is ready, or off if it goes away. */
 		setEnabled(on) { enabled = on; apply(); },
-		/** Unmount: remove the layer and release its GPU memory. */
+		/** The WebGL context came back after a loss: everything on the GPU is gone. */
+		restore() {
+			capturedKey = capturedSize = "";
+			repaint();
+			return build();
+		},
+		/** Unmount: release the GPU memory. */
 		dispose() {
-			disposed = true;
 			enabled = false;
 			removeListeners();
 			tinted.clear();
-			canvas.remove();
+			for (const t of [...textures, cheap.texture]) gl.deleteTexture(t);
+			gl.deleteFramebuffer(cheap.buffer);
+			gl.deleteVertexArray(cheap.vao);
+			gl.deleteProgram(program);
 			paper.width = paper.height = 1;
-			gl.getExtension("WEBGL_lose_context")?.loseContext();
 		},
+		/** Call after the scene's canvas has been sized. */
 		resize() {
-			const dpr = source.width / Math.max(1, stage.clientWidth);
-			const scale = Math.min(1, (stage.clientWidth < 700 ? TUNING.phoneMaxDpr : TUNING.maxDpr) / dpr);
-			low = [Math.max(1, Math.round(source.width * scale)), Math.max(1, Math.round(source.height * scale))];
+			normal = [canvas.width, canvas.height];
+			const scale = Math.min(1, (stage.clientWidth < 700 ? TUNING.phoneMaxDpr : TUNING.maxDpr) * Math.max(1, stage.clientWidth) / canvas.width);
+			low = normal.map((n) => Math.max(1, Math.round(n * scale)));
 			// full screen resolution, for the snapshot and for the last stretch once About has resolved
 			const full = window.devicePixelRatio || 1;
-			high = [Math.max(1, Math.round(stage.clientWidth * full)), Math.max(1, Math.round(stage.clientHeight * full))];
-			sharp = null;
+			high = [stage.clientWidth, stage.clientHeight].map((n) => Math.max(1, Math.round(n * full)));
+			if (Math.abs(high[0] - normal[0]) < 3 && Math.abs(high[1] - normal[1]) < 3) high = normal;
 			capturedKey = "";
 			repaint();
 		},
+		/** Take the picture of About ahead of time, while nobody scrolls, so the transition does not stop to do it. */
+		warm() {
+			if (!active() || !aboutStale || performance.now() - staleSince < 400 || loading.some((img) => !img.complete)) return;
+			snapshot();
+			renderer.resetState();
+		},
+		/** Size the canvas for this point of the transition. Call before the scene draws. */
+		fit(t) { setCanvas(active() && delayed(t) >= SHARP_FROM ? high : normal); },
 		/** True when the stored 3D frame was not captured with this camera pose. */
 		needsFrame(key) { return key !== capturedKey; },
-		/** Copy the 3D canvas. Call in the same task as the render that drew it. */
+		/** Copy the frame on the canvas. Call in the same task as the render that drew it. */
 		capture(key) {
-			upload(gl, 0, textures[0], source);
+			gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+			gl.activeTexture(gl.TEXTURE0);
+			gl.bindTexture(gl.TEXTURE_2D, textures[0]);
+			const size = `${canvas.width}x${canvas.height}`;
+			if (size === capturedSize) gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, canvas.width, canvas.height);
+			else gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGB, 0, 0, canvas.width, canvas.height, 0);
+			gl.generateMipmap(gl.TEXTURE_2D);
+			renderer.resetState();
+			capturedSize = size;
 			capturedKey = key;
 		},
 		/** t runs 0 (plain 3D frame) to 1 (About section). */
 		draw(t, time) {
 			t = delayed(t);
-			const show = active() && t > SHOW_FROM && capturedKey !== "";
-			canvas.style.visibility = show ? "visible" : "hidden";
-			if (!show) return;
-			// The effect is chunky and costly, so it runs at a reduced resolution; once About has fully resolved (the
-			// shader then shows only the snapshot) switch to full resolution, so the last frame is as sharp as the live
-			// section that replaces it and the hand-off shows no change.
-			const wantSharp = t >= SHARP_FROM;
-			if (wantSharp !== sharp) {
-				sharp = wantSharp;
-				[canvas.width, canvas.height] = sharp ? high : low;
+			if (!active() || t <= SHOW_FROM || capturedKey === "") return;
+			if (aboutStale) snapshot();
+			// The effect is chunky and costly, so it runs at a reduced resolution and is scaled up; once About has fully
+			// resolved (the shader then shows only the snapshot) it draws straight to the canvas at full resolution, so
+			// the last frame is as sharp as the live section that replaces it and the hand-off shows no change.
+			const sharp = t >= SHARP_FROM;
+			const size = sharp ? [canvas.width, canvas.height] : low;
+			if (!sharp && cheap.size !== `${low}`) {
+				gl.bindTexture(gl.TEXTURE_2D, cheap.texture);
+				gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, low[0], low[1], 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+				gl.bindFramebuffer(gl.FRAMEBUFFER, cheap.buffer);
+				gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, cheap.texture, 0);
+				cheap.size = `${low}`;
 			}
-			if (aboutStale) {
-				// the copy shows About as it first appears (the processor's cover shut), whatever its state right now:
-				// it can be retaken while the visitor is further down the page with the cover open
-				about.classList.add("is-snapshot");
-				paintSection(about, paper, high[0], high[1], stage.clientWidth);
-				about.classList.remove("is-snapshot");
-				upload(gl, 1, textures[1], paper);
-				aboutStale = false;
-			}
-			gl.viewport(0, 0, canvas.width, canvas.height);
-			gl.useProgram(program);
-			textures.forEach((tex, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); });
+			begin(sharp ? null : cheap.buffer, size);
+			textures.forEach((tex, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); gl.bindSampler(i, null); });
 			gl.uniform1i(uniforms.uScene, 0);
 			gl.uniform1i(uniforms.uAbout, 1);
-			gl.uniform2f(uniforms.uRes, canvas.width, canvas.height);
+			gl.uniform2f(uniforms.uRes, size[0], size[1]);
 			gl.uniform1f(uniforms.uT, t);
 			gl.uniform1f(uniforms.uTime, time);
 			gl.drawArrays(gl.TRIANGLES, 0, 3);
+			if (!sharp) {
+				gl.bindFramebuffer(gl.READ_FRAMEBUFFER, cheap.buffer);
+				gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+				gl.blitFramebuffer(0, 0, low[0], low[1], 0, 0, canvas.width, canvas.height, gl.COLOR_BUFFER_BIT, gl.LINEAR);
+			}
+			renderer.resetState();
 		},
 	};
 }
@@ -172,10 +214,10 @@ function link(gl, vertex, fragment) {
 	console.warn("Dive transition unavailable:", gl.getProgramInfoLog(program));
 	return null;
 }
-function makeTexture(gl) {
+function makeTexture(gl, filter = gl.LINEAR_MIPMAP_LINEAR) {
 	const t = gl.createTexture();
 	gl.bindTexture(gl.TEXTURE_2D, t);
-	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
 	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
 	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 	return t;
@@ -183,6 +225,9 @@ function makeTexture(gl) {
 function upload(gl, unit, texture, image) {
 	gl.activeTexture(gl.TEXTURE0 + unit);
 	gl.bindTexture(gl.TEXTURE_2D, texture);
+	gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+	gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+	gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
 	gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
 	gl.generateMipmap(gl.TEXTURE_2D);
 }
@@ -290,6 +335,14 @@ function setShadow(g, sh, scale) {
 }
 const dropShadows = (filter) => [...(filter || "").matchAll(/drop-shadow\(([^()]*(?:\([^)]*\)[^()]*)*)\)/g)].flatMap((m) => readShadows(m[1]));
 
+// drawImage stretches; an image with object-fit: cover is cropped to its box instead
+function drawFitted(g, art, s, x, y, w, h) {
+	const iw = art.naturalWidth || art.width, ih = art.naturalHeight || art.height;
+	if (s.objectFit !== "cover") return g.drawImage(art, x, y, w, h);
+	const k = Math.max(w / iw, h / ih), [px, py] = s.objectPosition.split(" ").map((v) => parseFloat(v) / 100);
+	g.drawImage(art, (iw - w / k) * px, (ih - h / k) * py, w / k, h / k, x, y, w, h);
+}
+
 // A shader cannot read live page text, so redraw the section from its own layout: boxes first, then each word
 // where the browser put it. Handles text, backgrounds, borders, underlines, canvases and images (SVG files included; not inline SVG).
 function paintSection(section, paper, width, height, cssWidth) {
@@ -345,7 +398,7 @@ function paintSection(section, paper, width, height, cssWidth) {
 				if (s.scale === "1 -1") { g.translate(0, 2 * y + r.height); g.scale(1, -1); }       // the mirrored copies
 				const drops = dropShadows(s.filter);
 				for (const sh of drops) { g.save(); setShadow(g, sh, scale); g.drawImage(art, x, y, r.width, r.height); g.restore(); }
-				if (!drops.length) g.drawImage(art, x, y, r.width, r.height);
+				if (!drops.length) drawFitted(g, art, s, x, y, r.width, r.height);
 				g.restore();
 			}
 			// a rounded box with one border all round: stroke it on the curve
@@ -432,7 +485,8 @@ float ss(float a, float b, float x){ return smoothstep(a, b, x); }
 float bell(float x, float c, float w){ float d = (x - c) / w; return exp(-d * d * 2.5); }
 float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float aspect(){ return uRes.x / uRes.y; }
-vec3 scene(vec2 p){ return textureLod(uScene, p, 0.0).rgb; }
+vec3 sceneLod(vec2 p, float lod){ return textureLod(uScene, vec2(p.x, 1.0 - p.y), lod).rgb; }   // copied from the canvas, so it is bottom up
+vec3 scene(vec2 p){ return sceneLod(p, 0.0); }
 vec3 dest(vec2 p){ return textureLod(uAbout, p, 0.0).rgb; }
 
 /* square phosphor dots; 'cells' counts dots down the screen height */
@@ -448,7 +502,7 @@ vec3 phosphor(vec3 c){
 vec3 matrix(vec2 q, float cells){
 	vec2 asp = vec2(aspect(), 1.0);
 	vec2 g = (q - .5) * asp * cells, id = floor(g), f = fract(g) - .5;
-	vec3 c = textureLod(uScene, (id + .5) / cells / asp + .5, max(0.0, log2(uRes.y / cells) - 1.2)).rgb;
+	vec3 c = sceneLod((id + .5) / cells / asp + .5, max(0.0, log2(uRes.y / cells) - 1.2));
 	return INK * .55 + boxMask(f, .39, cells / uRes.y) * phosphor(c);
 }
 float coarseCells(){ return mix(130.0, 50.0, GRAIN); }

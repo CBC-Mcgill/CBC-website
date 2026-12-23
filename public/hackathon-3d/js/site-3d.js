@@ -8,7 +8,7 @@ import * as THREE from "../vendor/three/three.module.min.js";
 import { GLTFLoader } from "../vendor/three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "../vendor/three/addons/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "../vendor/meshoptimizer/meshopt_decoder.js";
-import { createDive } from "./dive.js?v=11";
+import { createDive } from "./dive.js?v=12";
 import { makeRoom, REF as ROOM_REF } from "./hero-room.js?v=62";
 
 let root = null;                                 // page wrapper: scoped CSS plus the scroll-ready / dive classes
@@ -103,7 +103,7 @@ function glide(x, stops) {
 }
 // The terminal's skin, "Overgrown": aged cream shell, olive-brown trim, moss on the tops, light rust, a peeling
 // inventory label. Weathering is 2D only (textures in the shader and canvases), no new geometry. The grime is the
-// sections' own ram/grime.svg, laid hard-light over the paint as it is on the RAM sticks; the label carries their moss.
+// sections' own ram/grime.webp, laid hard-light over the paint as it is on the RAM sticks; the label carries their moss.
 // A strong warm rim stands in for the sun glowing through the shell's thin edges.
 const SKIN = {
 	rim: "#ffc888", rimAmt: 0.42,
@@ -188,7 +188,7 @@ function init() {
 	const post = makePost();
 	const state = { loaded: false, ready: false, lost: false, journeyOn: false, gone: false };      // gone: unmounted, so a late model load does nothing
 	root.style.setProperty("--dive-length", `${PATH.dive.length}svh`);
-	const dive = createDive({ stage, source: canvas, about: document.getElementById("about"), onLost: closeJourney, onRestored: openJourney });
+	let dive = createDive({ renderer, stage, about: document.getElementById("about") });
 
 	const lights = roomLights();
 	scene.add(...lights);
@@ -252,6 +252,7 @@ function init() {
 		const compiled = renderer.compileAsync(scene, camera);
 		renderer.setRenderTarget(null);
 		await compiled;
+		screen.tick(renderer, 0);
 		for (const t of texturesIn(scene)) {
 			if (state.gone) return;
 			renderer.initTexture(t);
@@ -306,6 +307,7 @@ function init() {
 		state.lost = false;
 		lightEnvironment();
 		renderer.shadowMap.needsUpdate = true;
+		if (dive && !dive.restore()) { dive.dispose(); dive = null; }
 		if (state.loaded) showScene();
 	}
 	canvas.addEventListener("webglcontextlost", onContextLost);
@@ -337,6 +339,7 @@ function init() {
 		const aim = smoothRange(at, ...path.aim);
 		const dolly = path.dolly(at);
 		const transition = diving ? along(at, path.transition) : 0;
+		dive?.fit(transition);
 
 		camera.aspect = W / H;
 		const vfov = camera.fov * RAD, hfov = 2 * Math.atan(Math.tan(vfov / 2) * (STILL || camera.aspect));
@@ -390,7 +393,8 @@ function init() {
 			post.uniforms.uTime.value = t / 1000;
 			// the screen's clock starts with the scene, so the live picture picks up exactly where the still left off
 			startedAt ||= t;
-			if (!STILL) screen.tick((t - startedAt) / 1000);
+			if (!STILL) screen.tick(renderer, (t - startedAt) / 1000);
+			dive?.warm();
 		}
 		drawnScroll = window.scrollY;
 		draw();
@@ -527,13 +531,13 @@ function loadArt(src, draw) {
 // from the foot, and an optional decal projected onto the terminal's right flank (the side the camera opens on).
 function weatherTextures() {
 	if (weatherTex) return weatherTex;
-	// grime: ram/grime.svg rasterised over neutral grey, so the hard-light blend leaves bare paint alone
+	// grime: ram/grime.webp rasterised over neutral grey, so the hard-light blend leaves bare paint alone
 	const c = document.createElement("canvas"); c.width = 1024; c.height = 512;
 	const g = c.getContext("2d");
 	g.fillStyle = "#808080"; g.fillRect(0, 0, c.width, c.height);
 	const grime = tex(c, { srgb: false });
 	grime.wrapS = grime.wrapT = THREE.MirroredRepeatWrapping;    // the sheet is not a tile: mirrored, it repeats without seams
-	loadArt("/hackathon-3d/assets/ram/grime.svg", (img) => { g.drawImage(img, 0, 0, c.width, c.height); grime.needsUpdate = true; });
+	loadArt("/hackathon-3d/assets/ram/grime.webp", (img) => { g.drawImage(img, 0, 0, c.width, c.height); grime.needsUpdate = true; });
 	weatherTex = { grime, decal: labelDecal(), stripe: stripeDecal() };
 	return weatherTex;
 }
@@ -1094,7 +1098,7 @@ function labelDecal() {
 		t.needsUpdate = true;
 	};
 	draw(null);
-	loadArt("/hackathon-3d/assets/ram/moss-bottom-right.svg?v=2", draw);
+	loadArt("/hackathon-3d/assets/ram/moss-bottom-right.webp", draw);
 	return t;
 }
 
@@ -1140,13 +1144,77 @@ function spark(g, cx, cy, size, color) {
 }
 
 /* ------------------------------------------------------------------ the terminal screen: globe idle UI */
+// The artwork is drawn once on a canvas; the globe's turning meridians and the blinking cursor are drawn over it by a
+// shader, into the texture the terminal's glass shows. Redrawing and uploading the whole canvas for every step of the
+// animation took Safari about 35 ms each time.
 function makeScreen() {
 	const c = document.createElement("canvas");
 	const g = c.getContext("2d");
-	const texture = tex(c);
-	let time = 0;
-	function setAspect(a) { c.height = 1440; c.width = Math.round(1440 * a); render(); }   // 2x, so the type stays crisp up close
-	function render() {
+	const art = new THREE.CanvasTexture(c);          // read as plain sRGB numbers, so the lines blend as they would on a canvas
+	art.flipY = false;
+	art.generateMipmaps = false;
+	art.minFilter = art.magFilter = THREE.NearestFilter;
+	const target = new THREE.WebGLRenderTarget(2, 2, {
+		depthBuffer: false, colorSpace: THREE.SRGBColorSpace, anisotropy: 16,
+		generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter,
+	});
+	const uniforms = {
+		tArt: { value: art }, uTime: { value: 0 }, uSize: { value: new THREE.Vector2(2, 2) },
+		uGlobe: { value: new THREE.Vector4() },         // centre x, y, radius x, y
+		uBand: { value: 0 },                            // half the height kept clear for the wordmark
+		uCursor: { value: new THREE.Vector4() },        // x, y, width, height
+	};
+	const amberRgb = [1, 3, 5].map((i) => (parseInt(COLORS.amber.slice(i, i + 2), 16) / 255).toFixed(4)).join(", ");
+	const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+		uniforms, depthTest: false, depthWrite: false,
+		vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+		fragmentShader: `
+			varying vec2 vUv;
+			uniform sampler2D tArt; uniform float uTime, uBand; uniform vec2 uSize; uniform vec4 uGlobe, uCursor;
+			const vec3 AMBER = vec3(${amberRgb});
+			float edge(float d, float sigma){ return 0.5 + 0.5 * tanh(clamp(d / sigma * 0.85, -8.0, 8.0)); }   // a blurred edge
+			void main(){
+				vec2 p = vUv * uSize;                                       // canvas pixels, y down
+				vec3 col = texture2D(tArt, vUv).rgb;
+				float h = uSize.y, glow = 0.0, line = 0.0;
+				vec2 q = (p - uGlobe.xy) / uGlobe.zw;
+				if (dot(q, q) < 1.0 && abs(p.y - uGlobe.y) > uBand) {
+					float wide = h * 0.0025, blur = h * 0.0025, r = sqrt(max(1.0 - q.y * q.y, 1e-4));
+					for (int k = 0; k < 10; k++) {
+						float longitude = uTime * 0.35 + float(k) * 0.6283185;
+						if (cos(longitude) <= 0.0) continue;
+						float x = uGlobe.z * sin(longitude);
+						float slope = x * q.y / (uGlobe.w * r);
+						float d = abs(p.x - uGlobe.x - x * r) / sqrt(1.0 + slope * slope);
+						line = max(line, clamp(wide - d + 0.5, 0.0, 1.0));
+						glow = max(glow, edge(d + wide, blur) - edge(d - wide, blur));
+					}
+					line *= 0.82; glow *= 0.82;
+				}
+				if (mod(floor(uTime * 1.6), 2.0) < 1.0) {
+					vec2 a = p - uCursor.xy, b = uCursor.xy + uCursor.zw - p;
+					float s = h * 0.006;
+					glow = max(glow, (edge(a.x, s) + edge(b.x, s) - 1.0) * (edge(a.y, s) + edge(b.y, s) - 1.0));
+					line = max(line, clamp(min(min(a.x, b.x), min(a.y, b.y)) + 0.5, 0.0, 1.0));
+				}
+				// the scanlines and vignette lie over the lines too
+				float row = mod(floor(p.y), 4.0);
+				float over = 1.0 - 0.16 * (row < 0.5 ? 1.0 : row < 1.5 ? 0.6 : 0.0);
+				over *= 1.0 - 0.45 * clamp((distance(p, uSize * 0.5) - h * 0.35) / (uSize.x * 0.6 - h * 0.35), 0.0, 1.0);
+				col = mix(col, AMBER * over, 1.0 - (1.0 - line) * (1.0 - glow));
+				gl_FragColor = sRGBTransferEOTF(vec4(col, 1.0));            // the target stores sRGB and encodes on write
+			}`,
+	}));
+	const flat = new THREE.Scene();
+	flat.add(quad);
+	const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+	function setAspect(a) {
+		c.height = 1440; c.width = Math.round(1440 * a);       // 2x, so the type stays crisp up close
+		target.setSize(c.width, c.height);
+		uniforms.uSize.value.set(c.width, c.height);
+		drawArt();
+	}
+	function drawArt() {
 		const w = c.width, h = c.height, m = h * 0.075, amber = COLORS.amber;
 		const bg = g.createRadialGradient(w / 2, h / 2, h * 0.1, w / 2, h / 2, w * 0.62);
 		bg.addColorStop(0, "#22130c"); bg.addColorStop(1, "#0b0604");
@@ -1164,11 +1232,13 @@ function makeScreen() {
 		g.beginPath(); g.moveTo(m, h - m - fs * 1.5); g.lineTo(w - m, h - m - fs * 1.5); g.stroke();
 		g.globalAlpha = 1;
 		g.textAlign = "left"; g.fillText("> apply --mcgill", m * 1.2, h - m - fs * 0.55);
-		if (Math.floor(time * 1.6) % 2 === 0) g.fillRect(m * 1.2 + g.measureText("> apply --mcgill ").width, h - m - fs * 1.05, fs * 0.55, fs);
+		uniforms.uCursor.value.set(m * 1.2 + g.measureText("> apply --mcgill ").width, h - m - fs * 1.05, fs * 0.55, fs);
 		g.textAlign = "right"; g.fillText("ONE DAY · BUILD WITH CLAUDE", w - m * 1.2, h - m - fs * 0.55);
 		// Keep the silhouette continuous and clip the near-side grid around the wordmark.
 		const cx = w / 2, cy = h / 2, ry = h * 0.29, rx = Math.min(ry * 2.15, w * 0.36);
 		const bandH = ry * 0.68, bandW = rx * 1.72;
+		uniforms.uGlobe.value.set(cx, cy, rx, ry);
+		uniforms.uBand.value = bandH / 2;
 		const globe = new Path2D();
 		globe.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
 		g.save();
@@ -1185,17 +1255,6 @@ function makeScreen() {
 			const halfWidth = rx * Math.sqrt(1 - s * s);
 			g.moveTo(cx - halfWidth, cy + ry * s);
 			g.lineTo(cx + halfWidth, cy + ry * s);
-		}
-		for (let k = 0; k < 10; k++) {
-			const longitude = time * 0.35 + (k * Math.PI) / 5;
-			const depth = Math.cos(longitude);
-			if (depth <= 0) continue;
-			const x = rx * Math.sin(longitude);
-			g.moveTo(cx, cy - ry);
-			for (let i = 1; i <= 32; i++) {
-				const latitude = Math.PI * i / 32;
-				g.lineTo(cx + x * Math.sin(latitude), cy - ry * Math.cos(latitude));
-			}
 		}
 		g.stroke();
 		g.restore();
@@ -1221,10 +1280,20 @@ function makeScreen() {
 		const vg = g.createRadialGradient(w / 2, h / 2, h * 0.35, w / 2, h / 2, w * 0.6);
 		vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.45)");
 		g.fillStyle = vg; g.fillRect(0, 0, w, h);
-		texture.needsUpdate = true;
+		art.needsUpdate = true;
 	}
 	setAspect(2.9);
-	return { texture, setAspect, tick(t) { time = t; render(); } };
+	return {
+		texture: target.texture,
+		setAspect,
+		/** Draw the screen as it is `t` seconds in. */
+		tick(renderer, t) {
+			uniforms.uTime.value = t;
+			renderer.setRenderTarget(target);
+			renderer.render(flat, ortho);
+			renderer.setRenderTarget(null);
+		},
+	};
 }
 
 // room sky: white at the top, warming to a pale cream towards the horizon

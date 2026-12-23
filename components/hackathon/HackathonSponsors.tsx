@@ -7,8 +7,8 @@ import type { CSSProperties, ReactNode } from "react";
 // (gpu-sleeve) with brass power pipes out of each side (gpu/pipe-*.svg) bending out to the page edge, and a
 // bracket edge (.seam) where Last year's cage ends above it.
 // In the recess, three expansion cards, one per kind of sponsor, each plugged into the board like a RAM stick but a
-// different part: an I/O bracket down its left end in the CPU cover's charcoal finish (gpu/bracket-cover.svg, cropped
-// to the card) and a painted board weathered like the sticks (ram/grime.svg, a corroded screw in each corner). The
+// different part: an I/O bracket down its left end in the CPU cover's charcoal finish (gpu/bracket-cover.webp, cropped
+// to the card) and a painted board weathered like the sticks (ram/grime.webp, a corroded screw in each corner). The
 // cards are chained together by grey ribbon cables, card to card, instead of plugging into slots. On each board the sponsors' logos sit in large white windows across the full
 // column, so they read big and in their own colours (hackathon.css, "Sponsors").
 const ART = "/hackathon-3d/assets/gpu";
@@ -82,7 +82,7 @@ export function HackathonSponsors() {
           <div className="xcards">
             {GROUPS.map((g, i) => (
               <div className={`xcard xcard-${i + 1}`} key={g.title}>
-                <img fetchPriority="low" className="xcard-bracket" src={`${ART}/bracket-cover.svg`} alt="" aria-hidden="true" />
+                <img fetchPriority="low" className="xcard-bracket" src={`${ART}/bracket-cover.webp`} alt="" aria-hidden="true" />
                 <div className="xcard-board">
                   <div className="xcard-wear" aria-hidden="true">
                     {["tl", "tr", "bl", "br"].map((c) => (

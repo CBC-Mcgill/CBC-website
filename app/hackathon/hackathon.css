@@ -134,11 +134,11 @@
 .hk .bay-frame { position: relative; }
 .hk .board .bay { position: relative; display: grid; place-items: center; overflow: clip; border-radius: calc(var(--u) * 14); padding-block: calc(var(--u) * 70 + clamp(1rem, 4svh, 2.5rem)) calc(var(--bar) + clamp(1.5rem, 5svh, 3rem)); }
 /* grime on the bay floor, under everything in it */
-.hk .bay .bay-texture { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: .45; pointer-events: none; }
+.hk .bay .bay-texture { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; opacity: .45; pointer-events: none; }
 /* one shadow for the whole frame, so every part casts it with its bar */
 .hk .frame-bars { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 6px 9px #0008); }
 .hk .frame-bars img { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
-.hk .frame-bars .rail { top: 0; bottom: 0; width: var(--bar); height: 100%; border-radius: calc(var(--u) * 14); }
+.hk .frame-bars .rail { top: 0; bottom: 0; width: var(--bar); height: 100%; object-fit: cover; object-position: top; border-radius: calc(var(--u) * 14); }
 .hk .rail.left { left: 0; } .hk .rail.right { right: 0; }
 /* the outer corners are rounded: the top bar's by its box, the bottom bar's in its SVG */
 .hk .bar-top { top: 0; left: 0; width: 100%; height: var(--bar); border-radius: calc(var(--u) * 14) calc(var(--u) * 14) 0 0; }
@@ -175,7 +175,7 @@
 }
 .hk .about-text::before {
 	content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .35;
-	background: url("/hackathon-3d/assets/about/grain.svg") 0 0 / 240px; mix-blend-mode: soft-light;
+	background: url("/hackathon-3d/assets/about/grain.webp") 0 0 / 240px; mix-blend-mode: soft-light;
 }
 .hk .about-text::after {
 	content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -245,7 +245,7 @@
 .hk .about-body { isolation: isolate; --wall-travel: 5svh; }
 .hk .about-scenery { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .hk .about-scenery img { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
-.hk .scenery-texture { top: 0; left: 0; width: 100%; height: calc(100% + 2 * var(--wall-travel)); opacity: .9; }
+.hk .scenery-texture { top: 0; left: 0; width: 100%; height: calc(100% + 2 * var(--wall-travel)); object-fit: cover; opacity: .9; }
 .hk .scenery-fade { position: absolute; inset: 0 0 calc(-2 * var(--wall-travel)); background: linear-gradient(var(--screen), #15131400 22%, #15131400 72%, var(--screen)); }
 /* parallax: over the section's pass through the window the texture drifts up 2 × --wall-travel more than the page.
    Scroll-driven and transform-only, so it runs off the main thread; browsers without scroll timelines, and reduced
@@ -273,21 +273,21 @@
 .hk .about-art img.mirror { position: absolute; left: 0; scale: 1 -1; }
 .hk .about-art img.mirror.above { bottom: 100%; }
 .hk .about-art img.mirror.below { top: 100%; }
-.hk .about-art::before, .hk .about-art::after { content: ""; position: absolute; z-index: 1; top: -100%; bottom: -100%; width: 13%; pointer-events: none; background: url("/hackathon-3d/assets/about/grain.svg") 0 0 / 240px, linear-gradient(to right, var(--screen) 8%, #151314d9 35%, #15131400); -webkit-mask-image: linear-gradient(to right, #000 40%, transparent); mask-image: linear-gradient(to right, #000 40%, transparent); }
+.hk .about-art::before, .hk .about-art::after { content: ""; position: absolute; z-index: 1; top: -100%; bottom: -100%; width: 13%; pointer-events: none; background: url("/hackathon-3d/assets/about/grain.webp") 0 0 / 240px, linear-gradient(to right, var(--screen) 8%, #151314d9 35%, #15131400); -webkit-mask-image: linear-gradient(to right, #000 40%, transparent); mask-image: linear-gradient(to right, #000 40%, transparent); }
 .hk .about-art::before { left: -1px; }
 .hk .about-art::after { right: -1px; scale: -1 1; }
 /* the bottom of the body, under the board and text */
 .hk .about-fade { --bottom: clamp(12rem, 42svh, 26rem); position: absolute; left: 0; right: 0; bottom: 0; height: var(--bottom); z-index: -1; pointer-events: none;
-	background: url("/hackathon-3d/assets/about/grain.svg") 0 0 / 240px, linear-gradient(#15131400, #15131459 30%, #151314bf 60%, var(--screen) 88%);
+	background: url("/hackathon-3d/assets/about/grain.webp") 0 0 / 240px, linear-gradient(#15131400, #15131459 30%, #151314bf 60%, var(--screen) 88%);
 	-webkit-mask-image: linear-gradient(transparent, #000 55%); mask-image: linear-gradient(transparent, #000 55%); }
 /* the section's top edge, where the art and the pipes coming down into the top bar would otherwise be cut off: over
    everything (the body is its own layer), but only as tall as the space above the board, the body's top padding
    plus, in the dive, the empty lead-in */
 .hk .about-fade-top { position: absolute; top: 0; left: 0; right: 0; z-index: 2; height: calc(var(--cpu-lead, 0px) + var(--pad-top)); pointer-events: none;
-	background: url("/hackathon-3d/assets/about/grain.svg") 0 0 / 240px, linear-gradient(var(--screen) 12%, #151314a6 50%, #15131400);
+	background: url("/hackathon-3d/assets/about/grain.webp") 0 0 / 240px, linear-gradient(var(--screen) 12%, #151314a6 50%, #15131400);
 	-webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
 
-/* pipes behind the board (cpu/cpu-behind-right.svg, 208 × 1759 in the bars' 1039-wide units, as placed in Figma):
+/* pipes behind the board (cpu/cpu-behind-right.webp, 208 × 1759 in the bars' 1039-wide units, as placed in Figma):
    738 in from the left, starting 792 above the frame and ending 566 below it. The file is shown through two windows:
    the top 959 (thin pipes and their collar) hung from the frame's top, the bottom 800 (the wide pipes) from its
    bottom, so they keep their Figma offsets whatever the bay's height. Under the board (z-index in its own stacking
@@ -323,13 +323,13 @@
 .hk .section-head p { margin-top: var(--head-gap); max-width: 40rem; font-size: clamp(1rem, 1.4vw, 1.125rem); line-height: 1.6; color: #c9c6c1; }
 /* the notice: a square brand-yellow plate plugged in at its left like a part on a board: a dark connector block with
    gold pins running out of it into the panel */
-/* It is built like a track RAM stick: a rusty ochre board (ram/grime.svg blended hard-light over the paint) with a
+/* It is built like a track RAM stick: a rusty ochre board (ram/grime.webp blended hard-light over the paint) with a
    painted plate set into it, a small screw in each of the plate's corners. */
 .hk .section-head .notice {
 	--shell: #84601c;
 	position: relative; isolation: isolate; margin: 1.25rem 0 0 10px; padding: 1rem 1.75rem 1rem 3.1rem; font-size: .9375rem; line-height: 1.5; color: #f6ece0; text-shadow: 0 1px 2px #0d0503b3;
 	border-radius: 0 5px 5px 0;
-	background: linear-gradient(#141416 0 0) 0 0 / 1.25rem 100% no-repeat, url("/hackathon-3d/assets/ram/grime.svg") center / 100% 100%, linear-gradient(#0000002e, #00000073), var(--shell);
+	background: linear-gradient(#141416 0 0) 0 0 / 1.25rem 100% no-repeat, url("/hackathon-3d/assets/ram/grime.webp") center / 100% 100%, linear-gradient(#0000002e, #00000073), var(--shell);
 	background-blend-mode: normal, hard-light, normal, normal;
 	box-shadow: inset 0 2px 0 color-mix(in srgb, var(--shell), #ffb070 45%), inset 0 0 0 1px #0006, inset 0 0 16px #120603b3;
 }
@@ -367,7 +367,7 @@
 /* the board the sticks plug into, kept quiet (after the Figma board "Tracks BG / A — Minimal"): dark steel-blue paint,
    one bus of four traces down each side with a jog or two and a branch off the edge (tracks/bus-left.svg and
    bus-right.svg, stretched to the section's height), two pin headers at the top joined by a short link
-   (tracks/headers.svg), a chip either side and four screws, all placed by percent so they never stretch. Soft grime
+   (tracks/headers.webp), a chip either side and four screws, all placed by percent so they never stretch. Soft grime
    (the old tile, faded) and a shadow top and bottom seat it in the charcoal page. */
 .hk .machine section.tracks {
 	--bus-w: clamp(90px, 12vw, 180px);
@@ -375,11 +375,11 @@
 	background:
 		linear-gradient(#000000a6, #0000 2.5rem) top / 100% 3rem no-repeat,
 		linear-gradient(#0000, #000000a6) bottom / 100% 3rem no-repeat,
-		url("/hackathon-3d/assets/tracks/headers.svg") top 18px center / clamp(300px, 46vw, 660px) auto no-repeat,
-		url("/hackathon-3d/assets/cpu/mount.svg") left calc(var(--bus-w) + 4px) top 12% / 22px no-repeat,
-		url("/hackathon-3d/assets/cpu/mount.svg") right calc(var(--bus-w) - 6px) top 18% / 22px no-repeat,
-		url("/hackathon-3d/assets/cpu/mount.svg") left calc(var(--bus-w) - 10px) bottom 11% / 22px no-repeat,
-		url("/hackathon-3d/assets/cpu/mount.svg") right calc(var(--bus-w) + 2px) bottom 8% / 22px no-repeat,
+		url("/hackathon-3d/assets/tracks/headers.webp") top 18px center / clamp(300px, 46vw, 660px) auto no-repeat,
+		url("/hackathon-3d/assets/cpu/mount.webp") left calc(var(--bus-w) + 4px) top 12% / 22px no-repeat,
+		url("/hackathon-3d/assets/cpu/mount.webp") right calc(var(--bus-w) - 6px) top 18% / 22px no-repeat,
+		url("/hackathon-3d/assets/cpu/mount.webp") left calc(var(--bus-w) - 10px) bottom 11% / 22px no-repeat,
+		url("/hackathon-3d/assets/cpu/mount.webp") right calc(var(--bus-w) + 2px) bottom 8% / 22px no-repeat,
 		url("/hackathon-3d/assets/tracks/chip-wide.svg") left 10px top 34% / clamp(64px, 7vw, 104px) auto no-repeat,
 		url("/hackathon-3d/assets/tracks/chip-small.svg") right 12px top 45% / clamp(52px, 5.5vw, 80px) auto no-repeat,
 		url("/hackathon-3d/assets/tracks/bus-left.svg?v=2") left top / var(--bus-w) 100% no-repeat,
@@ -391,7 +391,7 @@
 /* the grime, faded right down so the board reads as plain paint with a few stains */
 .hk .machine section.tracks::before {
 	content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .35;
-	background: url("/hackathon-3d/assets/tracks/grime.svg") center top / 900px 900px repeat;
+	background: url("/hackathon-3d/assets/tracks/grime.webp") center top / 900px 900px repeat;
 }
 .hk .tracks .wide { position: relative; }
 .hk .inside .bank { --peek: 18px; position: relative; display: grid; gap: clamp(1.5rem, 4svh, 2.5rem); width: 100%; padding-bottom: 4svh; }
@@ -423,7 +423,7 @@
 .hk .ram-learning { --c1: #ffd22e; --c2: #3fd8ff; --c3: #ff7a3d; }
 .hk .ram-creative { --c1: #20e6b0; --c2: #d8f53d; --c3: #3d9bff; }
 
-/* the stick: a rusty outer board (the paint, --shell, darkened, with ram/grime.svg blended over it hard-light like
+/* the stick: a rusty outer board (the paint, --shell, darkened, with ram/grime.webp blended over it hard-light like
    the CPU bay's bars), with latch notches bitten out of both sides. On it sits a painted plate (.ram-plate, the same
    grime laid on soft-light) with a corroded screw in each corner and the art window set into
    it. Moss creeps over two corners. */
@@ -438,14 +438,14 @@
 	--m-r: radial-gradient(circle var(--notch) at 100% 55%, #0000 96%, #000) top right / 51% 51% no-repeat, radial-gradient(circle var(--notch) at 100% 45%, #0000 96%, #000) bottom right / 51% 51% no-repeat;
 	-webkit-mask: var(--m-l), var(--m-r); mask: var(--m-l), var(--m-r);
 }
-.hk .ram-body::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; background: url("/hackathon-3d/assets/ram/grime.svg") center / 100% 100%; mix-blend-mode: hard-light; opacity: 1; pointer-events: none; }
+.hk .ram-body::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; background: url("/hackathon-3d/assets/ram/grime.webp") center / 100% 100%; mix-blend-mode: hard-light; opacity: 1; pointer-events: none; }
 .hk .ram-wear { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .hk .ram-plate {
 	position: absolute; inset: 12px 16px 11px 18px; border-radius: 5px; border: 1px solid #0000008c;
 	isolation: isolate; background: radial-gradient(120% 90% at 20% 0, #ffffff14, #fff0 60%), linear-gradient(#fff0 40%, #00000038), var(--shell);
 	box-shadow: inset 0 1px 0 #ffffff26, inset 0 0 18px #0000004d, 0 2px 5px #0000008c;
 }
-.hk .ram-plate::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: url("/hackathon-3d/assets/ram/grime.svg") center / 100% 100%; mix-blend-mode: soft-light; opacity: .55; }
+.hk .ram-plate::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: url("/hackathon-3d/assets/ram/grime.webp") center / 100% 100%; mix-blend-mode: soft-light; opacity: .55; }
 .hk .ram-wear img { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
 .hk .ram-wear .moss { opacity: .9; }
 .hk .ram-wear .moss.tl { top: 0; left: 0; width: clamp(130px, 17%, 200px); height: auto; }
@@ -468,7 +468,7 @@
 	box-shadow: 0 1px 0 color-mix(in srgb, var(--shell), #ffb070 35%), 0 -1px 0 #0000008c, inset 0 2px 4px #000a;
 }
 .hk .scene { position: absolute; inset: 0; width: 100%; height: 100%; filter: saturate(.92); }
-.hk .art-glass { position: absolute; inset: 0; pointer-events: none; background: url("/hackathon-3d/assets/ram/grime.svg") center / 100% 100%; mix-blend-mode: soft-light; opacity: .65; }
+.hk .art-glass { position: absolute; inset: 0; pointer-events: none; background: url("/hackathon-3d/assets/ram/grime.webp") center / 100% 100%; mix-blend-mode: soft-light; opacity: .65; }
 .hk .ram-art::after {
 	content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: 4px;
 	background: linear-gradient(115deg, #fff0 18%, #ffffff17 24%, #fff0 34%), radial-gradient(130% 120% at 60% 55%, #0000 55%, #00000059);
@@ -487,14 +487,14 @@
 .hk .contacts i:last-child { flex: 11; }
 
 /* ---------------------------------------------------------------- Last year: the storage (assets/drive) */
-/* The ground is a drive cage wall: punched steel, rivets and rust (drive/cage.svg, a seamless tile), with a shadow
+/* The ground is a drive cage wall: punched steel, rivets and rust (drive/cage.webp, a seamless tile), with a shadow
    pooled under the column and along the top and bottom to seat it in the charcoal page like the Tracks board. On it
    the counters sit in a screwed-down plate, the photo in a metal bezel, and each project is a hot-swap drive sled.
-   The plate and the sleds are charcoal metal like the CPU frame, weathered with drive/grime.svg (hard-light, as the
-   RAM sticks are with ram/grime.svg). */
+   The plate and the sleds are charcoal metal like the CPU frame, weathered with drive/grime.webp (hard-light, as the
+   RAM sticks are with ram/grime.webp). */
 .hk .machine section.recap {
 	--metal: linear-gradient(#302f2b, #1b1b19);
-	--mount: url("/hackathon-3d/assets/cpu/mount.svg");
+	--mount: url("/hackathon-3d/assets/cpu/mount.webp");
 	--lip: clamp(12px, 1.4vw, 18px);
 	--tab: clamp(6px, .8vw, 10px);
 	--rail-in: clamp(20px, 7vw, 120px);
@@ -506,7 +506,7 @@
 		linear-gradient(#0000, #000000b3) bottom / 100% 4rem no-repeat,
 		radial-gradient(55% 60% at 50% 55%, #0b0a09cc 25%, #0b0a0900 100%),
 		linear-gradient(#16151380, #16151380),
-		url("/hackathon-3d/assets/drive/cage.svg") center top / 360px 360px repeat,
+		url("/hackathon-3d/assets/drive/cage.webp") center top / 360px 360px repeat,
 		#1f1e1b;
 	box-shadow: 0 -1px 0 #000;
 }
@@ -526,7 +526,7 @@
 /* Its top edge is built up in layers like the front of a drive cage rather than a soft shadow: a ribbed steel rail
    screwed along the top, narrower than the sheet so it reads as a separate part sitting on it (::before), the sheet's
    own folded lip under that, and a recessed strip of honeycomb vents just below the fold, as on the power supply
-   (::after, psu/honeycomb.svg). All of it is grimed with drive/grime.svg like the sleds. */
+   (::after, psu/honeycomb.svg). All of it is grimed with drive/grime.webp like the sleds. */
 .hk .stack > .recap::before {
 	content: ""; position: absolute; z-index: 0; pointer-events: none;
 	top: calc(-1 * var(--lip) - var(--tab)); left: var(--rail-in); right: var(--rail-in); height: calc(var(--lip) + var(--tab) + 6px);
@@ -536,7 +536,7 @@
 		var(--mount) left clamp(14px, 2vw, 28px) top 40% / calc(var(--lip) - 2px) no-repeat,
 		var(--mount) right clamp(14px, 2vw, 28px) top 40% / calc(var(--lip) - 2px) no-repeat,
 		linear-gradient(#0000 calc(100% - 7px), #00000099 calc(100% - 7px) calc(100% - 6px), #0000 calc(100% - 6px)),
-		url("/hackathon-3d/assets/drive/grime.svg") center / 100% 600%,
+		url("/hackathon-3d/assets/drive/grime.webp") center / 100% 600%,
 		repeating-linear-gradient(90deg, #0000 0 5px, #0000008c 5px 7px, #ffffff1f 7px 8px) left 8px top 3px / calc(var(--rail-end) - 20px) calc(100% - 10px) no-repeat,
 		repeating-linear-gradient(90deg, #0000 0 5px, #0000008c 5px 7px, #ffffff1f 7px 8px) right 8px top 3px / calc(var(--rail-end) - 20px) calc(100% - 10px) no-repeat,
 		linear-gradient(#ffffff4d 0 1px, #7a766c 1px, #4a4740 45%, #2b2925);
@@ -580,7 +580,7 @@
 .hk :is(.ssd-board, .sled-body) { isolation: isolate; }
 .hk :is(.ssd-board, .sled-body)::before {
 	content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-	background: url("/hackathon-3d/assets/drive/grime.svg") center / 100% 100%; mix-blend-mode: hard-light;
+	background: url("/hackathon-3d/assets/drive/grime.webp") center / 100% 100%; mix-blend-mode: hard-light;
 }
 .hk .ssd-board::before { opacity: .45; }
 /* the intro panel is a plate bolted onto the cage, in the same charcoal metal and grime as the sleds and the SSD's
@@ -601,7 +601,7 @@
 }
 .hk .recap-head::before {
 	content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-	background: url("/hackathon-3d/assets/drive/grime.svg") center / 100% 100%; mix-blend-mode: hard-light; opacity: .55;
+	background: url("/hackathon-3d/assets/drive/grime.webp") center / 100% 100%; mix-blend-mode: hard-light; opacity: .55;
 }
 .hk .inside .readouts { display: flex; gap: .75rem; margin: 0; }
 .hk .readouts div {
@@ -619,7 +619,7 @@
 .hk .ssd { position: relative; max-width: 1140px; margin: clamp(4.5rem, 8vw, 6rem) auto 0; container-type: inline-size; --rise: clamp(22px, 3vw, 40px); }
 /* the SSD's strip: a band of the About processor board's warm charcoal plate across the full width, stepping out
    at square corners into a taller plate behind the SSD, with a screw post in each of the plate's corners. It is
-   weathered like the About section with the same stains, rust and brush marks (about/texture.svg), running edge to
+   weathered like the About section with the same stains, rust and brush marks (about/texture.webp), running edge to
    edge. Shaped with clip-path on the layers inside, so the outer
    filter can light and shadow the stepped outline; 100cqw is the SSD's width. */
 .hk .ssd-strip {
@@ -640,17 +640,17 @@
    each bottom edge */
 .hk .ssd-strip::before {
 	background:
-		url("/hackathon-3d/assets/cpu/mount.svg") left calc(var(--x1) + 8px) top 8px / 14px no-repeat,
-		url("/hackathon-3d/assets/cpu/mount.svg") left calc(var(--x2) - 22px) top 8px / 14px no-repeat,
-		url("/hackathon-3d/assets/cpu/mount.svg") left calc(var(--x1) + 8px) bottom 8px / 14px no-repeat,
-		url("/hackathon-3d/assets/cpu/mount.svg") left calc(var(--x2) - 22px) bottom 8px / 14px no-repeat,
+		url("/hackathon-3d/assets/cpu/mount.webp") left calc(var(--x1) + 8px) top 8px / 14px no-repeat,
+		url("/hackathon-3d/assets/cpu/mount.webp") left calc(var(--x2) - 22px) top 8px / 14px no-repeat,
+		url("/hackathon-3d/assets/cpu/mount.webp") left calc(var(--x1) + 8px) bottom 8px / 14px no-repeat,
+		url("/hackathon-3d/assets/cpu/mount.webp") left calc(var(--x2) - 22px) bottom 8px / 14px no-repeat,
 		linear-gradient(#0000, #0000004d) left 0 bottom var(--cut) / 100% 2.5rem no-repeat,
 		linear-gradient(#0000, #0000004d) left 0 bottom 0 / 100% 2.5rem no-repeat,
 		linear-gradient(#ffffff0a, #0000 40%),
 		linear-gradient(#33322e, #21211e);
 }
 /* the About weathering over the paint: its stains, rust and brush marks */
-.hk .ssd-strip::after { background: url("/hackathon-3d/assets/about/texture.svg") center / cover; mix-blend-mode: multiply; opacity: .6; }
+.hk .ssd-strip::after { background: url("/hackathon-3d/assets/about/texture.webp") center / cover; mix-blend-mode: multiply; opacity: .6; }
 /* the pocket the SSD is sunk into: a recess cut into the plate, a little larger than the board, dark inside with a
    shadow under its top edge and a lit lip along its bottom, so the board reads as set down inside the housing */
 .hk .ssd-pocket {
@@ -658,7 +658,7 @@
 	position: absolute; pointer-events: none; left: calc(-1 * var(--gap)); right: calc(-1 * var(--gap)); top: calc(-1 * var(--gap));
 	height: calc(100% - 1.25rem - var(--rise) - 1.4 * clamp(15px, 1.35vw, 19px) + 2 * var(--gap));
 	border-radius: 10px;
-	background: url("/hackathon-3d/assets/about/texture.svg") center / cover, linear-gradient(#0b0b0a, #121210);
+	background: url("/hackathon-3d/assets/about/texture.webp") center / cover, linear-gradient(#0b0b0a, #121210);
 	background-blend-mode: multiply, normal;
 	box-shadow: inset 0 6px 12px #000d, inset 0 2px 3px #000, inset 4px 0 8px #0008, inset -4px 0 8px #0008, inset 0 -1px 0 #ffffff1f, 0 1px 0 #ffffff14, 0 -1px 0 #000a;
 }
@@ -704,7 +704,7 @@
 .hk .ssd figcaption { margin-top: calc(var(--rise) + 1.25rem); text-align: center; font: 400 clamp(15px, 1.35vw, 19px)/1.4 var(--hero-mono); color: #e4c9ab; text-shadow: 0 1px 3px #000; }
 
 .hk .inside .sub { margin: clamp(4rem, 8vw, 6rem) 0 clamp(2rem, 4vw, 3rem); font-size: clamp(26px, 3.2vw, 40px); line-height: 1.15; text-align: center; text-shadow: 0 1px 3px #000; }
-/* the projects: drive sleds. A lever across the top (drive/handle.svg) overlapping the face, a cream label on the
+/* the projects: drive sleds. A lever across the top (drive/handle.webp) overlapping the face, a cream label on the
    face over a row of vent slots, rails with screw holes along both sides, and the SATA plugs underneath. */
 .hk .inside .sleds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.75rem); max-width: 66rem; margin-inline: auto; }
 .hk .sled { position: relative; display: flex; flex-direction: column; filter: drop-shadow(0 12px 14px #000b); }
@@ -730,7 +730,7 @@
 	box-shadow: 0 0 0 1px #0007, 0 2px 4px #0009;
 }
 /* scuffed at the edges, like a label that has been on the drive a while */
-.hk .sled-label::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: url("/hackathon-3d/assets/drive/grime.svg") center / 100% 100%; mix-blend-mode: multiply; opacity: .07; pointer-events: none; }
+.hk .sled-label::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: url("/hackathon-3d/assets/drive/grime.webp") center / 100% 100%; mix-blend-mode: multiply; opacity: .07; pointer-events: none; }
 .hk .inside .sled-label h4 { font-size: 22px; margin-bottom: .5rem; }
 .hk .sled-label p { font-size: 1rem; line-height: 1.5; }
 /* the link out to the project's Devpost page: a black plate screwed onto the bottom of the label, in the mono face */
@@ -765,24 +765,24 @@
 
 /* ---------------------------------------------------------------- Sponsors: expansion cards (assets/gpu, assets/ram) */
 /* One card per kind of sponsor, stacked down the full column. Each is built like a RAM stick: one painted board in
-   the sticks' saturated paint, a thin weathered rim (ram/grime.svg, hard-light, toned down so it stains rather than
+   the sticks' saturated paint, a thin weathered rim (ram/grime.webp, hard-light, toned down so it stains rather than
    rusts) round a painted plate (the same grime laid soft-light, as on the sticks' plates), a corroded screw in each
    corner and gold contact pins along the bottom split by the key. It reads as an expansion card by its I/O bracket
-   (gpu/bracket-cover.svg, in the CPU cover's charcoal finish) down the left end and a silkscreened label. The logos sit
+   (gpu/bracket-cover.webp, in the CPU cover's charcoal finish) down the left end and a silkscreened label. The logos sit
    in white windows set down into the plate, three across. */
 .hk .sponsors .section-head .btn { margin-top: clamp(1.25rem, 2.4vw, 1.75rem); }
 /* The section is a graphics card seen from the front. The heading is its shroud: charcoal metal weathered like the
-   power supply below (psu/grime.svg, hard-light, drawn at a fixed size and clipped), screwed at the corners, with a
+   power supply below (psu/grime.webp, hard-light, drawn at a fixed size and clipped), screwed at the corners, with a
    block of heatsink fins at its right end. It caps the sleeve: the same width, square along its bottom edge, laid
    over the sleeve's top rim with a shadow seam, so the two read as one part. The sleeve is a dark recess a little
    wider than the column (the backplate's honeycomb faintly showing through) in a metal rim, and holds the cards.
    Brass power pipes come out of a collar on each side wall, run down beside the card and bend out through a second
-   the edge of the page, through a second collar on the way down (gpu/pipe-top.svg and pipe-bottom.svg, the straight runs drawn here), like the
+   the edge of the page, through a second collar on the way down (gpu/pipe-top.webp and pipe-bottom.svg, the straight runs drawn here), like the
    pipes behind the About processor. Everything here is still: no layer is repainted while scrolling. */
 .hk .sponsors { --lap: 26px; --rim: clamp(12px, 1.3vw, 18px); --ext: clamp(0px, (100vw - 1200px) / 2 - 104px, 36px); }
 .hk .sponsors .wide { position: relative; }
 .hk .sponsors .gpu-shroud {
-	--mount: url("/hackathon-3d/assets/cpu/mount.svg");
+	--mount: url("/hackathon-3d/assets/cpu/mount.webp");
 	z-index: 2; isolation: isolate; overflow: clip; width: auto; margin: 0 calc(-1 * var(--ext)) calc(-1 * var(--lap));
 	padding-inline: calc(var(--ext) + clamp(1.25rem, 3vw, 2.25rem));
 	background: var(--mount) left 10px top 10px / 16px no-repeat, var(--mount) right 10px top 10px / 16px no-repeat,
@@ -792,7 +792,7 @@
 	border: 1px solid #ffffff1c; border-bottom-color: #000; border-radius: 18px 18px 2px 2px;
 	box-shadow: inset 0 1px 0 #ffffff26, 0 10px 14px -6px #000e, 0 -12px 30px #0009;
 }
-.hk .sponsors .gpu-shroud::before { content: ""; position: absolute; inset: 0 0 auto; height: 1100px; z-index: -2; pointer-events: none; background: url("/hackathon-3d/assets/psu/grime.svg") center top / 100% 1100px no-repeat; mix-blend-mode: hard-light; opacity: .75; }
+.hk .sponsors .gpu-shroud::before { content: ""; position: absolute; inset: 0 0 auto; height: 1100px; z-index: -2; pointer-events: none; background: url("/hackathon-3d/assets/psu/grime.webp") center top / 100% 1100px no-repeat; mix-blend-mode: hard-light; opacity: .75; }
 /* the heatsink fins, seen end-on through a cut-out in the shroud */
 .hk .sponsors .gpu-shroud::after {
 	content: ""; position: absolute; z-index: -1; right: calc(var(--ext) + clamp(1.25rem, 3vw, 2.25rem)); top: clamp(1.25rem, 2.6vw, 1.75rem); bottom: clamp(1.5rem, 2.8vw, 2rem); width: min(34%, 26rem);
@@ -811,10 +811,10 @@
 	box-shadow: inset 0 8px 18px #000e, inset 0 0 0 1px #000, 0 24px 48px #000c;
 }
 .hk .gpu-sleeve::before {
-	--mount: url("/hackathon-3d/assets/cpu/mount.svg");
+	--mount: url("/hackathon-3d/assets/cpu/mount.webp");
 	content: ""; position: absolute; inset: calc(-1 * var(--rim)); z-index: -1; padding: var(--rim); border-radius: inherit; pointer-events: none;
 	background: var(--mount) left calc(var(--rim) / 2 - 7px) bottom calc(var(--rim) / 2 - 7px) / 14px no-repeat, var(--mount) right calc(var(--rim) / 2 - 7px) bottom calc(var(--rim) / 2 - 7px) / 14px no-repeat,
-		url("/hackathon-3d/assets/psu/grime.svg") center top / 100% 1100px repeat-y, linear-gradient(90deg, #2f2e2a, #3a3934 50%, #2a2926);
+		url("/hackathon-3d/assets/psu/grime.webp") center top / 100% 1100px repeat-y, linear-gradient(90deg, #2f2e2a, #3a3934 50%, #2a2926);
 	background-blend-mode: normal, normal, hard-light, normal;
 	box-shadow: inset 0 0 0 1px #ffffff0f;
 	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
@@ -828,8 +828,8 @@
 	--tube: #2a1e07 0, #7d5a1a 1.2px, #c49332 2.6px, #f6dc8e 3.6px, #d8ac46 4.6px, #a77a25 6.6px, #5e4413 8.2px, #2a1e07 9px, #0000 9px 12px;
 	display: none; position: absolute; z-index: -2; top: 30%; bottom: 6%; left: calc(100% + var(--rim)); width: 50vw; pointer-events: none;
 	background:
-		url("/hackathon-3d/assets/gpu/pipe-top.svg") left top / 80px 90px no-repeat,
-		url("/hackathon-3d/assets/gpu/pipe-bottom.svg") left bottom / 100px 86px no-repeat,
+		url("/hackathon-3d/assets/gpu/pipe-top.webp") left top / 80px 90px no-repeat,
+		url("/hackathon-3d/assets/gpu/pipe-bottom.webp") left bottom / 100px 86px no-repeat,
 		repeating-linear-gradient(90deg, var(--tube)) left 41.5px top 90px / 33px calc(100% - 176px) no-repeat,
 		repeating-linear-gradient(180deg, var(--tube)) left 100px bottom 1.5px / calc(100% - 100px) 33px no-repeat;
 	filter: drop-shadow(0 6px 5px #000b);
@@ -870,10 +870,10 @@
 }
 .hk .sponsors .seam {
 	position: absolute; z-index: 0; inset: 0 0 auto; height: var(--d); pointer-events: none; clip-path: var(--edge);
-	--mount: url("/hackathon-3d/assets/cpu/mount.svg");
+	--mount: url("/hackathon-3d/assets/cpu/mount.webp");
 	background: var(--mount) left clamp(16px, 3vw, 44px) top calc(var(--d) / 2 - 6px) / 14px no-repeat, var(--mount) right clamp(16px, 3vw, 44px) top calc(var(--d) / 2 - 6px) / 14px no-repeat,
 		linear-gradient(#0000 calc(100% - 3px), #6a665d calc(100% - 3px) calc(100% - 2px), #3a3833 calc(100% - 2px)),
-		url("/hackathon-3d/assets/psu/grime.svg") center top / 100% 1100px no-repeat, linear-gradient(#2b2a26, #3a3934 70%, #45433d);
+		url("/hackathon-3d/assets/psu/grime.webp") center top / 100% 1100px no-repeat, linear-gradient(#2b2a26, #3a3934 70%, #45433d);
 	background-blend-mode: normal, normal, normal, hard-light, normal;
 }
 .hk .xcards { display: grid; gap: clamp(2.5rem, 5vw, 3.75rem); margin-top: clamp(2.5rem, 5vw, 3.5rem); }
@@ -887,13 +887,13 @@
 	box-shadow: inset 0 2px 0 color-mix(in srgb, var(--shell), #cfe4ff 35%), inset 0 0 0 1px #0006, inset 0 0 22px #04080cb3;
 }
 .hk .xcard-wear { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
-.hk .xcard-wear::before { content: ""; position: absolute; inset: 0; background: url("/hackathon-3d/assets/ram/grime.svg") center / 100% 100%; mix-blend-mode: hard-light; opacity: .4; }
+.hk .xcard-wear::before { content: ""; position: absolute; inset: 0; background: url("/hackathon-3d/assets/ram/grime.webp") center / 100% 100%; mix-blend-mode: hard-light; opacity: .4; }
 /* the plate */
 .hk .xcard-wear::after {
 	content: ""; position: absolute; inset: 7px 8px 7px 9px; border-radius: 5px; border: 1px solid #0000008c;
 	/* the grime's stains in the card's own paint colour (blended "color", which drops the grime's rust hue), then
 	   a thin coat of the same paint over the top so the stains stay faint rather than blotchy */
-	background: linear-gradient(color-mix(in srgb, var(--shell) 50%, #0000) 0 0), linear-gradient(var(--shell) 0 0), url("/hackathon-3d/assets/ram/grime.svg") center / 100% 100%, radial-gradient(120% 90% at 20% 0, #ffffff14, #fff0 60%), linear-gradient(#fff0 40%, #00000038), var(--shell);
+	background: linear-gradient(color-mix(in srgb, var(--shell) 50%, #0000) 0 0), linear-gradient(var(--shell) 0 0), url("/hackathon-3d/assets/ram/grime.webp") center / 100% 100%, radial-gradient(120% 90% at 20% 0, #ffffff14, #fff0 60%), linear-gradient(#fff0 40%, #00000038), var(--shell);
 	background-blend-mode: normal, color, normal, normal, soft-light, normal;
 	box-shadow: inset 0 1px 0 #ffffff26, inset 0 0 18px #0000004d, 0 2px 5px #0000008c;
 }
@@ -953,13 +953,13 @@
 
 
 /* ---------------------------------------------------------------- FAQ: a power supply (assets/psu) */
-/* The card trays sit in a power supply's housing: charcoal metal weathered with psu/grime.svg, screwed at the
-   corners. Across its top run the mains inlet and switch (psu/inlet.svg), a honeycomb of vents (psu/honeycomb.svg)
-   and the fan behind its wire guard (psu/grille.svg); the trays sit in a dark recess under them, and the modular
-   cable sockets (psu/modular.svg) run along the bottom. Pushing a red switch down releases a tray, like a SIM or SD
+/* The card trays sit in a power supply's housing: charcoal metal weathered with psu/grime.webp, screwed at the
+   corners. Across its top run the mains inlet and switch (psu/inlet.webp), a honeycomb of vents (psu/honeycomb.svg)
+   and the fan behind its wire guard (psu/grille.webp); the trays sit in a dark recess under them, and the modular
+   cable sockets (psu/modular.webp) run along the bottom. Pushing a red switch down releases a tray, like a SIM or SD
    card, with the answer on it. */
 .hk .psu {
-	--mount: url("/hackathon-3d/assets/cpu/mount.svg");
+	--mount: url("/hackathon-3d/assets/cpu/mount.webp");
 	position: relative; isolation: isolate; max-width: 66rem; margin-inline: auto;
 	padding: clamp(1rem, 2.2vw, 1.75rem) clamp(1rem, 2.6vw, 2.25rem) clamp(1rem, 2.2vw, 1.5rem);
 	background: var(--mount) left 10px top 10px / 16px no-repeat, var(--mount) right 10px top 10px / 16px no-repeat,
@@ -972,18 +972,15 @@
    housing grows, the texture is only uncovered, never redrawn: stretching it made every frame of the slide re-raster
    the whole SVG, which dropped the trays to about 30fps */
 .hk .psu { overflow: clip; }
-.hk .psu::before { content: ""; position: absolute; inset: 0 0 auto; height: 3200px; z-index: -1; pointer-events: none; background: url("/hackathon-3d/assets/psu/grime.svg") center top / 100% 1100px repeat-y; mix-blend-mode: hard-light; will-change: transform; }
+.hk .psu::before { content: ""; position: absolute; inset: 0 0 auto; height: 3200px; z-index: -1; pointer-events: none; background: url("/hackathon-3d/assets/psu/grime.webp") center top / 100% 1100px repeat-y; mix-blend-mode: hard-light; will-change: transform; }
 .hk .psu img { display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
 .hk .psu-top { display: flex; align-items: center; gap: clamp(.75rem, 2vw, 1.5rem); margin: 0 clamp(.5rem, 1.5vw, 1rem) clamp(1.25rem, 3vw, 2rem); }
 .hk .psu-inlet { flex: none; width: clamp(112px, 17vw, 210px); height: auto; filter: drop-shadow(0 4px 6px #0009); }
 .hk .psu-vents { position: relative; flex: 1; align-self: stretch; display: grid; place-items: center; min-height: clamp(64px, 9vw, 120px); margin-block: clamp(.25rem, 1vw, .75rem); border-radius: 8px; background: url("/hackathon-3d/assets/psu/honeycomb.svg") center / 18px auto repeat, #26251f; box-shadow: inset 0 3px 8px #000c, 0 1px 0 #ffffff14; }
 /* FAQ sprayed across the grill in brand yellow, a little crooked and spilling past its edges */
 .hk .inside .spray { position: absolute; inset: -12% 0; display: grid; place-items: center; margin: 0; pointer-events: none; }
-.hk .spray svg { display: block; width: auto; height: 100%; max-width: 100%; overflow: visible; }
-.hk .spray text { font-family: var(--hero-sans); font-size: 92px; font-weight: 700; letter-spacing: -.04em; }
-.hk .spray-paint { fill: var(--marigold); opacity: .93; }
-.hk .spray-mist { fill: var(--marigold); opacity: .55; }
-.hk .spray-drips { fill: var(--marigold); opacity: .88; }
+/* the picture has room for the mist and drips round its 320 x 110 middle, which is as wide as the grill */
+.hk .spray img { position: absolute; top: 0; left: -6.25%; margin-top: -6.25%; width: 112.5%; height: auto; aspect-ratio: 360 / 150; max-width: none; }
 .hk .psu-fan { flex: none; width: clamp(80px, 11vw, 136px); height: auto; filter: drop-shadow(0 4px 6px #0009); }
 /* the recess the trays sit in */
 .hk .psu .bays { padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1rem, 2.6vw, 2rem); background: #0f0f0ee6; border-radius: 10px; box-shadow: inset 0 4px 12px #000d, inset 0 0 0 1px #000, 0 1px 0 #ffffff17; }
@@ -997,7 +994,7 @@
 /* the bay: weathered charcoal metal like the housing (the grime blended hard-light over the paint) */
 .hk .bay-face {
 	position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 12px 17px; font: inherit; color: inherit; text-align: left; cursor: pointer;
-	background: url("/hackathon-3d/assets/ram/grime.svg") center / 100% 100%, linear-gradient(#45433d, #2d2c28 12px, #232220);
+	background: url("/hackathon-3d/assets/ram/grime.webp") center / 100% 100%, linear-gradient(#45433d, #2d2c28 12px, #232220);
 	background-blend-mode: hard-light, normal;
 	border: 0; border-radius: 8px;
 	box-shadow: inset 0 1px 0 #ffffff33, inset 0 -2px 0 #000a, 0 8px 18px #000a;
@@ -1115,7 +1112,6 @@ html:not(.js) .hk .bay-face[aria-expanded="false"] + .bay-tray .bay-card { visib
 /* ---- dive.css */
 /* "Dither fade" transition (see dive.js). Everything here applies only while html.dive is set:
    WebGL 2 available and reduced motion off. Otherwise the page keeps its plain scroll. */
-.hk .dive-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; visibility: hidden; }
 
 /* one screen of stage, the scroll distance the camera move and transition play over (--dive-length comes from PATH.dive
    in site-3d.js, whose stops are measured along it), and the stretch under the intro while the frame opens (--lead) */
