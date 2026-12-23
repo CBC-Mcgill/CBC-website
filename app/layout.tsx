@@ -1,17 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { Reveal } from "@/components/motion/Reveal";
-
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
-  axes: ["opsz", "wdth"],
-  variable: "--font-bricolage",
-  display: "swap",
-});
+import { AgentationToolbar } from "@/components/dev/AgentationToolbar";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.claudebuildersmcgill.ca"),
@@ -42,8 +35,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={bricolage.variable} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Switzer is the site typeface. It and Departure Mono are self-hosted (public/fonts, declared in globals.css). */}
+        <link rel="preload" href="/fonts/switzer-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* Marks the document before paint so reveal styles never hide content from no-JS visitors. */}
         <script
           dangerouslySetInnerHTML={{
@@ -59,6 +54,7 @@ export default function RootLayout({
         </main>
         <SiteFooter />
         <Reveal />
+        <AgentationToolbar />
       </body>
     </html>
   );

@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Clawd } from "@/components/Clawd";
-import { DiscordIcon } from "@/components/icons";
+import { IdeaArt } from "@/components/home/ClubArt";
+import { Button } from "@/components/ui/Button";
 import { clubLinks } from "@/data/links";
+import h from "../home.module.css";
 import s from "./about.module.css";
 
 export const metadata = {
@@ -12,7 +13,7 @@ export const metadata = {
 };
 
 const benefits = [
-  { title: "Free Claude Pro access", text: "For every member, for the whole year." },
+  { title: "Free Claude Pro access", text: "3 months, by coming to one of our workshops." },
   { title: "Anthropic API credits", text: "For your build team's project." },
   { title: "Claude Code workshops", text: "Hands-on, bi-weekly, laptop required." },
   { title: "Hackathons and demo days", text: "Build in a day, then show it to the room." },
@@ -26,11 +27,23 @@ const steps = [
   { title: "Demo day and hackathon", text: "Show it to the club and our partners." },
 ];
 
+const external = { target: "_blank", rel: "noopener noreferrer" };
+
+/** Shares the home page's text roles, section spacing and coloured panels (home.module.css). */
 export default function AboutPage() {
   return (
-    <>
+    <div className={h.page}>
       <header className={`container page-head ${s.header}`}>
-        <h1>A club for people who would rather build it.</h1>
+        <h1>
+          A club for people who would rather{" "}
+          <span className={s.build}>
+            <span className={s.hammer} aria-hidden="true">
+              🔨
+            </span>
+            build
+          </span>{" "}
+          it.
+        </h1>
         <p className="lead">
           Claude Builder Club started at McGill as a place to learn AI by
           shipping with it. We are part of Anthropic&apos;s Claude Campus
@@ -40,18 +53,14 @@ export default function AboutPage() {
       </header>
 
       <section className={`container ${s.split}`} aria-labelledby="what-we-do">
-        <div className={s.photo}>
-          <span className="tape tape-left" aria-hidden="true" />
-          <div className="frame">
-            <Image
-              src="/assets/hackathon_26_photos/ralph_table.jpg"
-              alt="Students talking with organizers at the club table"
-              width={2048}
-              height={1365}
-              sizes="(max-width: 900px) calc(100vw - 40px), 600px"
-            />
-          </div>
-        </div>
+        <Image
+          className={s.photo}
+          src="/assets/hackathon_26_photos/ralph_table.jpg"
+          alt="Students talking with organizers at the club table"
+          width={2048}
+          height={1365}
+          sizes="(min-width: 1240px) 590px, (min-width: 860px) 48vw, 92vw"
+        />
         <div className={s.prose}>
           <h2 id="what-we-do">What we do</h2>
           <p>
@@ -67,79 +76,65 @@ export default function AboutPage() {
             year we hold demo days where members show their work to the club
             and our partners.
           </p>
-          <Link className="btn btn-outline btn-sm" href="/projects">
+          <Button as={Link} variant="muted" size="small" href="/projects">
             See the projects
-          </Link>
+          </Button>
         </div>
       </section>
 
-      <section className="band band-ice" aria-labelledby="members-get">
-        <div className="container">
-          <h2 id="members-get" className={s.sectionTitle} data-reveal>
-            <Clawd size={36} className={s.titleClawd} /> What members get
-          </h2>
-          <ul className={s.benefits} data-reveal-group>
-            {benefits.map((b) => (
-              <li key={b.title}>
-                <h3>{b.title}</h3>
-                <p className="muted">{b.text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <section className={`container ${h.section}`} aria-labelledby="members-get">
+        <h2 id="members-get" className={h.sectionTitle}>
+          What members get
+        </h2>
+        <ul className={s.benefits}>
+          {benefits.map((b) => (
+            <li key={b.title}>
+              <h3>{b.title}</h3>
+              <p>{b.text}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section className="band" aria-labelledby="semester">
-        <div className="container">
-          <h2 id="semester" className={s.sectionTitle} data-reveal>
-            How a semester runs
-          </h2>
-          <ol className={s.steps} data-reveal-group>
+      <section className={`container ${h.section}`} aria-labelledby="semester">
+        <div className={s.semester}>
+          <h2 id="semester">How a semester runs</h2>
+          <ol>
             {steps.map((step, i) => (
               <li key={step.title}>
                 <span className={s.numeral} aria-hidden="true">
                   {i + 1}
                 </span>
-                <div>
-                  <h3>{step.title}</h3>
-                  <p className="muted">{step.text}</p>
-                </div>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      <section className="band band-blue" aria-labelledby="join">
-        <div className={`container ${s.join}`}>
+      <section className={`container ${h.ideaSection}`} aria-labelledby="join">
+        <div className={`${h.idea} ${h.blue}`}>
           <div>
-            <h2 id="join">Bring an idea. Or just yourself.</h2>
-            <p className={s.joinText}>
+            <h2 id="join">
+              Bring an idea. <span>Or just yourself.</span>
+            </h2>
+            <p>
               Membership is free for McGill students. Fill in the form and say
               hi in Discord.
             </p>
+            <div className={h.links}>
+              <Button variant="yellow" href={clubLinks.signup} {...external}>
+                Open the membership form
+              </Button>
+              <Button variant="muted" href={clubLinks.discord} {...external}>
+                Join the Discord
+              </Button>
+            </div>
           </div>
-          <div className="actions">
-            <a
-              className="btn"
-              href={clubLinks.signup}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Open the membership form
-            </a>
-            <a
-              className="btn btn-outline"
-              href={clubLinks.discord}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <DiscordIcon />
-              Join the Discord
-            </a>
-          </div>
+          <IdeaArt />
         </div>
       </section>
-    </>
+    </div>
   );
 }

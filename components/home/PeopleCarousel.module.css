@@ -1,0 +1,59 @@
+/* The home page team row: a slow drifting scroller you can drag. */
+.viewport {
+  overflow-x: auto;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+  /* cropped to the container, with people fading in and out at its edges */
+  --fade: clamp(40px, 7%, 96px);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  mask: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+}
+
+.viewport::-webkit-scrollbar {
+  display: none;
+}
+
+/* with JavaScript the rail moves by transform instead (it fires no scroll events), and vertical swipes still scroll the page */
+.viewport[data-ready] {
+  overflow-x: hidden;
+  touch-action: pan-y;
+}
+
+.rail {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.viewport[data-dragging] {
+  cursor: grabbing;
+}
+
+.viewport:focus-visible {
+  outline-offset: 6px;
+}
+
+.track {
+  display: flex;
+  flex: none;
+  gap: 20px;
+  margin: 0;
+  padding: 0 20px 0 0;
+  list-style: none;
+}
+
+.track > li {
+  flex: none;
+  width: clamp(190px, 21vw, 250px);
+}
+
+.track img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* without JavaScript there is nothing to loop into, so the copy stays out */
+.viewport:not([data-ready]) .copy {
+  display: none;
+}

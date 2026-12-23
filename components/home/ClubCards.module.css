@@ -1,0 +1,238 @@
+/*
+  The "What the club does" cards and the free credits row under them: flat colour panels, no texture.
+  The drawings are flat shapes in ClubCardArt.tsx.
+*/
+.cards {
+  display: grid;
+  gap: 20px;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 720px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--text-subtle);
+}
+
+.blue {
+  --loop: 6s;
+  --panel: var(--blue);
+  --text: var(--white);
+  --text-subtle: #e3e7ff;
+  --text-muted: #c3cbff;
+}
+
+.yellow {
+  --loop: 5s;
+  --panel: var(--marigold);
+  --text: var(--black);
+  --text-subtle: #352800;
+  --text-muted: #5c4500;
+}
+
+.pale {
+  --loop: 7s;
+  --panel: #dde1ff;
+  --text: #0e1866;
+  --text-subtle: #2b3682;
+  --text-muted: #45509c;
+}
+
+.orange {
+  --panel: var(--claude);
+  --text: var(--black);
+  --text-subtle: #2a1309;
+  --text-muted: #451f10;
+}
+
+.copy {
+  padding: 30px 30px 24px;
+}
+
+.card h3 {
+  margin-bottom: 12px;
+}
+
+.copy p {
+  text-wrap: pretty;
+}
+
+.copy p span {
+  color: var(--text-muted);
+}
+
+.card > svg {
+  width: 100%;
+  height: auto;
+  margin-top: auto;
+}
+
+/* three narrow cards: a little more room for the copy */
+@media (min-width: 720px) and (max-width: 999px) {
+  .copy {
+    padding-inline: 20px;
+  }
+
+  .card .copy h3 {
+    font-size: 1.5625rem;
+  }
+}
+
+/*
+  The loops. PlayOnHover sets data-playing on the card. Every moving part (.a) runs for the card's one --loop and has
+  its resting pose as the first and last frame, so starting and stopping never jumps.
+*/
+.a {
+  transform-box: fill-box;
+}
+
+[data-playing] .a {
+  animation: var(--loop) cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.off {
+  opacity: 0;
+}
+
+.fromLeft { transform-origin: 0 50%; }
+.fromCentre { transform-origin: 50% 50%; }
+
+/* Workshops: the lines type in, the cursor blinks, a check pops */
+[data-playing] .wL0 { animation-name: wL0; }
+[data-playing] .wL1 { animation-name: wL1; }
+[data-playing] .wL2 { animation-name: wL2; }
+[data-playing] .wL3 { animation-name: wL3; }
+[data-playing] .wCursor { animation: 0.8s steps(2, jump-none) infinite wBlink; }
+[data-playing] .wCheck { animation-name: wCheck; }
+
+@keyframes wL0 { 0%, 4% { transform: none; } 6% { transform: scaleX(0); } 14%, 100% { transform: none; } }
+@keyframes wL1 { 0%, 4% { transform: none; } 6%, 14% { transform: scaleX(0); } 24%, 100% { transform: none; } }
+@keyframes wL2 { 0%, 4% { transform: none; } 6%, 24% { transform: scaleX(0); } 34%, 100% { transform: none; } }
+@keyframes wL3 { 0%, 4% { transform: none; } 6%, 34% { transform: scaleX(0); } 42%, 100% { transform: none; } }
+
+@keyframes wBlink {
+  to { opacity: 0; }
+}
+
+@keyframes wCheck {
+  0%, 44% { opacity: 0; transform: scale(0.4); }
+  50% { opacity: 1; transform: scale(1.12); }
+  54%, 86% { opacity: 1; transform: none; }
+  92%, 100% { opacity: 0; transform: scale(0.6); }
+}
+
+/* Build teams: the wrench turns the bolt a sixth of a turn, swings back, turns it again, then a star shines */
+.tPivot {
+  transform-box: view-box;
+  transform-origin: 200px 130px;
+}
+
+[data-playing] .tWrench { animation-name: tWrench; }
+[data-playing] .tBolt { animation-name: tBolt; }
+[data-playing] .tStar { animation-name: tStar; }
+[data-playing] .tStar2 { animation-name: tStar; animation-delay: 0.15s; }
+
+@keyframes tWrench {
+  0%, 6% { transform: none; }
+  20%, 24% { transform: rotate(60deg); }
+  32%, 36% { transform: none; }
+  50%, 54% { transform: rotate(60deg); }
+  64%, 100% { transform: none; }
+}
+
+/* a hexagon looks the same after 60 degrees, so the bolt can snap back unseen while the wrench swings back */
+@keyframes tBolt {
+  0%, 6% { transform: none; }
+  20%, 35.9% { transform: rotate(60deg); }
+  36% { transform: none; }
+  50%, 100% { transform: rotate(60deg); }
+}
+
+@keyframes tStar {
+  0%, 54% { opacity: 0; transform: scale(0) rotate(0); }
+  62% { opacity: 1; transform: scale(1.15) rotate(20deg); }
+  84% { opacity: 1; transform: scale(1) rotate(45deg); }
+  92%, 100% { opacity: 0; transform: scale(0) rotate(60deg); }
+}
+
+/* Demo days: the screen flips from bars to a line chart to a title slide and back */
+[data-playing] .dSlide0 { animation-name: dSlide0; }
+[data-playing] .dSlide1 { animation-name: dSlide1; }
+[data-playing] .dSlide2 { animation-name: dSlide2; }
+
+@keyframes dSlide0 {
+  0%, 26% { opacity: 1; }
+  30%, 92% { opacity: 0; }
+  96%, 100% { opacity: 1; }
+}
+
+@keyframes dSlide1 {
+  0%, 26% { opacity: 0; transform: translateY(8px); }
+  32%, 58% { opacity: 1; transform: none; }
+  62%, 100% { opacity: 0; transform: none; }
+}
+
+@keyframes dSlide2 {
+  0%, 58% { opacity: 0; transform: translateY(8px); }
+  64%, 90% { opacity: 1; transform: none; }
+  94%, 100% { opacity: 0; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card[data-playing] * {
+    animation: none;
+  }
+}
+
+/* The free credits row: one wide flat panel in Claude orange */
+.credits {
+  display: grid;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.credits .copy {
+  padding-bottom: 28px;
+}
+
+.credits :focus-visible {
+  outline-color: var(--black);
+}
+
+.credits .copy p {
+  max-width: 40em;
+}
+
+.creditsCta {
+  margin-top: 18px;
+}
+
+/* a white Clawd in a graduation cap, on the hackathon sprite grid, with two pixel stars */
+.credits > .creditsClawd {
+  justify-self: center;
+  width: 180px;
+  height: auto;
+  margin: 0 0 24px;
+}
+
+@media (min-width: 720px) {
+  .credits {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .credits > .creditsClawd {
+    width: 200px;
+    margin: 0 56px 0 0;
+  }
+}

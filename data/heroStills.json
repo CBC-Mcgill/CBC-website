@@ -1,0 +1,273 @@
+{
+  "scene": "27.41",
+  "sets": [
+    {
+      "phone": true,
+      "core": 0.8168,
+      "stills": [
+        {
+          "upTo": 0.43,
+          "cover": 1.04,
+          "files": [
+            {
+              "src": "phone-043-640.webp",
+              "width": 640,
+              "height": 1861
+            },
+            {
+              "src": "phone-043-1200.webp",
+              "width": 1200,
+              "height": 3489
+            }
+          ]
+        },
+        {
+          "upTo": 0.49,
+          "cover": 1.04,
+          "files": [
+            {
+              "src": "phone-05-640.webp",
+              "width": 640,
+              "height": 1600
+            },
+            {
+              "src": "phone-05-1200.webp",
+              "width": 1200,
+              "height": 3000
+            }
+          ]
+        },
+        {
+          "upTo": 0.56,
+          "cover": 1.04,
+          "files": [
+            {
+              "src": "phone-057-640.webp",
+              "width": 640,
+              "height": 1403
+            },
+            {
+              "src": "phone-057-1200.webp",
+              "width": 1200,
+              "height": 2631
+            }
+          ]
+        },
+        {
+          "upTo": 0.64,
+          "cover": 1.04,
+          "files": [
+            {
+              "src": "phone-065-640.webp",
+              "width": 640,
+              "height": 1231
+            },
+            {
+              "src": "phone-065-1280.webp",
+              "width": 1280,
+              "height": 2461
+            }
+          ]
+        },
+        {
+          "upTo": 0.74,
+          "cover": 1.04,
+          "files": [
+            {
+              "src": "phone-076-640.webp",
+              "width": 640,
+              "height": 1053
+            },
+            {
+              "src": "phone-076-1360.webp",
+              "width": 1360,
+              "height": 2238
+            }
+          ]
+        },
+        {
+          "upTo": null,
+          "cover": 2.2,
+          "files": [
+            {
+              "src": "phone-1-1000.webp",
+              "width": 1000,
+              "height": 695
+            },
+            {
+              "src": "phone-1-2000.webp",
+              "width": 2000,
+              "height": 1391
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phone": false,
+      "core": 1.7778,
+      "stills": [
+        {
+          "upTo": 0.62,
+          "cover": 1.04,
+          "files": [
+            {
+              "src": "wide-062-900.webp",
+              "width": 900,
+              "height": 1591
+            },
+            {
+              "src": "wide-062-1600.webp",
+              "width": 1600,
+              "height": 2828
+            }
+          ]
+        },
+        {
+          "upTo": 0.71,
+          "cover": 1.04,
+          "files": [
+            {
+              "src": "wide-072-900.webp",
+              "width": 900,
+              "height": 1370
+            },
+            {
+              "src": "wide-072-1600.webp",
+              "width": 1600,
+              "height": 2436
+            }
+          ]
+        },
+        {
+          "upTo": 0.81,
+          "cover": 1.04,
+          "files": [
+            {
+              "src": "wide-082-900.webp",
+              "width": 900,
+              "height": 1203
+            },
+            {
+              "src": "wide-082-1600.webp",
+              "width": 1600,
+              "height": 2138
+            }
+          ]
+        },
+        {
+          "upTo": 0.92,
+          "cover": 1.04,
+          "files": [
+            {
+              "src": "wide-094-1000.webp",
+              "width": 1000,
+              "height": 1167
+            },
+            {
+              "src": "wide-094-1800.webp",
+              "width": 1800,
+              "height": 2100
+            }
+          ]
+        },
+        {
+          "upTo": 1.05,
+          "cover": 1.04,
+          "files": [
+            {
+              "src": "wide-108-1000.webp",
+              "width": 1000,
+              "height": 1015
+            },
+            {
+              "src": "wide-108-2000.webp",
+              "width": 2000,
+              "height": 2030
+            }
+          ]
+        },
+        {
+          "upTo": 1.2,
+          "cover": 1.04,
+          "files": [
+            {
+              "src": "wide-124-1200.webp",
+              "width": 1200,
+              "height": 1060
+            },
+            {
+              "src": "wide-124-2200.webp",
+              "width": 2200,
+              "height": 1944
+            }
+          ]
+        },
+        {
+          "upTo": 1.36,
+          "cover": 1.04,
+          "files": [
+            {
+              "src": "wide-142-1280.webp",
+              "width": 1280,
+              "height": 988
+            },
+            {
+              "src": "wide-142-2400.webp",
+              "width": 2400,
+              "height": 1852
+            }
+          ]
+        },
+        {
+          "upTo": 1.54,
+          "cover": 1.04,
+          "files": [
+            {
+              "src": "wide-161-1440.webp",
+              "width": 1440,
+              "height": 980
+            },
+            {
+              "src": "wide-161-2720.webp",
+              "width": 2720,
+              "height": 1852
+            }
+          ]
+        },
+        {
+          "upTo": 2.05,
+          "cover": 1.32,
+          "files": [
+            {
+              "src": "wide-185-1700.webp",
+              "width": 1700,
+              "height": 768
+            },
+            {
+              "src": "wide-185-3200.webp",
+              "width": 3200,
+              "height": 1446
+            }
+          ]
+        },
+        {
+          "upTo": null,
+          "cover": 2.4,
+          "files": [
+            {
+              "src": "wide-25-2400.webp",
+              "width": 2400,
+              "height": 596
+            },
+            {
+              "src": "wide-25-3840.webp",
+              "width": 3840,
+              "height": 954
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

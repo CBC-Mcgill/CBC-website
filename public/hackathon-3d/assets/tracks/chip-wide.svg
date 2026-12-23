@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 112">
+  <!-- Tracks board: the chip on the left edge, a dark package with gold legs either side and a pin-1 dot. -->
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#22282c"/><stop offset="1" stop-color="#0f1214"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a6526"/><stop offset=".5" stop-color="#e2be72"/><stop offset="1" stop-color="#8a6526"/></linearGradient>
+  </defs>
+  <rect x="0" y="7.5" width="11" height="5" rx="1" fill="url(#gold)"/><rect x="93" y="7.5" width="11" height="5" rx="1" fill="url(#gold)"/><rect x="0" y="22.8" width="11" height="5" rx="1" fill="url(#gold)"/><rect x="93" y="22.8" width="11" height="5" rx="1" fill="url(#gold)"/><rect x="0" y="38.2" width="11" height="5" rx="1" fill="url(#gold)"/><rect x="93" y="38.2" width="11" height="5" rx="1" fill="url(#gold)"/><rect x="0" y="53.5" width="11" height="5" rx="1" fill="url(#gold)"/><rect x="93" y="53.5" width="11" height="5" rx="1" fill="url(#gold)"/><rect x="0" y="68.8" width="11" height="5" rx="1" fill="url(#gold)"/><rect x="93" y="68.8" width="11" height="5" rx="1" fill="url(#gold)"/><rect x="0" y="84.2" width="11" height="5" rx="1" fill="url(#gold)"/><rect x="93" y="84.2" width="11" height="5" rx="1" fill="url(#gold)"/><rect x="0" y="99.5" width="11" height="5" rx="1" fill="url(#gold)"/><rect x="93" y="99.5" width="11" height="5" rx="1" fill="url(#gold)"/><rect x="9" y="0" width="86" height="112" rx="4" fill="url(#body)" stroke="#000" stroke-opacity=".7"/><rect x="14" y="5" width="76" height="102" rx="3" fill="#ffffff" opacity=".03"/><circle cx="20" cy="11" r="3.5" fill="#2c3237"/>
+</svg>

@@ -22,8 +22,7 @@
 .tile span {
   color: var(--blue-deep);
   font-size: clamp(2.5rem, 20cqi, 8rem);
-  font-weight: 800;
-  font-stretch: 84%;
+  font-weight: 700;
   line-height: 0.9;
   letter-spacing: -0.03em;
   text-wrap: balance;

@@ -3,6 +3,7 @@ import type { HackathonTrack } from "@/types";
 export const hackathonTracks: HackathonTrack[] = [
   {
     number: "01",
+    art: "health",
     name: "Biology and Physical Health",
     description:
       "Healthcare is expensive, confusing, and out of reach for billions. Medical knowledge that could help people is locked behind jargon and paywalls.",
@@ -14,6 +15,7 @@ export const hackathonTracks: HackathonTrack[] = [
   },
   {
     number: "02",
+    art: "mind",
     name: "Neuroscience and Mental Health",
     description:
       "There are not enough therapists. Stigma prevents people from seeking help. Quality care is gatekept by insurance and geography.",
@@ -25,6 +27,7 @@ export const hackathonTracks: HackathonTrack[] = [
   },
   {
     number: "03",
+    art: "learning",
     name: "Economic Empowerment and Education",
     description:
       "Talent is universal. Access to quality education and opportunity is not. Language, geography, and wealth lock people out.",
@@ -36,6 +39,7 @@ export const hackathonTracks: HackathonTrack[] = [
   },
   {
     number: "04",
+    art: "creative",
     name: "Creative Flourishing",
     description:
       "As AI handles routine work, questions about human purpose become urgent. Access to creative development and cultural preservation is unequal.",

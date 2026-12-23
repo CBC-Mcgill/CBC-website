@@ -46,8 +46,11 @@ export interface Project {
   featured?: boolean;
 }
 
+export type HackathonTrackArt = "health" | "mind" | "learning" | "creative";
+
 export interface HackathonTrack {
   number: string;
+  art: HackathonTrackArt;
   name: string;
   description: string;
   examples: string[];
