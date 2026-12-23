@@ -42,11 +42,9 @@ export function HackathonRecap() {
             <h2 id="recap-title">Last year at CBC</h2>
             <p>On <time dateTime="2026-04-04">April 4, 2026</time>, students at McGill built AI projects for social impact across four tracks, from health and education to creative flourishing.</p>
           </div>
-          {/* 2026 figures not shown anywhere else on the page: first place won 1,000 API credits and second 500
-              (app/hackathon/2026/page.tsx), and eight organizations backed it (the Sponsors section) */}
+          {/* the 2026 sponsorship total, as the club gave it */}
           <dl className="readouts">
-            <div><dt>API credits won</dt><dd>1,500</dd></div>
-            <div><dt>Sponsors and partners</dt><dd>8</dd></div>
+            <div><dt>in sponsorship for student projects</dt><dd>$5,000</dd></div>
           </dl>
         </div>
         <figure className="ssd">

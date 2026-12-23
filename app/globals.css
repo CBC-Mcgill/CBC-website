@@ -821,6 +821,14 @@ button {
   gap: var(--s-2);
 }
 
+/* the pixel Clawd from the hackathon sprites, in Claude orange */
+.footer-campus .footer-clawd {
+  flex: none;
+  width: 24px;
+  height: auto;
+  color: var(--claude);
+}
+
 .footer-grid a:hover .footer-icon {
   color: inherit;
   transform: rotate(-8deg) scale(1.12);
@@ -884,118 +892,9 @@ html.js [data-reveal][data-inview] {
   transform: none;
 }
 
-/* Rolling word: four words, each visible for a quarter of the loop. The resting word is read by assistive tech. */
-.roll {
-  display: inline-grid;
-  vertical-align: baseline;
-  white-space: nowrap;
-}
-
-.roll-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-.roll-track {
-  display: grid;
-  grid-area: 1 / 1;
-}
-
-.roll-word {
-  grid-area: 1 / 1;
-  opacity: 0;
-  transform: translateY(0.5em);
-  animation: roll 10400ms infinite;
-  /* Each word owns a quarter of the loop; the first starts already visible. */
-  animation-delay: calc(var(--k) * 2600ms - 416ms);
-}
-
-@keyframes roll {
-  0% {
-    opacity: 0;
-    transform: translateY(0.5em);
-  }
-  4%,
-  24% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  28%,
-  100% {
-    opacity: 0;
-    transform: translateY(-0.5em);
-  }
-}
-
-/* Film strip: an endless row of photos drifting left, paused on hover */
-.filmstrip {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-}
-
-.filmstrip-track {
-  display: flex;
-  width: max-content;
-  animation: filmstrip 70s linear infinite;
-}
-
-.filmstrip:hover .filmstrip-track {
-  animation-play-state: paused;
-}
-
-.filmstrip-row {
-  display: flex;
-  gap: var(--s-3);
-  padding-right: var(--s-3);
-}
-
-.filmstrip-item {
-  flex: none;
-  border: none;
-}
-
-.filmstrip-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-@keyframes filmstrip {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-/* Portraits lift like a photo being picked up */
-.pickup {
-  transition: transform 420ms var(--ease-out);
-}
-
-.pickup:hover {
-  transform: rotate(-1.5deg) scale(1.03);
-}
-
 @media (prefers-reduced-motion: reduce) {
   html.js [data-reveal] {
     opacity: 1;
     transform: none;
-  }
-
-  .roll-word {
-    animation: none;
-  }
-
-  .roll-word[data-k="0"] {
-    opacity: 1;
-    transform: none;
-  }
-
-  .filmstrip-track {
-    animation: none;
   }
 }

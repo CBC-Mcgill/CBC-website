@@ -1,40 +1,70 @@
-import { getImageProps } from "next/image";
-import { preload } from "react-dom";
+import { preload, preloadModule } from "react-dom";
 import { Button } from "@/components/ui/Button";
+import heroStills from "@/data/heroStills.json";
 import { clubLinks } from "@/data/links";
+import { sceneFiles } from "@/lib/hackathonScene";
 
-// A still of the scene's opening frame (one for wide screens, one for tall ones), shown from the first paint until the
-// live scene is ready, and kept if it never loads. Re-capture it when the hero scene changes.
+const STILLS = "/hackathon-3d/assets/hero-stills";
+
+type Still = { upTo: number | null; cover: number; files: { src: string; width: number; height: number }[] };
+type StillSet = { phone: boolean; core: number; stills: Still[] };
+
+// The scene's opening frame, shown from the first paint until the live scene is ready, and kept if it never loads. There
+// is one picture for each stretch of window shapes, captured by scripts/hero-stills.mjs, and it is laid out by the
+// camera's own rule: a core of the scene fits inside the stage (site-3d.js, POSE), and the picture is `cover` cores wide.
+// The files are served as they are, already sized, rather than through next/image, whose first visitor would wait for
+// the resize on the page's most important picture.
 function HeroStill() {
-  // getImageProps does not preload, so ask for the still eagerly and ahead of everything else
-  const common = { alt: "", sizes: "100vw", loading: "eager", fetchPriority: "high" } as const;
-  const wide = getImageProps({ ...common, src: "/hackathon-3d/assets/hero-room-still-landscape-6.jpg", width: 2506, height: 1486 }).props;
-  const tall = getImageProps({ ...common, src: "/hackathon-3d/assets/hero-room-still-portrait-6.jpg", width: 1354, height: 2728 }).props;
+  const sets = heroStills.sets as StillSet[];
+  const all = sets.flatMap(({ phone, core, stills }) =>
+    stills.map((still, i) => {
+      const from = stills[i - 1]?.upTo;
+      const media = [
+        phone ? "(max-width: 699.98px)" : "(min-width: 700px)",
+        from && `(min-aspect-ratio: ${from})`,
+        still.upTo && `(max-aspect-ratio: ${still.upTo})`,
+      ].filter(Boolean).join(" and ");
+      const width = (w: string, h: string) => `calc(${still.cover} * min(${w}, ${h} * ${core}))`;
+      return { ...still, phone, media, width };
+    }),
+  );
+  if (!all.length) return null;
+  const fallback = all[all.length - 2].files[0];
   return (
     <picture className="hero-still">
-      <source media="(max-aspect-ratio: 1/1)" srcSet={tall.srcSet} sizes={tall.sizes} />
-      <img {...wide} alt="" />
+      <style>{all.map((s) => `@media ${s.media}{.hk .hero-still img{width:${s.width("100cqw", "100cqh")};top:${s.phone ? 58 : 50}%}}`).join("")}</style>
+      {all.map((s) => (
+        <source
+          key={s.media}
+          media={s.media}
+          srcSet={s.files.map((f) => `${STILLS}/${f.src}?v=${heroStills.scene} ${f.width}w`).join(", ")}
+          sizes={s.width("100vw", "(100svh - 72px)")}
+          width={s.files[0].width}
+          height={s.files[0].height}
+        />
+      ))}
+      <img src={`${STILLS}/${fallback.src}`} alt="" loading="eager" fetchPriority="high" />
     </picture>
   );
 }
 
-// The pinned 3D desk scene at the top of /hackathon. site-3d.js paints into the canvas and drives the camera from
-// the scroll position; the copy is centred at the top of the scene and fades out as the camera moves in.
-// Start downloading the scene while the page hydrates instead of after: the terminal and room models and the city
-// picture. (three.js is not module-preloaded: its bare "three" imports need the import map, which is added later.) The ?v= values must match ASSET_V in site-3d.js and ROOM_V in hero-room.js (a mismatch only
-// wastes the preload).
+// Start downloading the scene while the page hydrates instead of after: its scripts, the two models and the city.
 function preloadScene() {
-  const base = "/hackathon-3d";
-  preload(`${base}/assets/cbc-terminal.glb?v=26`, { as: "fetch", crossOrigin: "anonymous" });
-  preload(`${base}/assets/hero-room/room.glb?v=24`, { as: "fetch", crossOrigin: "anonymous" });
-  preload(`${base}/assets/hero-room/buildings.webp`, { as: "image", crossOrigin: "anonymous" });   // three loads it with CORS
+  const { version, scripts, models, city } = sceneFiles();
+  for (const src of scripts) preloadModule(src, { as: "script" });
+  for (const src of models) preload(src, { as: "fetch", crossOrigin: "anonymous", fetchPriority: "low" });
+  preload(city, { as: "image", crossOrigin: "anonymous", fetchPriority: "low" });   // three loads it with CORS
+  return version;
 }
 
 export function HackathonStage() {
-  preloadScene();
+  const scene = preloadScene();
+  if (process.env.NODE_ENV === "development" && scene !== heroStills.scene) {
+    console.warn("The hackathon hero scene has changed since its loading pictures were captured: run scripts/hero-stills.mjs.");
+  }
   return (
     <div className="journey">
-      <div className="stage">
+      <div className="stage" data-scene={scene}>
         <HeroStill />
         <canvas className="terminal-3d" aria-hidden="true"></canvas>
         <div className="screen-fill" aria-hidden="true"></div>

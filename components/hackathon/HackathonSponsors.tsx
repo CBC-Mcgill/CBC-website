@@ -3,7 +3,10 @@ import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import type { CSSProperties } from "react";
 
-// Sponsors: three expansion cards, one per kind of sponsor, each plugged into the board like a RAM stick but a
+// Sponsors: a graphics card's sleeve: the heading is its shroud, sitting on top of a dark recess wider than the column
+// (gpu-sleeve) with brass power pipes out of each side (gpu/pipe-*.svg) bending out to the page edge, and a
+// bracket edge (.seam) where Last year's cage ends above it.
+// In the recess, three expansion cards, one per kind of sponsor, each plugged into the board like a RAM stick but a
 // different part: an I/O bracket down its left end in the CPU cover's charcoal finish (gpu/bracket-cover.svg, cropped
 // to the card) and a painted board weathered like the sticks (ram/grime.svg, a corroded screw in each corner). The
 // cards are chained together by grey ribbon cables, card to card, instead of plugging into slots. On each board the sponsors' logos sit in large white windows across the full
@@ -46,39 +49,54 @@ const GROUPS: { title: string; sponsors: Sponsor[] }[] = [
 export function HackathonSponsors() {
   return (
     <section className="inside sponsors" id="sponsors" aria-labelledby="sponsors-title">
+      <span className="seam" aria-hidden="true"></span>
+      {/* the machine around the card, the same parts art as behind the About processor (about/parts.webp), flipped
+          so its fans sit on the other side, with a mirrored copy below so a tall section never runs past it */}
+      <div className="sponsors-scenery" aria-hidden="true">
+        <div className="sponsors-art">
+          <img fetchPriority="low" src="/hackathon-3d/assets/about/parts.webp" alt="" />
+          <img fetchPriority="low" className="mirror" src="/hackathon-3d/assets/about/parts.webp" alt="" />
+        </div>
+      </div>
       <div className="wide">
-        <div className="section-head">
+        {/* the heading is the card's shroud, sitting on top of the dark sleeve the cards are in; brass pipes run
+            out of each side of the sleeve */}
+        <div className="section-head gpu-shroud">
           <h2 id="sponsors-title">Sponsors</h2>
           <p>These organizations backed the 2026 hackathon. Sponsors for 2027 haven’t been announced.</p>
           {/* the sponsorship package is public/sponsors.html, served at /sponsors (next.config.ts) */}
           <Button variant="yellow" href="/sponsors">Sponsorship package</Button>
         </div>
-        <div className="xcards">
-          {GROUPS.map((g, i) => (
-            <div className={`xcard xcard-${i + 1}`} key={g.title}>
-              <img fetchPriority="low" className="xcard-bracket" src={`${ART}/bracket-cover.svg`} alt="" aria-hidden="true" />
-              <div className="xcard-board">
-                <div className="xcard-wear" aria-hidden="true">
-                  {["tl", "tr", "bl", "br"].map((c) => (
-                    <img key={c} fetchPriority="low" className={`screw ${c}`} src="/hackathon-3d/assets/ram/screw.svg" alt="" />
-                  ))}
+        <div className="gpu-sleeve">
+          <span className="gpu-pipes left" aria-hidden="true"></span>
+          <span className="gpu-pipes right" aria-hidden="true"></span>
+          <div className="xcards">
+            {GROUPS.map((g, i) => (
+              <div className={`xcard xcard-${i + 1}`} key={g.title}>
+                <img fetchPriority="low" className="xcard-bracket" src={`${ART}/bracket-cover.svg`} alt="" aria-hidden="true" />
+                <div className="xcard-board">
+                  <div className="xcard-wear" aria-hidden="true">
+                    {["tl", "tr", "bl", "br"].map((c) => (
+                      <img key={c} fetchPriority="low" className={`screw ${c}`} src="/hackathon-3d/assets/ram/screw.svg" alt="" />
+                    ))}
+                  </div>
+                  <h3 className="xcard-label">{g.title}</h3>
+                  <ul>
+                    {g.sponsors.map((s) => (
+                      <li key={s.name}>
+                        <a className={s.logo ? "sponsor" : "sponsor empty"} href={s.href} {...(s.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                          <span className="logo" style={{ backgroundColor: s.bg, "--logo-size": s.size } as CSSProperties}>
+                            {s.logo ? <Image src={`${LOGOS}/${s.logo}`} alt="" width={s.w ?? 200} height={s.h ?? 200} sizes="(max-width: 560px) 90vw, 400px" unoptimized={s.logo.endsWith(".svg")} /> : <span className="plus" aria-hidden="true"></span>}
+                          </span>
+                          <span className="sponsor-text"><strong>{s.name}</strong></span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <h3 className="xcard-label">{g.title}</h3>
-                <ul>
-                  {g.sponsors.map((s) => (
-                    <li key={s.name}>
-                      <a className={s.logo ? "sponsor" : "sponsor empty"} href={s.href} {...(s.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-                        <span className="logo" style={{ backgroundColor: s.bg, "--logo-size": s.size } as CSSProperties}>
-                          {s.logo ? <Image src={`${LOGOS}/${s.logo}`} alt="" width={s.w ?? 200} height={s.h ?? 200} sizes="(max-width: 560px) 90vw, 400px" unoptimized={s.logo.endsWith(".svg")} /> : <span className="plus" aria-hidden="true"></span>}
-                        </span>
-                        <span className="sponsor-text"><strong>{s.name}</strong></span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </section>

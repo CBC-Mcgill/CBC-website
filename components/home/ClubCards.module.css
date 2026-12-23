@@ -1,6 +1,6 @@
 /*
-  The "What the club does" cards: worn metal plates in the style of the hackathon page, in the site blue, marigold and
-  pale blue. Texture files are alpha masks in public/assets/home. The drawings are in ClubCardArt.tsx.
+  The "What the club does" cards and the free credits row under them: flat colour panels, no texture.
+  The drawings are flat shapes in ClubCardArt.tsx.
 */
 .cards {
   display: grid;
@@ -16,108 +16,47 @@
 }
 
 .card {
-  position: relative;
-  isolation: isolate;
   display: flex;
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
   border-radius: 14px;
-  background: linear-gradient(var(--plate-top), var(--plate) 22%, var(--plate-low));
+  background: var(--panel);
   color: var(--text-subtle);
 }
 
 .blue {
-  --loop: 7s;
-  --plate: var(--blue);
-  --plate-top: #2c42f0;
-  --plate-low: #1d30cf;
-  --wear: #1727ad;
+  --loop: 6s;
+  --panel: var(--blue);
   --text: var(--white);
   --text-subtle: #e3e7ff;
   --text-muted: #c3cbff;
 }
 
 .yellow {
-  --loop: 7s;
-  --plate: var(--marigold);
-  --plate-top: #ffd044;
-  --plate-low: #f7bd14;
-  --wear: #dd9d08;
+  --loop: 5s;
+  --panel: var(--marigold);
   --text: var(--black);
   --text-subtle: #352800;
   --text-muted: #5c4500;
 }
 
 .pale {
-  --loop: 9s;
-  --plate: #dde1ff;
-  --plate-top: #e6e9ff;
-  --plate-low: #cfd5fc;
-  --wear: #aeb8f2;
+  --loop: 6s;
+  --panel: #dde1ff;
   --text: #0e1866;
   --text-subtle: #2b3682;
   --text-muted: #45509c;
 }
 
-/* the plate's surface: ragged wear along the edges (card::before) over faint stains, in a darker shade of the plate */
-.card::before,
-.plate::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--wear);
-  opacity: 0.46;
-  -webkit-mask: url("/assets/home/plate-wear.webp") 0 0 / 100% 100%;
-  mask: url("/assets/home/plate-wear.webp") 0 0 / 100% 100%;
-  pointer-events: none;
-}
-
-.plate::before {
-  opacity: 0.12;
-  -webkit-mask-image: url("/assets/home/plate-stain.webp");
-  mask-image: url("/assets/home/plate-stain.webp");
-}
-
-/* its lit top edge and shaded bottom one */
-.plate::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: 14px;
-  box-shadow:
-    inset 0 1.5px 0 rgb(255 255 255 / 35%),
-    inset 0 -2px 0 rgb(0 0 0 / 18%),
-    inset 0 0 0 1px rgb(0 0 0 / 8%);
-  pointer-events: none;
-}
-
-.yellow::before {
-  transform: scaleX(-1);
-}
-
-.pale::before {
-  transform: scaleY(-1);
-}
-
-/* grain over the plate and the drawing, under the copy */
-.card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-  background: url("/assets/home/plate-grain.webp") 0 0 / 110px;
-  opacity: 0.13;
-  mix-blend-mode: multiply;
-  pointer-events: none;
+.orange {
+  --panel: var(--claude);
+  --text: var(--black);
+  --text-subtle: #2a1309;
+  --text-muted: #4f2616;
 }
 
 .copy {
-  position: relative;
-  z-index: 2;
   padding: 30px 30px 24px;
 }
 
@@ -150,10 +89,6 @@
   }
 }
 
-.paints {
-  position: absolute;
-}
-
 /*
   The loops. PlayOnHover sets data-playing on the card. Every moving part (.a) runs for the card's one --loop and has
   its resting pose as the first and last frame, so starting and stopping never jumps.
@@ -163,11 +98,7 @@
 }
 
 [data-playing] .a {
-  animation: var(--loop) ease-in-out infinite;
-}
-
-[data-playing] .meridian {
-  animation-timing-function: linear;
+  animation: var(--loop) cubic-bezier(0.45, 0, 0.25, 1) infinite;
 }
 
 .off {
@@ -175,567 +106,99 @@
 }
 
 .fromLeft { transform-origin: 0 50%; }
-.fromBottom { transform-origin: 50% 100%; }
 .fromCentre { transform-origin: 50% 50%; }
-.fromShoulder { transform-origin: 100% 100%; }
-.meridian { transform-origin: 50% 50%; }
-.lowered { transform: translateY(46px); }
-.wCode, .wWalk, .tHop, .dMan { transform-box: view-box; }
-.tM0 { transform: translate(-22px, 16px) rotate(-9deg); transform-origin: 50% 50%; }
-.tM1 { transform: translate(2px, 30px) rotate(4deg); transform-origin: 50% 50%; }
-.tM2 { transform: translate(22px, 12px) rotate(8deg); transform-origin: 50% 50%; }
 
-[data-playing] .cursor {
-  animation: blink 1s steps(2, jump-none) infinite;
-}
-
-[data-playing] .legs {
-  animation: step 0.34s steps(2, jump-none) infinite alternate;
-}
-
-[data-playing] .legsLate {
-  animation-direction: alternate-reverse;
-}
-
-[data-playing] .standing .legs {
-  animation: none;
-}
-
-@keyframes blink {
-  to { opacity: 0; }
-}
-
-@keyframes step {
-  to { transform: translateY(-4px); }
-}
-
-/* Workshops: code types in, the keys press, then the creature runs across */
+/* Workshops: the lines type in, the cursor blinks, a check pops */
 [data-playing] .wL0 { animation-name: wL0; }
 [data-playing] .wL1 { animation-name: wL1; }
 [data-playing] .wL2 { animation-name: wL2; }
 [data-playing] .wL3 { animation-name: wL3; }
-[data-playing] .wL4 { animation-name: wL4; }
-[data-playing] .wL5 { animation-name: wL5; }
-[data-playing] .wCode { animation-name: wCode; }
-[data-playing] .wRun { animation-name: wRun; }
-[data-playing] .wWalk { animation-name: wWalk; }
-[data-playing] .wGround { animation-name: wGround; }
-[data-playing] .wLed { animation-name: wLed; }
-[data-playing] .wK0 { animation-name: wK0; }
-[data-playing] .wK1 { animation-name: wK1; }
-[data-playing] .wK2 { animation-name: wK2; }
-[data-playing] .wK3 { animation-name: wK3; }
-[data-playing] .wK4 { animation-name: wK4; }
-[data-playing] .wK5 { animation-name: wK5; }
+[data-playing] .wCursor { animation: 0.8s steps(2, jump-none) infinite wBlink; }
+[data-playing] .wCheck { animation-name: wCheck; }
 
-@keyframes wL0 {
-  0%, 4% { transform: scaleX(1); animation-timing-function: step-end; }
-  5%, 8% { transform: scaleX(0); animation-timing-function: steps(4); }
-  13%, 100% { transform: scaleX(1); }
+@keyframes wL0 { 0%, 4% { transform: none; } 6% { transform: scaleX(0); } 14%, 100% { transform: none; } }
+@keyframes wL1 { 0%, 4% { transform: none; } 6%, 14% { transform: scaleX(0); } 24%, 100% { transform: none; } }
+@keyframes wL2 { 0%, 4% { transform: none; } 6%, 24% { transform: scaleX(0); } 34%, 100% { transform: none; } }
+@keyframes wL3 { 0%, 4% { transform: none; } 6%, 34% { transform: scaleX(0); } 42%, 100% { transform: none; } }
+
+@keyframes wBlink {
+  to { opacity: 0; }
 }
 
-@keyframes wL1 {
-  0%, 4% { transform: scaleX(1); animation-timing-function: step-end; }
-  5%, 14% { transform: scaleX(0); animation-timing-function: steps(7); }
-  19%, 100% { transform: scaleX(1); }
+@keyframes wCheck {
+  0%, 44% { opacity: 0; transform: scale(0.4); }
+  50% { opacity: 1; transform: scale(1.12); }
+  54%, 86% { opacity: 1; transform: none; }
+  92%, 100% { opacity: 0; transform: scale(0.6); }
 }
 
-@keyframes wL2 {
-  0%, 4% { transform: scaleX(1); animation-timing-function: step-end; }
-  5%, 20% { transform: scaleX(0); animation-timing-function: steps(8); }
-  25%, 100% { transform: scaleX(1); }
+/* Build teams: the three pieces slide together, the whole thing bounces, stars sparkle, then they part */
+.tRest0 { transform: translate(-28px, 14px) rotate(-8deg); }
+.tRest1 { transform: translate(0, -20px) rotate(4deg); }
+.tRest2 { transform: translate(28px, 10px) rotate(7deg); }
+
+[data-playing] .tAll { animation-name: tAll; }
+[data-playing] .tP0 { animation-name: tP0; }
+[data-playing] .tP1 { animation-name: tP1; }
+[data-playing] .tP2 { animation-name: tP2; }
+[data-playing] .tStar { animation-name: tStar; }
+[data-playing] .tStar2 { animation-name: tStar; animation-delay: 0.15s; }
+
+@keyframes tP0 {
+  0%, 6% { transform: translate(-28px, 14px) rotate(-8deg); }
+  22%, 80% { transform: none; }
+  96%, 100% { transform: translate(-28px, 14px) rotate(-8deg); }
 }
 
-@keyframes wL3 {
-  0%, 4% { transform: scaleX(1); animation-timing-function: step-end; }
-  5%, 26% { transform: scaleX(0); animation-timing-function: steps(5); }
-  31%, 100% { transform: scaleX(1); }
+@keyframes tP1 {
+  0%, 14% { transform: translate(0, -20px) rotate(4deg); }
+  30%, 80% { transform: none; }
+  96%, 100% { transform: translate(0, -20px) rotate(4deg); }
 }
 
-@keyframes wL4 {
-  0%, 4% { transform: scaleX(1); animation-timing-function: step-end; }
-  5%, 32% { transform: scaleX(0); animation-timing-function: steps(3); }
-  37%, 100% { transform: scaleX(1); }
+@keyframes tP2 {
+  0%, 22% { transform: translate(28px, 10px) rotate(7deg); }
+  38%, 80% { transform: none; }
+  96%, 100% { transform: translate(28px, 10px) rotate(7deg); }
 }
 
-@keyframes wL5 {
-  0%, 4% { transform: scaleX(1); animation-timing-function: step-end; }
-  5%, 38% { transform: scaleX(0); animation-timing-function: steps(7); }
-  43%, 100% { transform: scaleX(1); }
+@keyframes tAll {
+  0%, 40% { transform: none; }
+  45% { transform: scale(1.05); }
+  50%, 100% { transform: none; }
 }
 
-@keyframes wCode {
-  0%, 48% { transform: none; opacity: 1; animation-timing-function: steps(5); }
-  52% { transform: translateY(-100px); opacity: 1; animation-timing-function: step-end; }
-  52.1%, 88% { transform: translateY(-100px); opacity: 0; animation-timing-function: step-end; }
-  90%, 100% { transform: none; opacity: 1; }
+@keyframes tStar {
+  0%, 42% { opacity: 0; transform: scale(0) rotate(0); }
+  50% { opacity: 1; transform: scale(1.1) rotate(20deg); }
+  72% { opacity: 1; transform: scale(1) rotate(45deg); }
+  80%, 100% { opacity: 0; transform: scale(0) rotate(60deg); }
 }
 
-@keyframes wRun {
-  0%, 51.9% { opacity: 0; animation-timing-function: step-end; }
-  52%, 89% { opacity: 1; animation-timing-function: step-end; }
-  90%, 100% { opacity: 0; }
+/* Demo days: the screen flips from bars to a line chart and back, and reactions pop up one after another */
+[data-playing] .dSlide0 { animation-name: dSlide0; }
+[data-playing] .dSlide1 { animation-name: dSlide1; }
+[data-playing] .dR0 { animation-name: dR; }
+[data-playing] .dR1 { animation-name: dR; animation-delay: 0.5s; }
+[data-playing] .dR2 { animation-name: dR; animation-delay: 1s; }
+
+@keyframes dSlide0 {
+  0%, 30% { opacity: 1; }
+  34%, 76% { opacity: 0; }
+  80%, 100% { opacity: 1; }
 }
 
-@keyframes wWalk {
-  0%, 52% { transform: translateX(-140px); animation-timing-function: steps(34); }
-  89%, 100% { transform: translateX(140px); }
+@keyframes dSlide1 {
+  0%, 30% { opacity: 0; }
+  34%, 76% { opacity: 1; }
+  80%, 100% { opacity: 0; }
 }
 
-@keyframes wGround {
-  0% { stroke-dashoffset: 0; }
-  100% { stroke-dashoffset: 120; }
-}
-
-@keyframes wLed {
-  0%, 48% { opacity: 0; }
-  52%, 88% { opacity: 1; }
-  92%, 100% { opacity: 0; }
-}
-
-@keyframes wK0 {
-  0% { transform: none; animation-timing-function: step-end; }
-  12% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  13.3% { transform: none; animation-timing-function: step-end; }
-  14% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  15.3% { transform: none; animation-timing-function: step-end; }
-  22% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  23.3% { transform: none; animation-timing-function: step-end; }
-  28% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  29.3% { transform: none; animation-timing-function: step-end; }
-  32% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  33.3% { transform: none; animation-timing-function: step-end; }
-  100% { transform: none; }
-}
-
-@keyframes wK1 {
-  0% { transform: none; animation-timing-function: step-end; }
-  12% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  13.3% { transform: none; animation-timing-function: step-end; }
-  24% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  25.3% { transform: none; animation-timing-function: step-end; }
-  34% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  35.3% { transform: none; animation-timing-function: step-end; }
-  36% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  37.3% { transform: none; animation-timing-function: step-end; }
-  38% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  39.3% { transform: none; animation-timing-function: step-end; }
-  100% { transform: none; }
-}
-
-@keyframes wK2 {
-  0% { transform: none; animation-timing-function: step-end; }
-  8% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  9.3% { transform: none; animation-timing-function: step-end; }
-  16% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  17.3% { transform: none; animation-timing-function: step-end; }
-  26% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  27.3% { transform: none; animation-timing-function: step-end; }
-  36% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  37.3% { transform: none; animation-timing-function: step-end; }
-  42% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  43.3% { transform: none; animation-timing-function: step-end; }
-  100% { transform: none; }
-}
-
-@keyframes wK3 {
-  0% { transform: none; animation-timing-function: step-end; }
-  20% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  21.3% { transform: none; animation-timing-function: step-end; }
-  26% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  27.3% { transform: none; animation-timing-function: step-end; }
-  36% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  37.3% { transform: none; animation-timing-function: step-end; }
-  38% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  39.3% { transform: none; animation-timing-function: step-end; }
-  40% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  41.3% { transform: none; animation-timing-function: step-end; }
-  100% { transform: none; }
-}
-
-@keyframes wK4 {
-  0% { transform: none; animation-timing-function: step-end; }
-  12% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  13.3% { transform: none; animation-timing-function: step-end; }
-  14% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  15.3% { transform: none; animation-timing-function: step-end; }
-  26% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  27.3% { transform: none; animation-timing-function: step-end; }
-  34% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  35.3% { transform: none; animation-timing-function: step-end; }
-  36% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  37.3% { transform: none; animation-timing-function: step-end; }
-  100% { transform: none; }
-}
-
-@keyframes wK5 {
-  0% { transform: none; animation-timing-function: step-end; }
-  8% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  9.3% { transform: none; animation-timing-function: step-end; }
-  10% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  11.3% { transform: none; animation-timing-function: step-end; }
-  24% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  25.3% { transform: none; animation-timing-function: step-end; }
-  26% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  27.3% { transform: none; animation-timing-function: step-end; }
-  38% { transform: translateY(2.5px); animation-timing-function: step-end; }
-  39.3% { transform: none; animation-timing-function: step-end; }
-  100% { transform: none; }
-}
-
-/* Build teams: the pieces drop into the tray one by one, then the project wakes */
-[data-playing] .tGlow { animation-name: tGlow; }
-[data-playing] .tFace { animation-name: tFace; }
-[data-playing] .tHop { animation-name: tHop; }
-[data-playing] .tM0 { animation-name: tM0; }
-[data-playing] .tC0 { animation-name: tC0; }
-[data-playing] .tM1 { animation-name: tM1; }
-[data-playing] .tC1 { animation-name: tC1; }
-[data-playing] .tM2 { animation-name: tM2; }
-[data-playing] .tC2 { animation-name: tC2; }
-
-@keyframes tGlow {
-  0%, 53% { opacity: 0; }
-  57% { opacity: 1; }
-  66% { opacity: .6; }
-  75% { opacity: 1; }
-  85% { opacity: .8; }
-  90%, 100% { opacity: 0; }
-}
-
-@keyframes tFace {
-  0%, 53% { opacity: 0; }
-  55%, 86% { opacity: 1; }
-  90%, 100% { opacity: 0; }
-}
-
-@keyframes tHop {
-  0%, 55% { transform: none; }
-  58% { transform: translateY(-8px); }
-  61% { transform: none; }
-  64% { transform: translateY(-5px); }
-  67%, 100% { transform: none; }
-}
-
-@keyframes tM0 {
-  0%, 8% { transform: translate(-22px, 16px) rotate(-9deg); animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
-  14% { transform: translate(0, -5px) rotate(0); animation-timing-function: ease-in; }
-  16% { transform: translate(0, 1.5px) scale(.97); }
-  18%, 88% { transform: none; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
-  98%, 100% { transform: translate(-22px, 16px) rotate(-9deg); }
-}
-
-@keyframes tC0 {
-  0%, 18% { transform: none; opacity: 1; }
-  23% { transform: translate(12px, 16px); opacity: 0; }
-  86% { transform: translate(12px, 16px); opacity: 0; }
-  90%, 100% { transform: none; opacity: 1; }
-}
-
-@keyframes tM1 {
-  0%, 22% { transform: translate(2px, 30px) rotate(4deg); animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
-  28% { transform: translate(0, -5px) rotate(0); animation-timing-function: ease-in; }
-  30% { transform: translate(0, 1.5px) scale(.97); }
-  32%, 88% { transform: none; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
-  98%, 100% { transform: translate(2px, 30px) rotate(4deg); }
-}
-
-@keyframes tC1 {
-  0%, 32% { transform: none; opacity: 1; }
-  37% { transform: translate(12px, 16px); opacity: 0; }
-  86% { transform: translate(12px, 16px); opacity: 0; }
-  90%, 100% { transform: none; opacity: 1; }
-}
-
-@keyframes tM2 {
-  0%, 36% { transform: translate(22px, 12px) rotate(8deg); animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
-  42% { transform: translate(0, -5px) rotate(0); animation-timing-function: ease-in; }
-  44% { transform: translate(0, 1.5px) scale(.97); }
-  46%, 88% { transform: none; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
-  98%, 100% { transform: translate(22px, 12px) rotate(8deg); }
-}
-
-@keyframes tC2 {
-  0%, 46% { transform: none; opacity: 1; }
-  51% { transform: translate(12px, 16px); opacity: 0; }
-  86% { transform: translate(12px, 16px); opacity: 0; }
-  90%, 100% { transform: none; opacity: 1; }
-}
-
-/* Demo days: bars, a globe, a line chart, and a cheer at every change */
-[data-playing] .dB0 { animation-name: dB0; }
-[data-playing] .dB1 { animation-name: dB1; }
-[data-playing] .dB2 { animation-name: dB2; }
-[data-playing] .dB3 { animation-name: dB3; }
-[data-playing] .dB4 { animation-name: dB4; }
-[data-playing] .dG0 { animation-name: dG0; }
-[data-playing] .dG1 { animation-name: dG1; }
-[data-playing] .dG2 { animation-name: dG2; }
-[data-playing] .dS0 { animation-name: dS0; }
-[data-playing] .dS1 { animation-name: dS1; }
-[data-playing] .dS2 { animation-name: dS2; }
-[data-playing] .dLine { animation-name: dLine; }
-[data-playing] .dDot { animation-name: dDot; }
-[data-playing] .dArm { animation-name: dArm; }
-[data-playing] .dMan { animation-name: dMan; }
-[data-playing] .dC0 { animation-name: dC0; }
-[data-playing] .dH0 { animation-name: dH0; }
-[data-playing] .dC1 { animation-name: dC1; }
-[data-playing] .dH1 { animation-name: dH1; }
-[data-playing] .dC2 { animation-name: dC2; }
-[data-playing] .dH2 { animation-name: dH2; }
-
-@keyframes dB0 {
-  0%, 3% { transform: scaleY(1); animation-timing-function: steps(4); }
-  8% { transform: scaleY(.12); animation-timing-function: steps(9); }
-  18%, 100% { transform: scaleY(1); }
-}
-
-@keyframes dB1 {
-  0%, 4.5% { transform: scaleY(1); animation-timing-function: steps(4); }
-  9.5% { transform: scaleY(.12); animation-timing-function: steps(9); }
-  19.5%, 100% { transform: scaleY(1); }
-}
-
-@keyframes dB2 {
-  0%, 6% { transform: scaleY(1); animation-timing-function: steps(4); }
-  11% { transform: scaleY(.12); animation-timing-function: steps(9); }
-  21%, 100% { transform: scaleY(1); }
-}
-
-@keyframes dB3 {
-  0%, 7.5% { transform: scaleY(1); animation-timing-function: steps(4); }
-  12.5% { transform: scaleY(.12); animation-timing-function: steps(9); }
-  22.5%, 100% { transform: scaleY(1); }
-}
-
-@keyframes dB4 {
-  0%, 9% { transform: scaleY(1); animation-timing-function: steps(4); }
-  14% { transform: scaleY(.12); animation-timing-function: steps(9); }
-  24%, 100% { transform: scaleY(1); }
-}
-
-@keyframes dG0 {
-  0% { transform: scaleX(1.000); }
-  5% { transform: scaleX(0.809); }
-  10% { transform: scaleX(0.309); }
-  15% { transform: scaleX(0.309); }
-  20% { transform: scaleX(0.809); }
-  25% { transform: scaleX(1.000); }
-  30% { transform: scaleX(0.809); }
-  35% { transform: scaleX(0.309); }
-  40% { transform: scaleX(0.309); }
-  45% { transform: scaleX(0.809); }
-  50% { transform: scaleX(1.000); }
-  55% { transform: scaleX(0.809); }
-  60% { transform: scaleX(0.309); }
-  65% { transform: scaleX(0.309); }
-  70% { transform: scaleX(0.809); }
-  75% { transform: scaleX(1.000); }
-  80% { transform: scaleX(0.809); }
-  85% { transform: scaleX(0.309); }
-  90% { transform: scaleX(0.309); }
-  95% { transform: scaleX(0.809); }
-  100% { transform: scaleX(1.000); }
-}
-
-@keyframes dG1 {
-  0% { transform: scaleX(0.500); }
-  5% { transform: scaleX(0.105); }
-  10% { transform: scaleX(0.669); }
-  15% { transform: scaleX(0.978); }
-  20% { transform: scaleX(0.914); }
-  25% { transform: scaleX(0.500); }
-  30% { transform: scaleX(0.105); }
-  35% { transform: scaleX(0.669); }
-  40% { transform: scaleX(0.978); }
-  45% { transform: scaleX(0.914); }
-  50% { transform: scaleX(0.500); }
-  55% { transform: scaleX(0.105); }
-  60% { transform: scaleX(0.669); }
-  65% { transform: scaleX(0.978); }
-  70% { transform: scaleX(0.914); }
-  75% { transform: scaleX(0.500); }
-  80% { transform: scaleX(0.105); }
-  85% { transform: scaleX(0.669); }
-  90% { transform: scaleX(0.978); }
-  95% { transform: scaleX(0.914); }
-  100% { transform: scaleX(0.500); }
-}
-
-@keyframes dG2 {
-  0% { transform: scaleX(0.500); }
-  5% { transform: scaleX(0.914); }
-  10% { transform: scaleX(0.978); }
-  15% { transform: scaleX(0.669); }
-  20% { transform: scaleX(0.105); }
-  25% { transform: scaleX(0.500); }
-  30% { transform: scaleX(0.914); }
-  35% { transform: scaleX(0.978); }
-  40% { transform: scaleX(0.669); }
-  45% { transform: scaleX(0.105); }
-  50% { transform: scaleX(0.500); }
-  55% { transform: scaleX(0.914); }
-  60% { transform: scaleX(0.978); }
-  65% { transform: scaleX(0.669); }
-  70% { transform: scaleX(0.105); }
-  75% { transform: scaleX(0.500); }
-  80% { transform: scaleX(0.914); }
-  85% { transform: scaleX(0.978); }
-  90% { transform: scaleX(0.669); }
-  95% { transform: scaleX(0.105); }
-  100% { transform: scaleX(0.500); }
-}
-
-@keyframes dS0 {
-  0%, 33% { opacity: 1; animation-timing-function: step-end; }
-  34%, 93.9% { opacity: 0; animation-timing-function: step-end; }
-  94%, 100% { opacity: 1; }
-}
-
-@keyframes dS1 {
-  0% { opacity: 0; animation-timing-function: step-end; }
-  34%, 62% { opacity: 1; animation-timing-function: step-end; }
-  63%, 100% { opacity: 0; }
-}
-
-@keyframes dS2 {
-  0% { opacity: 0; animation-timing-function: step-end; }
-  63%, 93% { opacity: 1; animation-timing-function: step-end; }
-  94%, 100% { opacity: 0; }
-}
-
-@keyframes dLine {
-  0%, 64% { stroke-dashoffset: 100; animation-timing-function: steps(22); }
-  78%, 100% { stroke-dashoffset: 0; }
-}
-
-@keyframes dDot {
-  0%, 78% { opacity: 0; transform: scale(.3); }
-  80% { opacity: 1; transform: scale(1.25); }
-  82%, 100% { opacity: 1; transform: none; }
-}
-
-@keyframes dArm {
-  0%, 30% { transform: none; }
-  34% { transform: rotate(26deg); }
-  38%, 59% { transform: rotate(8deg); }
-  63% { transform: rotate(30deg); }
-  67%, 90% { transform: rotate(-6deg); }
-  94% { transform: rotate(24deg); }
-  100% { transform: none; }
-}
-
-@keyframes dMan {
-  0%, 29% { transform: none; }
-  31.5% { transform: translateY(-5px); }
-  34%, 59% { transform: none; }
-  61.5% { transform: translateY(-5px); }
-  64%, 88% { transform: none; }
-  91% { transform: translateY(-5px); }
-  94%, 100% { transform: none; }
-}
-
-@keyframes dC0 {
-  0% { transform: none; }
-  27% { transform: none; }
-  29.5% { transform: translateY(-7px); }
-  32% { transform: none; }
-  34% { transform: translateY(-4px); }
-  36% { transform: none; }
-  57% { transform: none; }
-  59.5% { transform: translateY(-7px); }
-  62% { transform: none; }
-  64% { transform: translateY(-4px); }
-  66% { transform: none; }
-  86% { transform: none; }
-  88.5% { transform: translateY(-7px); }
-  91% { transform: none; }
-  93% { transform: translateY(-4px); }
-  95% { transform: none; }
-  100% { transform: none; }
-}
-
-@keyframes dH0 {
-  0% { transform: translateY(46px); }
-  27% { transform: translateY(46px); }
-  29.5%, 34% { transform: none; }
-  37% { transform: translateY(46px); }
-  57% { transform: translateY(46px); }
-  59.5%, 64% { transform: none; }
-  67% { transform: translateY(46px); }
-  86% { transform: translateY(46px); }
-  88.5%, 93% { transform: none; }
-  96% { transform: translateY(46px); }
-  100% { transform: translateY(46px); }
-}
-
-@keyframes dC1 {
-  0% { transform: none; }
-  28.2% { transform: none; }
-  30.7% { transform: translateY(-7px); }
-  33.2% { transform: none; }
-  35.2% { transform: translateY(-4px); }
-  37.2% { transform: none; }
-  58.2% { transform: none; }
-  60.7% { transform: translateY(-7px); }
-  63.2% { transform: none; }
-  65.2% { transform: translateY(-4px); }
-  67.2% { transform: none; }
-  87.2% { transform: none; }
-  89.7% { transform: translateY(-7px); }
-  92.2% { transform: none; }
-  94.2% { transform: translateY(-4px); }
-  96.2% { transform: none; }
-  100% { transform: none; }
-}
-
-@keyframes dH1 {
-  0% { transform: translateY(46px); }
-  28.2% { transform: translateY(46px); }
-  30.7%, 35.2% { transform: none; }
-  38.2% { transform: translateY(46px); }
-  58.2% { transform: translateY(46px); }
-  60.7%, 65.2% { transform: none; }
-  68.2% { transform: translateY(46px); }
-  87.2% { transform: translateY(46px); }
-  89.7%, 94.2% { transform: none; }
-  97.2% { transform: translateY(46px); }
-  100% { transform: translateY(46px); }
-}
-
-@keyframes dC2 {
-  0% { transform: none; }
-  29.4% { transform: none; }
-  31.9% { transform: translateY(-7px); }
-  34.4% { transform: none; }
-  36.4% { transform: translateY(-4px); }
-  38.4% { transform: none; }
-  59.4% { transform: none; }
-  61.9% { transform: translateY(-7px); }
-  64.4% { transform: none; }
-  66.4% { transform: translateY(-4px); }
-  68.4% { transform: none; }
-  88.4% { transform: none; }
-  90.9% { transform: translateY(-7px); }
-  93.4% { transform: none; }
-  95.4% { transform: translateY(-4px); }
-  97.4% { transform: none; }
-  100% { transform: none; }
-}
-
-@keyframes dH2 {
-  0% { transform: translateY(46px); }
-  29.4% { transform: translateY(46px); }
-  31.9%, 36.4% { transform: none; }
-  39.4% { transform: translateY(46px); }
-  59.4% { transform: translateY(46px); }
-  61.9%, 66.4% { transform: none; }
-  69.4% { transform: translateY(46px); }
-  88.4% { transform: translateY(46px); }
-  90.9%, 95.4% { transform: none; }
-  98.4% { transform: translateY(46px); }
-  100% { transform: translateY(46px); }
+@keyframes dR {
+  0%, 10% { opacity: 0; transform: none; }
+  14% { opacity: 1; }
+  34% { opacity: 0; transform: translateY(-40px) scale(0.7); }
+  100% { opacity: 0; transform: translateY(-40px) scale(0.7); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -744,28 +207,11 @@
   }
 }
 
-/* The free credits row: one wide plate in Claude orange, warmed with a little marigold in the top left */
-.orange {
-  --plate: var(--claude);
-  --plate-top: #e08261;
-  --plate-low: #cf6d4d;
-  --wear: #b45a3c;
-  --text: var(--black);
-  --text-subtle: #2a1309;
-  --text-muted: #4f2616;
-}
-
+/* The free credits row: one wide flat panel in Claude orange */
 .credits {
   display: grid;
   align-items: center;
   margin-top: 20px;
-  background:
-    radial-gradient(120% 140% at 0% 0%, rgb(255 201 40 / 42%), transparent 55%),
-    linear-gradient(var(--plate-top), var(--plate) 22%, var(--plate-low));
-}
-
-.credits::before {
-  transform: scale(-1);
 }
 
 .credits .copy {
@@ -780,15 +226,8 @@
   margin-top: 18px;
 }
 
-.credits > .plate {
-  position: absolute;
-  inset: 0;
-}
-
 /* a white Clawd in a graduation cap, on the hackathon sprite grid, with two pixel stars */
 .credits > .creditsClawd {
-  position: relative;
-  z-index: 2;
   justify-self: center;
   width: 180px;
   height: auto;

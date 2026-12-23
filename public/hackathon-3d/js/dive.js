@@ -10,8 +10,8 @@
 
 const TUNING = {
 	colorSplit: 0.6,
-	glitch: 0.6,
-	grain: 0.55,             // dot and dither size, 0 fine .. 1 chunky
+	glitch: 0.4,
+	grain: 0.25,             // dot and dither size, 0 fine .. 1 chunky (kept fine, so it reads as grain rather than pixels)
 	diveTall: 6.5,           // how far the picture stretches vertically as we go into the screen
 	diveWide: 2.0,           // and how far it widens
 	diveRush: 2.5,           // extra stretch towards the top and bottom edges
@@ -20,6 +20,10 @@ const TUNING = {
 };
 const SHARP_FROM = 0.94;    // About has fully resolved (see the shader timeline): draw at full resolution from here
 const SHOW_FROM = 0.06;      // below this the shader output equals the 3D frame, so the layer stays hidden
+// the effect waits for the first share of the scroll (site-3d.js's transition value) and then plays over the rest, so
+// it starts a little later while still ending exactly at the hand-off to About
+const DELAY = 0.12;
+const delayed = (t) => Math.min(1, Math.max(0, (t - DELAY) / (1 - DELAY)));
 
 export function createDive({ stage, source, about }) {
 	const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -48,9 +52,14 @@ export function createDive({ stage, source, about }) {
 	let low = [1, 1], high = [1, 1], sharp = null;   // canvas sizes: cheap while the effect runs, full once About has resolved
 	const active = () => enabled && !lost && !reducedMotion.matches;
 
-	// the real section takes over once its top reaches the top of the screen
+	// the real section takes over once its top reaches the top of the screen, and keeps the screen until the visitor has
+	// scrolled back up through most of its empty lead (--cpu-lead, plain charcoal in both the live section and the
+	// snapshot), so a small scroll back up never swaps it for the shader frame and replays its intro
+	const LEAVE_AT = 0.3;   // share of the window About's top may sit below the top of the screen before handing back
 	function arrive() {
-		about.classList.toggle("is-arrived", active() && about.getBoundingClientRect().top <= 1);
+		const top = about.getBoundingClientRect().top;
+		const held = about.classList.contains("is-arrived") && top < window.innerHeight * LEAVE_AT;
+		about.classList.toggle("is-arrived", active() && (top <= 1 || held));
 	}
 	function apply() {
 		root.classList.toggle("dive", active());
@@ -115,6 +124,7 @@ export function createDive({ stage, source, about }) {
 		},
 		/** t runs 0 (plain 3D frame) to 1 (About section). */
 		draw(t, time) {
+			t = delayed(t);
 			const show = active() && t > SHOW_FROM && capturedKey !== "";
 			canvas.style.visibility = show ? "visible" : "hidden";
 			if (!show) return;
@@ -294,10 +304,7 @@ function paintSection(section, paper, width, height, cssWidth) {
 	g.setTransform(scale, 0, 0, scale, 0, 0);
 
 	const visibleColor = (c) => c && c !== "transparent" && !/rgba\([^)]*,\s*0\)$/.test(c);
-	// the text panel stays out: the live section opens without it and pops it in once the processor has opened
-	const absent = (el) => el.closest(".about-text");
 	for (const el of [section, ...section.querySelectorAll("*")]) {
-		if (absent(el)) continue;
 		const s = getComputedStyle(el);
 		for (const r of el.getClientRects()) {
 			const x = r.left - origin.left, y = r.top - origin.top;
@@ -365,7 +372,7 @@ function paintSection(section, paper, width, height, cssWidth) {
 	const range = document.createRange();
 	for (let node = walker.nextNode(); node; node = walker.nextNode()) {
 		const el = node.parentElement, s = getComputedStyle(el);
-		if (absent(el) || s.visibility === "hidden" || !node.textContent.trim()) continue;
+		if (s.visibility === "hidden" || !node.textContent.trim()) continue;
 		g.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
 		if ("letterSpacing" in g) g.letterSpacing = s.letterSpacing === "normal" ? "0px" : s.letterSpacing;
 		g.fillStyle = s.color;
@@ -532,7 +539,7 @@ void main(){
 	vec2 patchId = floor(cell0 / vec2(26.0, 10.0));
 	float chunky = step(1.0 - g * GLITCH * .16, hash(patchId + tick * 1.7));
 	chroma *= 1.0 - chunky;
-	px *= 1.0 + chunky * 2.0;
+	px *= 1.0 + chunky;
 
 	float leave = ss(.545, .685, t);     // the beam dithers out
 	float arrive = ss(.575, .85, t);     // the page dithers in
@@ -580,6 +587,9 @@ void main(){
 	// a few bright dashes ride the torn bands
 	float dash = step(.93, h) * step(.62, hash(vec2(floor(cell0.x / 6.0), band + tick))) * step(mod(cell0.y, bandH), .5);
 	col += dash * g * GLITCH * AMBER * .7;
+	// fine film grain over the page as it condenses, like the grain on the site's textures, fading out as it settles
+	float filmGrain = (hash(frag + floor(uTime * 24.0) * 17.3) - .5) * .09 * arrive * (1.0 - ss(.82, .95, t));
+	col += filmGrain;
 	col = mix(col, dest(p), ss(.845, .94, t));
 	O = vec4(finish(col, p), 1.0);
 }`;

@@ -1,17 +1,16 @@
 // About: the Claude processor. The chip and the two flat halves of its cover are SVG images
 // (public/hackathon-3d/assets/cpu); this file only plays the cover open and closed.
 //
-// The cover opens as one timed move once the visitor scrolls a little past the hand-off from the dive (About's top at
-// the top of the window, dive.js), and closes as they scroll back up towards it: scroll only triggers it. The move is --open on the
+// The cover opens as one timed move at the hand-off from the dive (About's top at the top of the window, dive.js) and
+// stays open until the section hands back to the dive: scroll only triggers it. The move is --open on the
 // section (0 closed .. 1 open), split into --lift (the halves rise), --swing (they part and sink a layer to rest beside
 // the chip) and --reveal (the chip pops up, its glow comes on). CSS turns these into transforms. Without the dive the
 // section is a plain block and the cover starts open.
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-// Shares of the window scrolled past the hand-off. On the way down it opens just past it; on the way back up it closes
-// well before it, so the cover is already shut when the section hands back to the dive's frame (drawn closed).
-const OPEN_AT = -0.002, CLOSE_AT = 0.22;
-const OPEN_MS = 1300, CLOSE_MS = 700;
+// Share of the window scrolled past the hand-off at which the cover opens (About's top at the top of the window).
+const OPEN_AT = -0.002, LEAVE_AT = -0.3;
+const OPEN_MS = 1300;
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const popOut = (t) => { const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
@@ -19,18 +18,17 @@ const popOut = (t) => { const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) +
 export function createCpu(section) {
 	if (!section.querySelector(".cpu")) return { update() {} };
 	const root = section.closest(".hk") ?? document.documentElement;
-	let open = -1, target = 0, frame = 0, last = 0, lastY = window.scrollY;
+	let open = -1, target = 0, frame = 0, last = 0;
 
+	// past the hand-off the cover opens and stays open; it only shuts again (at once, unseen) once the section has handed
+	// back to the dive's frame (LEAVE_AT matches dive.js), which hides it. So scrolling up and down a little never
+	// replays the opening.
 	function wanted() {
 		if (!root.classList.contains("dive")) return 1;
 		const past = -section.getBoundingClientRect().top / window.innerHeight;
-		const moved = window.scrollY - lastY;
-		lastY = window.scrollY;
-		if (past < OPEN_AT) return 0;
-		if (open < 0) return past > CLOSE_AT ? 1 : 0;          // first look: settle by position alone
-		if (moved < 0) return past < CLOSE_AT ? 0 : target;     // going up
-		if (moved > 0) return past >= OPEN_AT ? 1 : target;     // going down: opens on its own at the hand-off
-		return target;                                          // no movement (a resize, a repeated event)
+		if (past >= OPEN_AT) return 1;
+		if (past < LEAVE_AT || open < 0) return 0;
+		return target;
 	}
 
 	function set(v) {
@@ -41,21 +39,22 @@ export function createCpu(section) {
 		s.setProperty("--swing", easeInOut(clamp((v - 0.15) / 0.5)).toFixed(4));
 		s.setProperty("--reveal", popOut(clamp((v - 0.6) / 0.4)).toFixed(4));
 		section.classList.toggle("cpu-lit", v > 0.6);
-		// the About text pops in on its own as the chip pops (hackathon.css)
-		section.classList.toggle("cpu-popped", v >= 0.75);
 	}
 
 	function step(now) {
 		const dt = last ? now - last : 16;
 		last = now;
-		const v = target > open ? Math.min(1, open + dt / OPEN_MS) : Math.max(0, open - dt / CLOSE_MS);
+		const v = Math.min(1, open + dt / OPEN_MS);
 		set(v);
 		frame = v === target ? 0 : requestAnimationFrame(step);
 	}
 
 	function update() {
 		const next = wanted();
-		if (open < 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		if (open < 0 || next === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			// first look, leaving (the section is hidden by then) or reduced motion: no animation
+			cancelAnimationFrame(frame);
+			frame = 0;
 			target = next;
 			if (open !== next) set(next);
 			return;

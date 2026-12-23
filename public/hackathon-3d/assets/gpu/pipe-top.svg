@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="90" viewBox="0 0 80 90" fill="none">
+  <!-- Sponsors power pipes, top end (hackathon.css, "Sponsors"): a collar in the CPU cover's finish on the card
+       sleeve's side wall, three brass pipes out of it bending down. CSS draws the straight run and mirrors it for the
+       left side. Generated. -->
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#2f2f2d"/><stop offset="1" stop-color="#1c1d1a"/></linearGradient>
+    <filter id="iit" x="0" y="0" width="40" height="60" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="a"/>
+      <feOffset dx="1.5"/><feGaussianBlur stdDeviation="1.5"/><feComposite in2="a" operator="arithmetic" k2="-1" k3="1"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .3 0"/><feBlend in2="SourceGraphic" result="s1"/>
+      <feOffset in="a" dx="-1.5" dy="-2"/><feGaussianBlur stdDeviation="1.5"/><feComposite in2="a" operator="arithmetic" k2="-1" k3="1"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .3 0"/><feBlend in2="s1"/>
+    </filter></defs><path d="M24 14H34A36 36 0 0 1 70 50V91" stroke="#2a1e07" stroke-width="9"/><path d="M24 14H34A36 36 0 0 1 70 50V91" stroke="#a77a25" stroke-width="7"/><path d="M24 14H34A36 36 0 0 1 70 50V91" stroke="#d8ac46" stroke-width="3.6" transform="translate(-.9 -.9)"/><path d="M24 14H34A36 36 0 0 1 70 50V91" stroke="#f6dc8e" stroke-width="1.3" transform="translate(-1.6 -1.6)"/><path d="M24 26H34A24 24 0 0 1 58 50V91" stroke="#2a1e07" stroke-width="9"/><path d="M24 26H34A24 24 0 0 1 58 50V91" stroke="#a77a25" stroke-width="7"/><path d="M24 26H34A24 24 0 0 1 58 50V91" stroke="#d8ac46" stroke-width="3.6" transform="translate(-.9 -.9)"/><path d="M24 26H34A24 24 0 0 1 58 50V91" stroke="#f6dc8e" stroke-width="1.3" transform="translate(-1.6 -1.6)"/><path d="M24 38H34A12 12 0 0 1 46 50V91" stroke="#2a1e07" stroke-width="9"/><path d="M24 38H34A12 12 0 0 1 46 50V91" stroke="#a77a25" stroke-width="7"/><path d="M24 38H34A12 12 0 0 1 46 50V91" stroke="#d8ac46" stroke-width="3.6" transform="translate(-.9 -.9)"/><path d="M24 38H34A12 12 0 0 1 46 50V91" stroke="#f6dc8e" stroke-width="1.3" transform="translate(-1.6 -1.6)"/>
+  <rect x="0" y="0" width="28" height="52" rx="7" fill="url(#plate)"/>
+  <rect x="0.5" y="0.5" width="27" height="51" rx="6.5" stroke="#fff" stroke-opacity=".1"/>
+  <g filter="url(#iit)"><rect x="5" y="5" width="18" height="42" rx="4" fill="url(#plate)"/><rect x="5" y="5" width="18" height="42" rx="4" fill="#000" fill-opacity=".2"/></g>
+  <rect x="4" y="4" width="20" height="44" rx="5" stroke="#000" stroke-opacity=".4" stroke-width="1.5"/>
+</svg>

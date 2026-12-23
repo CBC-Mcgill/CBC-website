@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Clawd } from "@/components/Clawd";
+import { PixelClawd } from "@/components/PixelClawd";
 import { clubLinks } from "@/data/links";
 import {
   DiscordIcon,
@@ -63,7 +63,7 @@ export function SiteFooter() {
         <div className="footer-bottom">
           <span>A student club at McGill University.</span>
           <span className="footer-campus">
-            <Clawd size={22} />
+            <PixelClawd className="footer-clawd" />
             Part of the Claude Campus program.
           </span>
         </div>

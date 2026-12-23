@@ -3,12 +3,13 @@
 // Load: the scene fills the screen under the site header from the first frame.
 // Scroll: the camera then orbits round until it is square to the terminal (the scene stays put), dives into the screen,
 // then the "Dither fade" transition (dive.js) hands off to About. Without it, .screen-fill fades across instead.
-// Painterly look = brush-stroke albedo breakup + soft rim light on every material, then a Kuwahara filter + paper grain.
-import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+// Painterly look = brush-stroke albedo breakup + soft rim light on every material, then a warm grade + film grain.
+import * as THREE from "../vendor/three/three.module.min.js";
+import { GLTFLoader } from "../vendor/three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "../vendor/three/addons/environments/RoomEnvironment.js";
+import { MeshoptDecoder } from "../vendor/meshoptimizer/meshopt_decoder.js";
 import { createDive } from "./dive.js?v=10";
-import { makeRoom, REF as ROOM_REF } from "./hero-room.js?v=45";
+import { makeRoom, REF as ROOM_REF } from "./hero-room.js?v=62";
 
 // Everything that outlives a mount registers a cleanup here; HackathonRuntime.tsx runs them on unmount.
 const cleanups = (window.__hackathonCleanups ??= []);
@@ -21,24 +22,26 @@ const clamp = (v) => Math.min(1, Math.max(0, v));
 const ease = (v) => v * v * (3 - 2 * v);
 const smoothRange = (v, a, b) => ease(clamp((v - a) / (b - a)));
 const RAD = Math.PI / 180;
-const ASSET_V = "26";                            // bump after re-exporting cbc-terminal.glb (busts the browser cache)
-// weathering (?hero=2|3): declared up here because the plinth is weathered too, and it is built before the model loads
+const ASSET_V = "27";                            // bump after re-exporting cbc-terminal.glb (busts the browser cache)
+const ROOM_TEX_V = "4";                          // bump after changing the room textures in assets/hero-room/textures
 const DECAL_RECT = [-0.15, 0.05, -0.03, 0.152];     // world z0, y0, z1, y1 on the right flank (x > 0)
 const STRIPE_RECT = [-0.15, 0.007, 0.15, 0.026];      // world x0, y0, x1, y1 on the front lip under the keys (z > 0.08)
 let weatherTex = null;
+const artLoads = [];                             // the SVG art drawn into canvas textures; the scene waits for it before it shows
 const TERM_FRAME = new THREE.Matrix4();          // world -> the terminal's original pose (see the room's Terminal_Anchor)
 const DEBUG_NOPOST = new URLSearchParams(location.search).has("nopost");   // ?nopost = skip the paint filter (perf check)
-// The hero is the room. (Earlier heroes, the pond, the desk with a brick wall and the plinth stage, were removed; see
-// git history before December 21, 2026.) ROOM and POND stay as constants because the room grew out of the pond path.
-const ROOM = true;
-const POND = true;
 // ?pose=ref holds the camera at the painting's own viewpoint, to compare the model against it
 const REF_POSE = new URLSearchParams(location.search).get("pose") === "ref";
+// ?still=1.25&overscan=1.2 is for capturing the loading pictures (scripts/hero-stills.mjs): the opening frame composed
+// for a stage of that aspect ratio, whatever the canvas's own shape, with that much more of the scene all round, and
+// the screen's animation held at its first frame.
+const params = new URLSearchParams(location.search);
+const STILL = Number(params.get("still")) || 0;
+const OVERSCAN = Number(params.get("overscan")) || 1;
 // Render budget: the hero renders at the screen's own density (up to 2x), so edges, keycap legends and the screen's type
 // stay crisp instead of being scaled up.
 const QUALITY = {
 	output: 2,         // most canvas pixels per CSS px
-	scene: 2,          // most 3D pixels per CSS px, before the paint filter
 	samples: 4,        // antialiasing on the 3D pass
 	idleMs: 48,        // while nobody scrolls, redraw about 20 times a second (the screen's own pace)
 };
@@ -46,35 +49,25 @@ const QUALITY = {
 /* ------------------------------------------------------------------ tuning */
 const POSE = {
 	fov: 24,
-	startYaw: 22 * RAD,         // camera starts off to the right (shows the terminal's right flank), orbits to 0
-	startElev: 10 * RAD,         // camera height at the start
-	startWidth: 1.0,           // metres of desk across the viewport at the start (desktop)
+	// The room opens on the painting's own viewpoint (hero-room.js REF): square to the window, 5.5° down, 1.44 m back
+	// on a 16:9 screen (wider or narrower screens pull back just enough to keep the same picture in frame). The scroll
+	// then aims and dollies into the screen.
+	startElev: 5.5 * RAD,
+	startWidth: 2 * 1.44 * Math.tan(12 * RAD) * 16 / 9,      // metres across the viewport at the start (desktop)
 	startWidthMobile: 0.5,
-	startHeight: 0.52,         // and at least this much of the scene top to bottom, so the short opening frame holds it
+	startHeight: 2 * 1.44 * Math.tan(12 * RAD),              // and at least this much of the scene top to bottom
 	mobileDrop: [-0.05, 0.08], // portrait: the desk's offset down, as a share of the frame height: framed, then full screen
-	startTarget: [0, 0.15, -0.03],
+	startTarget: [0.01, 0.2, -0.03],
 	fillOverscan: 0.9,
 	diveMinScreenShare: 0.5,    // with the dive: never end closer than this share of the glass width (keeps the wordmark on phones)
-	paint: 0.5,                 // Kuwahara spread in px at the start (0 = off); fades to 0 as we dive into the screen
-	pixel: 2,                   // retro pixel block in CSS px for the hero (1 = off); drops back to native as we dive
 };
-// The room opens on the painting's own viewpoint (hero-room.js REF): square to the window, 5.5° down, 1.44 m back
-// on a 16:9 screen (wider or narrower screens pull back just enough to keep the same picture in frame). The scroll
-// then runs the same aim and dolly into the screen; with no starting yaw there is no orbit.
-if (ROOM) Object.assign(POSE, {
-	startYaw: 0,
-	startElev: 5.5 * RAD,
-	startTarget: [0.01, 0.2, -0.03],
-	startWidth: 2 * 1.44 * Math.tan(12 * RAD) * 16 / 9,
-	startHeight: 2 * 1.44 * Math.tan(12 * RAD),
-});
 // Scroll positions. "plain" is the fallback, in shares of the journey (0..1). "dive" is in svh scrolled
 // (100 = one screen), so each stretch can be retimed without moving the others.
 const PATH = {
-	plain: { turn: [0.03, 0.48], aim: [0.1, 0.74], dolly: (p) => smoothRange(p, 0.3, 0.92), labels: [0.015, 0.22] },
+	plain: { aim: [0.1, 0.74], dolly: (p) => smoothRange(p, 0.3, 0.92), labels: [0.015, 0.22] },
 	dive: {
 		length: 228,                  // total scroll; dive.css takes the journey height from this
-turn: [3, 75], aim: [10, 95], labels: [1.5, 22],
+		aim: [10, 95], labels: [1.5, 22],
 		// [scroll, zoom]: move in, ease to a slow creep as the first dots show (about 127), then accelerate
 		// through the break up. The last stop must come before the shader reaches 0.5 (about 187), where it
 		// holds the final frame.
@@ -108,63 +101,29 @@ function glide(x, stops) {
 	return (2 * t3 - 3 * t2 + 1) * stops[i][1] + (t3 - 2 * t2 + t) * h * slope(i)
 		+ (-2 * t3 + 3 * t2) * stops[i + 1][1] + (t3 - t2) * h * slope(i + 1);
 }
-// wall light falloff by height (metres): full below `from`, down to `left` (share of the light) above `to`
-// Terminal skins: ?hero=1 = the original orange terminal on the orange pond, kept for reference;
-// ?hero=2 (the default) = "Overgrown": aged cream shell, olive-brown trim, moss on the tops, light rust, a peeling inventory label;
-// ?hero=3 = "Oxidised": faded sage-putty shell, rusted iron trim, heavy rust and blue-green oxide, a sprayed stencil.
-// Weathering is 2D only (textures in the shader and canvases), no new geometry. The grime is the sections' own
-// ram/grime.svg, laid hard-light over the paint as it is on the RAM sticks; the label carries the sections' moss.
-const SKIN_ID = 2;   // the chosen look ("Overgrown"); 1 and 3 are kept in SKINS for reference
-const SKINS = {
-	2: {
-		colors: {
-			orange: "#cdbd98", orangeEdge: "#e4d6b4", plum: "#3a3122", lid: "#3b3223", bezel: "#2a251d",
-			cream: "#e3d8bd", keyOrange: "#b5543a", keyPlum: "#3e3a2b", knob: "#1b1a17",
-		},
-		rim: "#e8d9b0",                 // the shell's rim light: pale straw instead of orange
-		water: "#4b5431", warmth: 0.12, // a still olive pond, and a light warm grade (kept low so the air reads cool, not yellow)
-		weather: { grime: 0.85, moss: 0.95, mossBase: 0.9, rust: 0.35, mossA: "#4a5420", mossB: "#7d7838", rustColor: "#7a3d1c" },
-		decal: "label", badge: ["#d8c592", "#8a7346"], keyDirt: 0.6,
-	},
-	3: {
-		colors: {
-			orange: "#94987c", orangeEdge: "#aeb197", plum: "#4a2c1d", lid: "#5b3824", bezel: "#262320",
-			cream: "#d9d0b6", keyOrange: "#9c3f29", keyPlum: "#3d554e", knob: "#1a1816",
-		},
-		rim: "#d6dccb",
-		water: "#34494a", warmth: 0.12,
-		weather: { grime: 0.8, moss: 0.35, mossBase: 0.45, rust: 0.75, mossA: "#3f4a22", mossB: "#6b6f34", rustColor: "#6e3317", oxide: "#4f7f78" },
-		decal: "stencil", badge: ["#a89878", "#5e4a32"], keyDirt: 0.9,
-	},
+// The terminal's skin, "Overgrown": aged cream shell, olive-brown trim, moss on the tops, light rust, a peeling
+// inventory label. Weathering is 2D only (textures in the shader and canvases), no new geometry. The grime is the
+// sections' own ram/grime.svg, laid hard-light over the paint as it is on the RAM sticks; the label carries their moss.
+// A strong warm rim stands in for the sun glowing through the shell's thin edges.
+const SKIN = {
+	rim: "#ffc888", rimAmt: 0.42,
+	weather: { grime: 0.85, moss: 0.95, mossBase: 0.9, rust: 0.35, mossA: "#4a5420", mossB: "#7d7838", rustColor: "#7a3d1c" },
+	badge: ["#d8c592", "#8a7346"], keyDirt: 0.6,
 };
-const SKIN = SKINS[SKIN_ID] || null;
-// the room hero: the terminal keeps its own paint and weathering; only its light changes. A strong warm rim stands in
-// for the sun glowing through the shell's thin edges.
-if (SKIN) {
-	SKIN.rim = "#ffc888";
-	SKIN.rimAmt = 0.42;
-}
+const WARMTH = 0.12;             // how much of the warm colour grade reaches the picture
 const COLORS = {
-	orange: "#dc571b", orangeEdge: "#ffb47c", plum: "#4e222d", lid: "#45202a", bezel: "#4a2330",
-	cream: "#eedfcb", keyOrange: "#ef6f22", keyPlum: "#5f2a3e", knob: "#1d1a1c",
-	amber: "#ffb347", amberHot: "#ffd08a",
-	...(SKIN ? SKIN.colors : {}),
+	orange: "#cdbd98", orangeEdge: "#e4d6b4", plum: "#3a3122", lid: "#3b3223", bezel: "#2a251d",
+	cream: "#e3d8bd", keyOrange: "#b5543a", keyPlum: "#3e3a2b", knob: "#1b1a17",
+	amber: "#ffb347",
 };
 
 /* ------------------------------------------------------------------ stage */
 // The stage is pinned under the sticky site header and fills the rest of the screen from the first frame.
 // `stuck` is the distance from the top of the screen where it pins (the header height).
 const frame = { stuck: 0 };
-const moving = () => root.classList.contains("scroll-ready");
-
 // layout reads, only when the layout changes
 function measureFrame() {
 	frame.stuck = parseFloat(getComputedStyle(stage).top) || 0;
-}
-
-// The whole stage is always uncovered: the camera and the paint filter compose the picture inside it.
-function openFrame(W, H) {
-	return { open: 1, x: 0, y: 0, w: W, h: H };
 }
 
 /* ------------------------------------------------------------------ renderer */
@@ -178,8 +137,6 @@ if (renderer) init();
 
 function init() {
 	const OUT = Math.min(devicePixelRatio, QUALITY.output);
-	const SCENE = Math.min(OUT, QUALITY.scene);
-	const GRAIN = OUT / Math.min(devicePixelRatio, 2);     // keeps the brush the same size on screen at a lower resolution
 	renderer.setPixelRatio(OUT);
 	renderer.outputColorSpace = THREE.SRGBColorSpace;
 	renderer.toneMapping = THREE.AgXToneMapping;          // filmic highlights: the window stays bright without washing out
@@ -206,13 +163,12 @@ function init() {
 
 	const lights = roomLights();
 	scene.add(...lights);
-	const pond = makeRoom((url) => new THREE.TextureLoader().loadAsync(url));
-	scene.add(pond.group);
-	pond.light = lights[0];
+	const room = makeRoom(loadModel, (url) => new THREE.TextureLoader().loadAsync(url));
+	scene.add(room.group);
 
 	// the terminal alone, cut out of the earlier desk scene
-	const MODEL = "cbc-terminal.glb";
-	Promise.all([new GLTFLoader().loadAsync(`/hackathon-3d/assets/${MODEL}?v=${ASSET_V}`), pond.ready]).then(([gltf, pose]) => {
+	const nextFrame = () => new Promise((done) => { requestAnimationFrame(done); });
+	Promise.all([loadModel(`/hackathon-3d/assets/cbc-terminal.glb?v=${ASSET_V}`), room.ready, roomTextures()]).then(async ([gltf, pose, roomTex]) => {
 		if (state.gone) return;
 		const model = gltf.scene;
 		const term = model.getObjectByName("Terminal");
@@ -226,19 +182,14 @@ function init() {
 			model.updateMatrixWorld(true);
 			TERM_FRAME.copy(home).multiply(term.matrixWorld.clone().invert());
 		}
-		if (ROOM) {
-			dressRoom(pond.group, brush);
-		}
+		dressRoom(room.group, brush, roomTex);
 		const mats = makeMaterials(brush, screen, model);
-		// pond: keep only the terminal (the desk, wall and props stay out of the scene)
-		if (POND) for (const o of [...model.children]) if (o !== term) model.remove(o);
 		model.traverse((o) => {
 			if (!o.isMesh) return;
 			o.castShadow = true;
 			o.receiveShadow = true;
 			const owner = ownerName(o);
 			o.material = mats.byObject[owner] || mats.byMaterial[o.material.name] || mats.generic(o.material);
-			if (owner === "Blueprint" || owner.startsWith("Tape")) o.castShadow = false;
 		});
 		scene.add(model);
 		model.updateMatrixWorld(true);
@@ -264,6 +215,21 @@ function init() {
 		state.normal = n.transformDirection(glass.matrixWorld).normalize();
 
 		screen.setAspect(state.screenW / state.screenH);
+		// get the GPU ready behind the still, off the main thread where the browser can: compile the shaders in the
+		// background, then upload one texture a frame, so the page keeps scrolling smoothly until the scene appears
+		await Promise.all([room.outside, ...artLoads]);
+		if (state.gone) return;
+		renderer.setRenderTarget(post.target);          // the shaders depend on where they draw to
+		const compiled = renderer.compileAsync(scene, camera);
+		renderer.setRenderTarget(null);
+		await compiled;
+		for (const t of texturesIn(scene)) {
+			if (state.gone) return;
+			renderer.initTexture(t);
+			await nextFrame();
+		}
+		if (state.gone) return;
+
 		state.ready = true;
 		stage.classList.add("has-3d");
 		resize();
@@ -284,7 +250,7 @@ function init() {
 		measureFrame();
 		W = stage.clientWidth; H = stage.clientHeight;
 		renderer.setSize(W, H, false);
-		post.setSize(canvas.width, canvas.height, W * SCENE, H * SCENE);
+		post.setSize(canvas.width, canvas.height);
 		dive?.resize();
 		draw();
 	}
@@ -293,74 +259,48 @@ function init() {
 		const distance = Math.max(1, journey.offsetHeight - H);
 		return clamp((frame.stuck - journey.getBoundingClientRect().top) / distance);
 	}
-	const dir = (yaw, elev) => new THREE.Vector3(Math.sin(yaw) * Math.cos(elev), Math.sin(elev), Math.cos(yaw) * Math.cos(elev));
 
 	function draw() {
-		const view = openFrame(W, H);
 		if (!state.ready) return;
 		const p = progress();
 		const diving = Boolean(dive?.active);
 		const path = diving ? PATH.dive : PATH.plain;
 		const at = diving ? p * path.length : p;                      // in the units of the path
-		const turn = smoothRange(at, ...path.turn);
 		const aim = smoothRange(at, ...path.aim);
 		const dolly = path.dolly(at);
 		const transition = diving ? along(at, path.transition) : 0;
 
-		camera.aspect = view.w / view.h;
-		const vfov = camera.fov * RAD, hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+		camera.aspect = W / H;
+		const vfov = camera.fov * RAD, hfov = 2 * Math.atan(Math.tan(vfov / 2) * (STILL || camera.aspect));
 		const width = W < 700 ? POSE.startWidthMobile : POSE.startWidth;
 		const d0 = Math.max(width / 2 / Math.tan(hfov / 2), POSE.startHeight / 2 / Math.tan(vfov / 2));
 		const fillDistance = Math.min(state.screenW / 2 / Math.tan(hfov / 2), state.screenH / 2 / Math.tan(vfov / 2)) * POSE.fillOverscan;
 		const d1 = diving ? Math.max(fillDistance, state.screenW * POSE.diveMinScreenShare / 2 / Math.tan(hfov / 2)) : fillDistance;
 		const target = new THREE.Vector3(...POSE.startTarget).lerp(state.screenCentre, aim);
-		const look = dir(POSE.startYaw * (1 - turn), POSE.startElev).lerp(state.normal, aim).normalize();
+		const look = new THREE.Vector3(0, Math.sin(POSE.startElev), Math.cos(POSE.startElev)).lerp(state.normal, aim).normalize();
 		camera.position.copy(target).addScaledVector(look, d0 * Math.pow(d1 / d0, dolly));
 		camera.lookAt(target);
 		if (REF_POSE) { camera.position.copy(ROOM_REF.position); camera.quaternion.copy(ROOM_REF.quaternion); }
 		// portrait: keep the desk clear of the frame's bottom edge, then let it settle lower on the full screen; gone by the dive
 		const full = POSE.mobileDrop[1];
 		const shift = W < 700 ? full * (1 - aim) : 0;
-		camera.setViewOffset(view.w, view.h, -view.x, -view.y - shift * view.h, W, H);
-		post.uniforms.uFrame.value.set(view.x / W, 1 - (view.y + view.h) / H, view.w / W, view.h / H);
-		camera.updateProjectionMatrix();
-		if (POND) {
-			// fog starts just past the terminal however far back the camera sits (it sits further back on narrow
-			// screens), so the terminal and the bright water round it look the same at every width
-			const toTarget = camera.position.distanceTo(target);
-			// the scene dials: window.__pondDials can override them live from the console while tuning
-			const dials = pondDials();
-			pond.water?.color.set(dials.scene.water);
-			post.uniforms.uWarm.value = dials.scene.warmth;
+		if (STILL) {
+			camera.zoom = 1 / OVERSCAN;
+			post.uniforms.uView.value.set(camera.aspect * OVERSCAN / STILL, OVERSCAN, shift);
 		}
-
+		camera.setViewOffset(W, H, 0, STILL ? 0 : -shift * H, W, H);
+		camera.updateProjectionMatrix();
 		const labels = 1 - smoothRange(at, ...path.labels);
 		stage.style.setProperty("--scene-labels", labels);
 		stage.style.setProperty("--screen-opacity", diving ? 0 : smoothRange(p, 0.88, 0.98));
 		stage.toggleAttribute("data-copy-hidden", labels === 0 && !stage.contains(document.activeElement));
 
 		// once the camera has landed the dive reuses its last copy of the frame, so the 3D scene can rest
-		const frameKey = `${W}x${H}:${view.y.toFixed(1)}:${view.w.toFixed(1)}x${view.h.toFixed(1)}:${turn.toFixed(4)}:${aim.toFixed(4)}:${dolly.toFixed(4)}`;
+		const frameKey = `${W}x${H}:${aim.toFixed(4)}:${dolly.toFixed(4)}`;
 		if (!diving || transition < 0.5 || dive.needsFrame(frameKey)) {
-			post.uniforms.uSpread.value = POSE.paint * GRAIN * (1 - Math.pow(dolly, 0.6));
-			// no bloom on the room hero: the screen's glow read too strong on the terminal (set ROOM_BLOOM above 0 to bring
-			// it back; it eases off as the camera closes in)
-			if (ROOM) post.uniforms.uBloom.value = ROOM_BLOOM * (1 - 0.75 * smoothRange(dolly, 0.15, 0.6));
-			const retro = 1 - smoothRange(dolly, 0.35, 0.8);
-			post.uniforms.uRetro.value = retro;
-			// the pond hero is drawn clean: no pixel grid, no reduced palette
-			const pixelArt = !POND && retro > 0.5;
-			post.uniforms.uPix.value = pixelArt ? Math.max(1, Math.round(POSE.pixel * OUT)) : 1;
-			// a canvas smaller than the screen is scaled up hard-edged while it is pixel art, smoothly once it is not
-			const scaling = pixelArt ? "pixelated" : "auto";
-			if (canvas.style.imageRendering !== scaling) canvas.style.imageRendering = scaling;
-			// keep the terminal glass crisp: its on-screen bounds (uv space) skip the pixel grid
-			const b = state.screenBox, r = post.uniforms.uSharp.value.set(1, 1, 0, 0), v = new THREE.Vector3();
-			for (let i = 0; i < 8; i++) {
-				v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(camera);
-				const u = v.x * 0.5 + 0.5, w = v.y * 0.5 + 0.5;
-				r.set(Math.min(r.x, u), Math.min(r.y, w), Math.max(r.z, u), Math.max(r.w, w));
-			}
+			// a tight glare that eases off as the camera closes in
+			post.uniforms.uBloom.value = ROOM_BLOOM * (1 - 0.75 * smoothRange(dolly, 0.15, 0.6));
+			post.uniforms.uRetro.value = 1 - smoothRange(dolly, 0.35, 0.8);
 			if (DEBUG_NOPOST) renderer.render(scene, camera);
 			else post.render(renderer, scene, camera);
 			if (diving && transition > 0) dive.capture(frameKey);      // same task as the render, so the pixels are still there
@@ -368,7 +308,7 @@ function init() {
 		dive?.draw(transition, post.uniforms.uTime.value);
 	}
 
-	let frameId = 0, visible = true, drawnAt = -Infinity, drawnScroll = -1;
+	let frameId = 0, visible = true, drawnAt = -Infinity, drawnScroll = -1, startedAt = 0;
 	const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
 	seen.observe(stage);
 	function loop(t) {
@@ -380,8 +320,9 @@ function init() {
 		if (idle) {
 			drawnAt = t;
 			post.uniforms.uTime.value = t / 1000;
-			if (!reducedMotion.matches) screen.tick(t / 1000);
-
+			// the screen's clock starts with the scene, so the live picture picks up exactly where the still left off
+			startedAt ||= t;
+			if (!reducedMotion.matches && !STILL) screen.tick((t - startedAt) / 1000);
 		}
 		drawnScroll = window.scrollY;
 		draw();
@@ -412,10 +353,22 @@ function init() {
 	resize();
 }
 
+// the models are meshopt-compressed (see archive-explorations/model/ship_room.sh)
+function loadModel(url) {
+	return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);
+}
+
+// every texture the scene's materials use, the shader-patched ones included
+function texturesIn(scene) {
+	const found = new Set([scene.background]);
+	const add = (v) => { if (v?.isTexture && v.image) found.add(v); };
+	scene.traverse((o) => { if (o.material) Object.values(o.material).forEach(add); });
+	Object.values(weatherTextures()).forEach(add);
+	return found;
+}
+
 function ownerName(o) {
-	for (let n = o; n; n = n.parent) {
-		if (["Keycaps", "Badge", "Mug", "Mug_Handle", "Blueprint", "Screen_Main"].includes(n.name) || n.name.startsWith("Tape")) return n.name;
-	}
+	for (let n = o; n; n = n.parent) if (["Keycaps", "Badge", "Screen_Main"].includes(n.name)) return n.name;
 	return "";
 }
 
@@ -479,11 +432,20 @@ diffuseColor.rgb *= mix(1.0 - uGround, 1.0, smoothstep(0.0, 0.06, vWP.y + 0.04))
 outgoingLight += uRim * cbcF;
 #include <opaque_fragment>`);
 	};
-	mat.customProgramCacheKey = () => `paint-${amt}-${scale}-${rim}-${ground}`;
+	mat.customProgramCacheKey = () => "paint";     // every option is a uniform, so all painted materials share one program
 	return mat;
 }
 
-/* ------------------------------------------------------------------ weathering (?hero=2|3) */
+/* ------------------------------------------------------------------ weathering */
+function loadArt(src, draw) {
+	artLoads.push(new Promise((done) => {
+		const img = new Image();
+		img.onload = () => { draw(img); done(); };
+		img.onerror = done;                          // the surface just stays cleaner
+		img.src = src;
+	}));
+}
+
 // Layered on top of paintify, all in world space so it needs no UVs: the sections' grime (hard-light, triplanar),
 // low rust blooms that gather towards the base, blue-green oxide, moss on the surfaces that face up and creeping up
 // from the foot, and an optional decal projected onto the terminal's right flank (the side the camera opens on).
@@ -495,14 +457,12 @@ function weatherTextures() {
 	g.fillStyle = "#808080"; g.fillRect(0, 0, c.width, c.height);
 	const grime = tex(c, { srgb: false });
 	grime.wrapS = grime.wrapT = THREE.MirroredRepeatWrapping;    // the sheet is not a tile: mirrored, it repeats without seams
-	const img = new Image();
-	img.onload = () => { g.drawImage(img, 0, 0, c.width, c.height); grime.needsUpdate = true; };
-	img.src = "/hackathon-3d/assets/ram/grime.svg";
-	weatherTex = { grime, decal: SKIN.decal === "label" ? labelDecal() : stencilDecal(), stripe: stripeDecal() };
+	loadArt("/hackathon-3d/assets/ram/grime.svg", (img) => { g.drawImage(img, 0, 0, c.width, c.height); grime.needsUpdate = true; });
+	weatherTex = { grime, decal: labelDecal(), stripe: stripeDecal() };
 	return weatherTex;
 }
 
-function weather(mat, { grime = 1, moss = 1, rust = 1, decal = false, key = "" } = {}) {
+function weather(mat, { grime = 1, moss = 1, rust = 1, decal = false } = {}) {
 	const w = SKIN.weather, t = weatherTextures();
 	const paint = mat.onBeforeCompile;
 	mat.onBeforeCompile = (sh) => {
@@ -568,8 +528,8 @@ uniform vec3 uMossA; uniform vec3 uMossB; uniform vec3 uRustC; uniform vec3 uOxi
 	diffuseColor.rgb = base;
 }`);
 	};
-	const inner = mat.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey ? null : mat.customProgramCacheKey.bind(mat);
-	mat.customProgramCacheKey = () => `weather-${SKIN_ID}-${grime}-${moss}-${rust}-${decal}-${key}${inner ? "|" + inner() : ""}`;
+	const inner = mat.customProgramCacheKey.bind(mat);
+	mat.customProgramCacheKey = () => `weather|${inner()}`;      // uniforms again: nothing else changes the program
 	return mat;
 }
 
@@ -577,37 +537,35 @@ uniform vec3 uMossA; uniform vec3 uMossB; uniform vec3 uRustC; uniform vec3 uOxi
 // The painting's room: weathered concrete round the window, a dark worn desk. Same paint and weathering as the
 // terminal (paintify + weather), so the room and the computer read as one made thing, plus a tiling surface texture
 // (concrete pores, drips and pour lines; wood planks and grain) projected in world space, so no UVs are needed.
-function dressRoom(group, brush) {
-	const concrete = concreteTexture(), wood = woodTexture();
-	const prop = (color, roughness, metalness = 0) => paintify(new THREE.MeshStandardMaterial({ color, roughness, metalness, side: THREE.DoubleSide }), brush, { amt: 0.12, scale: 9, rim: 0.1, ground: 0 });
+function dressRoom(group, brush, tx) {
 	// the props carry the same hard-light grime as the sections below the hero (weather), lighter than the terminal's
-	const worn = (m, grime = 0.55, rust = 0) => weather(m, { grime, moss: 0, rust, key: "prop" });
+	const worn = (m, grime = 0.55, rust = 0) => weather(m, { grime, moss: 0, rust });
 	const make = (Mat, o, { paint, surface: [map, scale, depth, relief], wx }) =>
 		weather(surface(paintify(new Mat(o), brush, paint), map, scale, depth, relief), wx);
 	const mats = {
 		// plaster: a mottled sheen and a little relief, so the low sun picks out soft patches instead of one flat gradient
 		Wall: make(THREE.MeshStandardMaterial, { color: "#917e74", roughness: 0.82 },
-			{ paint: { amt: 0.2, scale: 3, rim: 0.06, ground: 0 }, surface: [concrete, 0.9, 1, { rough: 0.45 }], wx: { grime: 0.7, moss: 0.12, rust: 0, key: "room-wall" } }),
+			{ paint: { amt: 0.2, scale: 3, rim: 0.06, ground: 0 }, surface: [tx.wall, 0.9, 1, { rough: 0.45 }], wx: { grime: 0.7, moss: 0.12, rust: 0 } }),
 		Window_Surround: make(THREE.MeshStandardMaterial, { color: "#ab9787", roughness: 0.85 },
-			{ paint: { amt: 0.2, scale: 5, rim: 0.12, ground: 0 }, surface: [concrete, 1.6, 0.8, { rough: 0.35 }], wx: { grime: 0.6, moss: 0.35, rust: 0, key: "room-ring" } }),
+			{ paint: { amt: 0.2, scale: 5, rim: 0.12, ground: 0 }, surface: [tx.wall, 1.6, 0.8, { rough: 0.35 }], wx: { grime: 0.6, moss: 0.35, rust: 0 } }),
 		// the frame's inner bevel catches the sun as a bright grazing rim
 		Window_Frame: make(THREE.MeshStandardMaterial, { color: "#b6a283", roughness: 0.45, metalness: 0.2 },
-			{ paint: { amt: 0.15, scale: 8, rim: 0.4, rimColor: "#ffd9a0", ground: 0 }, surface: [concrete, 2.5, 0.5], wx: { grime: 0.6, moss: 0.1, rust: 0.5, key: "room-frame" } }),
+			{ paint: { amt: 0.15, scale: 8, rim: 0.4, rimColor: "#ffd9a0", ground: 0 }, surface: [tx.wall, 2.5, 0.5], wx: { grime: 0.6, moss: 0.1, rust: 0.5 } }),
 		// oiled, worn planks: a soft sheen that catches the window's light, never a varnished mirror
 		Desk_Top: make(THREE.MeshPhysicalMaterial, { color: "#4c3528", roughness: 0.42, clearcoat: 0.4, clearcoatRoughness: 0.35, specularIntensity: 0.8 },
-			{ paint: { amt: 0.1, scale: 4, rim: 0.05, ground: 0 }, surface: [wood, 1.6, 1, { rough: 0.3, bump: 0.008 }], wx: { grime: 0.15, moss: 0, rust: 0, key: "room-desk" } }),
+			{ paint: { amt: 0.1, scale: 4, rim: 0.05, ground: 0 }, surface: [tx.desk, 1.6, 1, { rough: 0.12, bump: 0.002 }], wx: { grime: 0.15, moss: 0, rust: 0 } }),
 		// the desk's base: the same worn wood, darker, falling off to a dark grey towards the floor
 		Desk_Apron: fadeDown(make(THREE.MeshStandardMaterial, { color: "#2a1d15", roughness: 0.85 },
-			{ paint: { amt: 0.12, scale: 4, rim: 0.04, ground: 0 }, surface: [wood, 1.6, 1], wx: { grime: 0.2, moss: 0, rust: 0, key: "room-apron" } }), 0.02, 0.22, "#121212"),
-		// desk props, matched by material name: a matte beige stoneware mug, dusty, with a raw clay foot
-		// a satin glaze: a soft clearcoat sheen and a lit rim, so it reads as ceramic, not chalk
-		Mug_Glaze: worn(dusty(paintify(new THREE.MeshPhysicalMaterial({ color: "#c8b89c", roughness: 0.62, clearcoat: 0.45, clearcoatRoughness: 0.3 }), brush, { amt: 0.1, scale: 9, rim: 0.22, ground: 0 }), 0.15, 0.1, 0.3)),
-		Mug_Clay: worn(paintify(new THREE.MeshStandardMaterial({ color: "#c2a582", roughness: 0.9 }), brush, { amt: 0.12, scale: 9, rim: 0.08, ground: 0 })),
-		// a cloth desk mat, a little darker than the desk, with a soft sheen where the window light grazes it
-		Desk_Mat: worn(paintify(new THREE.MeshPhysicalMaterial({ color: "#2f231c", roughness: 0.95, sheen: 0.6, sheenColor: "#6b5444", sheenRoughness: 0.8 }), brush, { amt: 0.12, scale: 6, rim: 0.05, ground: 0 })),
+			{ paint: { amt: 0.12, scale: 4, rim: 0.04, ground: 0 }, surface: [tx.desk, 1.6, 1], wx: { grime: 0.2, moss: 0, rust: 0 } }), 0.02, 0.22, "#121212"),
+		// desk props, matched by material name. The mug and mat have their own painted textures (wrapped on by the UVs the
+		// export gives them), so they need almost none of the projected brush and grime: on the mug's curved sides that
+		// projection smeared into streaks. The mug is dusty beige stoneware: a soft clearcoat sheen, a raw clay foot.
+		Mug_Glaze: dusty(paintify(new THREE.MeshPhysicalMaterial({ map: tx.mug, color: "#fcf8ed", roughness: 0.62, clearcoat: 0.45, clearcoatRoughness: 0.3 }), brush, { amt: 0.02, scale: 9, rim: 0.22, ground: 0 }), 0.08, 0.04, 0.2),
+		Mug_Clay: paintify(new THREE.MeshStandardMaterial({ map: tx.mug, roughness: 0.9 }), brush, { amt: 0.02, scale: 9, rim: 0.08, ground: 0 }),
+		Desk_Mat: paintify(new THREE.MeshPhysicalMaterial({ map: tx.mat, color: "#a1a5b0", roughness: 0.95, sheen: 0.6, sheenColor: "#6b5444", sheenRoughness: 0.8 }), brush, { amt: 0.03, scale: 6, rim: 0.05, ground: 0 }),
 	};
 	group.traverse((o) => {
-		if (!o.isMesh || o.name === "Buildings" || o.name === "Window_Glow") return;
+		if (!o.isMesh || o.name === "Buildings" || o.name.startsWith("Window_Glow") || o.name === "Wall_Wear") return;
 		const matName = (o.material?.name || "").replace(/\.\d+$/, "");
 		const m = mats[o.name] || mats[o.name.replace(/_\d+$/, "")] || mats[matName];
 		if (m) o.material = m;
@@ -626,19 +584,31 @@ function dressRoom(group, brush) {
 			if (o.material.map) o.material.map.anisotropy = 16;
 			o.material = worn(paintify(o.material, brush, { amt: 0.1, scale: 9, rim: 0.1, ground: 0 }), 0.4);
 		}
+		// the desk lamp (Poly Haven, CC0): its own worn orange paint under the room's brush and grime
+		else if (matName === "Desk_Lamp") {
+			if (o.material.map) o.material.map.anisotropy = 16;
+			o.material = worn(dusty(paintify(o.material, brush, { amt: 0.1, scale: 9, rim: 0.14, ground: 0 }), 0.45, 0.14), 0.55);
+		}
 		else if (matName === "Pen") o.material = worn(beige(paintify(o.material, brush, { amt: 0.1, scale: 9, rim: 0.12, ground: 0 })));
 	});
 	// contact shadows: a tight dark core right under each prop, so the mug, pen and desk mat sit on the desk
 	group.updateMatrixWorld(true);
-	const ground = (name, spread, opacity, pad = 0) => {       // pad: metres added all round, for thin things standing up
+	// below: only the part within this height of the desk casts it (the lamp's foot, not its arm and shade)
+	const ground = (name, spread, opacity, pad = 0, below = Infinity) => {       // pad: metres added all round, for thin things standing up
 		const o = group.getObjectByName(name);
 		if (!o) return;
-		const b = new THREE.Box3().setFromObject(o), pts = [], v = new THREE.Vector3();
+		let b = new THREE.Box3().setFromObject(o), pts = [];
+		const v = new THREE.Vector3();
 		o.traverse((m) => {
 			const pos = m.isMesh && m.geometry.attributes.position;
 			if (!pos) return;
-			for (let k = 0; k < pos.count; k += Math.max(1, Math.floor(pos.count / 400))) pts.push(v.fromBufferAttribute(pos, k).applyMatrix4(m.matrixWorld).clone());
+			const step = below < Infinity ? 1 : Math.max(1, Math.floor(pos.count / 400));
+			for (let k = 0; k < pos.count; k += step) {
+				v.fromBufferAttribute(pos, k).applyMatrix4(m.matrixWorld);
+				if (v.y < b.min.y + below) pts.push(v.clone());
+			}
 		});
+		if (below < Infinity) b = new THREE.Box3().setFromPoints(pts);
 		// the footprint's long axis (from the spread of its points on the desk), so a pen's shadow lies along the pen
 		const c = b.getCenter(new THREE.Vector3());
 		let xx = 0, zz = 0, xz = 0;
@@ -657,6 +627,75 @@ function dressRoom(group, brush) {
 	ground("Pen", 0.85, 0.6);
 	ground("Book", 0.8, 0.85, 0.022);
 	ground("Desk_Mat", 0.76, 0.5);
+	ground("POT_WOOD_LEGS_WOODEN_LEGS_POT_0", 0.9, 0.7);
+	ground("Desk_Lamp", 1.15, 0.75, 0, 0.03);
+	addNotes(group, brush, tx.notes, worn);
+}
+
+// Hackathon easter eggs (handwriting baked in textures-v2/notes.py): two sheets of paper left of the pen and three
+// sticky notes on the wall. Papers lie on the desk with one corner lifting; stickies are stuck where a ray from the
+// front meets the wall and curl away from it at the bottom. Positions in three's frame (Blender x, z, -y), metres.
+function addNotes(group, brush, notes, worn) {
+	const mat = (map) => worn(paintify(new THREE.MeshStandardMaterial({ map, roughness: 0.88, alphaTest: 0.5, side: THREE.DoubleSide }), brush, { amt: 0.06, scale: 9, rim: 0.06, ground: 0 }), 0.25);
+	// a plane w x h, bent: lift(u, v) gives the offset off its surface for u, v in 0..1 (v = 1 at the top)
+	const sheet = (w, h, lift) => {
+		const g = new THREE.PlaneGeometry(w, h, 12, 16), pos = g.attributes.position, uv = g.attributes.uv;
+		for (let k = 0; k < pos.count; k++) pos.setZ(k, lift(uv.getX(k), uv.getY(k)));
+		g.computeVertexNormals();
+		return g;
+	};
+	const add = (name, g, map) => {
+		const m = new THREE.Mesh(g, mat(map));
+		m.name = name; m.castShadow = m.receiveShadow = true;
+		group.add(m);
+		return m;
+	};
+	// papers (A5): flat on the desk, the to-do list on top with its far corner curling up a little
+	const A5 = [0.148, 0.21];
+	[["paper-2", -0.39, 0.075, 0.0006, 0.22, (u, v) => 0.0025 * Math.max(0, u + v - 1.5) ** 2 * 4],
+	 ["paper-1", -0.435, 0.1, 0.0014, 0.52, (u, v) => 0.006 * Math.max(0, (u - 0.55) / 0.45) ** 2 * Math.max(0, (v - 0.4) / 0.6)]]
+		.forEach(([name, x, z, y, yaw, lift]) => {
+			const m = add(name, sheet(...A5, lift), notes[name]);
+			m.rotation.set(-Math.PI / 2, 0, yaw);
+			m.position.set(x, y, z);
+		});
+	// stickies (76 mm): found on the wall by a ray from the front, so they sit on whichever surface is there
+	const ray = new THREE.Raycaster(), hits = [];
+	// a faint soft shadow under each sticky: the sticky's square, a touch lower and left, blurred, deepest under the
+	// curled bottom edge. Drawn on a mesh that hugs the wall (each vertex dropped onto it), so it follows the ring's bevel.
+	const SH = 1.4;                                                    // the shadow mesh's size, in stickies
+	const shade = (() => {
+		const c = document.createElement("canvas"); c.width = c.height = 140;
+		const g = c.getContext("2d"), s = 140 / SH, o = (140 - s) / 2;  // s: one sticky in canvas pixels
+		// blurred as canvas shadows of shapes parked off the canvas, since Safari has no canvas blur filter
+		const soft = (blur, color, x, y, w, h) => { g.shadowBlur = blur; g.shadowOffsetX = 1000; g.shadowColor = color; g.fillStyle = "#000"; g.fillRect(x - 1000, y, w, h); };
+		soft(10, "rgba(20,10,4,0.62)", o, o, s, s);
+		soft(8, "rgba(20,10,4,0.5)", o + 3, o + s * 0.72, s - 6, s * 0.3);
+		const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+		return new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false });
+	})();
+	group.traverse((o) => { if (o.isMesh && /^(Wall|Window_(Surround|Frame))/.test(o.name)) hits.push(o); });
+	[["sticky-2", -0.27, 0.052, 5, 0.0016], ["sticky-1", -0.213, 0.082, -4, 0.0026], ["sticky-3", 0.335, 0.1, 3, 0.002]]
+		.forEach(([name, x, y, deg, off]) => {
+			ray.set(new THREE.Vector3(x, y, 0.05), new THREE.Vector3(0, 0, -1));
+			const hit = ray.intersectObjects(hits, false)[0];
+			if (!hit) return;
+			const m = add(name, sheet(0.068, 0.068, (u, v) => 0.0045 * (1 - v) ** 2.2), notes[name]);
+			m.position.copy(hit.point).add(new THREE.Vector3(0, 0, off));
+			m.rotation.set(0, 0, THREE.MathUtils.degToRad(deg));
+			const g = new THREE.PlaneGeometry(0.068 * SH, 0.068 * SH, 14, 14), pos = g.attributes.position;
+			g.applyMatrix4(new THREE.Matrix4().makeRotationZ(THREE.MathUtils.degToRad(deg)));
+			const p = new THREE.Vector3(), down = new THREE.Vector3(0, 0, -1);
+			for (let k = 0; k < pos.count; k++) {
+				p.fromBufferAttribute(pos, k).add(hit.point).add(new THREE.Vector3(-0.0025, -0.0035, 0));
+				ray.set(new THREE.Vector3(p.x, p.y, 0.05), down);
+				const h = ray.intersectObjects(hits, false)[0];
+				pos.setXYZ(k, p.x, p.y, (h ? h.point.z : hit.point.z) + 0.0005);
+			}
+			const sh = new THREE.Mesh(g, shade);
+			sh.renderOrder = 1;
+			group.add(sh);
+		});
 }
 
 // the coffee's shine: the bright window mirrored on the flat surface (where the mug's wall doesn't block it), and a
@@ -739,11 +778,11 @@ function dusty(mat, sat, dust, top = 0) {
 	diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.46, 0.4), ${top.toFixed(3)} * smoothstep(0.55, 0.95, normalize(vWN).y));
 }`);
 	};
-	mat.customProgramCacheKey = () => `dusty${sat}${dust}${top}`;
+	const inner = mat.customProgramCacheKey.bind(mat);
+	mat.customProgramCacheKey = () => `dusty${sat}/${dust}/${top}|${inner()}`;
 	return mat;
 }
 
-// no bloom on the room hero: the screen's glow read too strong on the terminal
 const ROOM_BLOOM = 0.18;   // a tight glare off the brightest edges only (high threshold, small radius)
 // darken a material towards a colour as it goes down from the desk top (world y from -y0 to -y1)
 function fadeDown(mat, y0, y1, color) {
@@ -755,24 +794,6 @@ function fadeDown(mat, y0, y1, color) {
 	};
 	const inner = mat.customProgramCacheKey.bind(mat);
 	mat.customProgramCacheKey = () => `fade${y0}${y1}${color}|${inner()}`;
-	return mat;
-}
-
-// recolour the dark leatherette of a textured material to a light cream leather, keeping its grain; the bright
-// chrome stays as it is
-function lightLeather(mat) {
-	const prev = mat.onBeforeCompile;
-	mat.onBeforeCompile = (sh, r) => {
-		prev?.(sh, r);
-		sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
-{
-	float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-	vec3 cream = vec3(0.74, 0.68, 0.58) * (0.8 + 2.0 * lum);
-	diffuseColor.rgb = mix(cream, diffuseColor.rgb, smoothstep(0.12, 0.3, lum));
-}`);
-	};
-	const key = mat.customProgramCacheKey?.bind(mat);
-	mat.customProgramCacheKey = () => `leather${key ? key() : ""}`;
 	return mat;
 }
 
@@ -814,101 +835,21 @@ float cbcB = cbcBrush();`)
 	return mat;
 }
 
-// draw `fn` at the 9 offsets of a tile so anything crossing an edge wraps round
-function tiled(g, S, fn) {
-	for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { g.save(); g.translate(ox, oy); fn(); g.restore(); }
-}
-
-// cast concrete, warm grey: soft mottling, pores, rain drips running down, pour lines and a few hairline cracks
-function concreteTexture() {
-	const S = 1024, c = document.createElement("canvas"); c.width = c.height = S;
-	const g = c.getContext("2d"), rnd = mulberry(23);
-	g.fillStyle = "rgb(186,182,176)"; g.fillRect(0, 0, S, S);
-	for (let i = 0; i < 260; i++) {
-		const x = rnd() * S, y = rnd() * S, r = 40 + rnd() * 190, dark = rnd() < 0.55;
-		const col = dark ? "62,52,42" : "240,234,222", a = 0.08 + rnd() * 0.16;
-		tiled(g, S, () => {
-			const grd = g.createRadialGradient(x, y, 0, x, y, r);
-			grd.addColorStop(0, `rgba(${col},${a})`); grd.addColorStop(1, `rgba(${col},0)`);
-			g.fillStyle = grd; g.fillRect(x - r, y - r, r * 2, r * 2);
-		});
-	}
-	// drips: dark streaks that start at a stain and fade as they run down
-	for (let i = 0; i < 90; i++) {
-		const x = rnd() * S, y = rnd() * S, l = 120 + rnd() * 420, w = 2 + rnd() * 9, a = 0.1 + rnd() * 0.2;
-		tiled(g, S, () => {
-			const grd = g.createLinearGradient(0, y, 0, y + l);
-			grd.addColorStop(0, `rgba(58,44,32,${a})`); grd.addColorStop(1, "rgba(58,44,32,0)");
-			g.fillStyle = grd; g.fillRect(x, y, w, l);
-		});
-	}
-	// pour lines between lifts of the formwork
-	for (const y of [0, S / 2]) {
-		g.fillStyle = "rgba(50,40,30,0.28)"; g.fillRect(0, y, S, 3);
-		g.fillStyle = "rgba(240,232,220,0.18)"; g.fillRect(0, y + 3, S, 2);
-	}
-	// pores and pits
-	for (let i = 0; i < 9000; i++) {
-		const x = rnd() * S, y = rnd() * S, r = 0.5 + rnd() * rnd() * 3;
-		g.fillStyle = rnd() < 0.8 ? `rgba(40,32,24,${0.25 + rnd() * 0.35})` : `rgba(250,244,232,${0.2 + rnd() * 0.3})`;
-		g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
-	}
-	// hairline cracks
-	g.lineWidth = 1.2;
-	for (let i = 0; i < 7; i++) {
-		let x = rnd() * S, y = rnd() * S, a = rnd() * Math.PI * 2;
-		g.strokeStyle = `rgba(36,28,20,${0.3 + rnd() * 0.25})`;
-		g.beginPath(); g.moveTo(x, y);
-		for (let k = 0; k < 40; k++) { a += (rnd() - 0.5) * 0.9; x += Math.cos(a) * 6; y += Math.sin(a) * 6; g.lineTo(x, y); }
-		g.stroke();
-	}
-	return tex(c, { repeat: true });
-}
-
-// worn desk planks running left to right: grain, a dark seam between planks, scratches and paler worn patches
-function woodTexture() {
-	const S = 1024, P = S / 4, c = document.createElement("canvas"); c.width = c.height = S;
-	const g = c.getContext("2d"), rnd = mulberry(41);
-	for (let p = 0; p < 4; p++) {
-		const y0 = p * P, v = 0.85 + rnd() * 0.3;
-		g.fillStyle = `rgb(${Math.round(176 * v)},${Math.round(150 * v)},${Math.round(128 * v)})`;
-		g.fillRect(0, y0, S, P);
-		// grain: long wavy lines, whole waves across the tile so it wraps
-		for (let k = 0; k < 46; k++) {
-			const y = y0 + rnd() * P, amp = 2 + rnd() * 6, f = 1 + Math.floor(rnd() * 3), ph = rnd() * 6.28;
-			g.strokeStyle = rnd() < 0.7 ? `rgba(60,40,26,${0.08 + rnd() * 0.16})` : `rgba(235,214,190,${0.06 + rnd() * 0.1})`;
-			g.lineWidth = 0.6 + rnd() * 2.2;
-			g.beginPath();
-			for (let x = 0; x <= S; x += 8) g.lineTo(x, y + Math.sin((x / S) * 6.283 * f + ph) * amp);
-			g.stroke();
-		}
-		// a knot or two
-		for (let k = 0; k < (rnd() < 0.6 ? 1 : 2); k++) {
-			const x = rnd() * S, y = y0 + P * (0.25 + rnd() * 0.5);
-			for (let r = 3; r < 22; r += 3) {
-				g.strokeStyle = `rgba(50,32,20,${0.25 - r * 0.008})`; g.lineWidth = 1.4;
-				g.beginPath(); g.ellipse(x, y, r * 2.4, r, 0, 0, Math.PI * 2); g.stroke();
-			}
-		}
-		g.fillStyle = "rgba(24,14,8,0.75)"; g.fillRect(0, y0, S, 3);        // the seam
-		g.fillStyle = "rgba(240,220,196,0.12)"; g.fillRect(0, y0 + 3, S, 2);
-	}
-	// worn patches and scratches
-	for (let i = 0; i < 40; i++) {
-		const x = rnd() * S, y = rnd() * S, r = 30 + rnd() * 120;
-		tiled(g, S, () => {
-			const grd = g.createRadialGradient(x, y, 0, x, y, r);
-			grd.addColorStop(0, "rgba(236,214,186,0.1)"); grd.addColorStop(1, "rgba(236,214,186,0)");
-			g.fillStyle = grd; g.fillRect(x - r, y - r, r * 2, r * 2);
-		});
-	}
-	g.lineWidth = 0.8;
-	for (let i = 0; i < 160; i++) {
-		const x = rnd() * S, y = rnd() * S, l = 10 + rnd() * 60, a = (rnd() - 0.5) * 0.6;
-		g.strokeStyle = `rgba(200,176,150,${0.04 + rnd() * 0.06})`;
-		g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
-	}
-	return tex(c, { repeat: true });
+// The room's painted textures (made in archive-explorations/textures-v2, layered copies in Figma "Hero room textures").
+// Wall and desk are light, neutral tiles the materials tint; the mug and mat are finished colour maps laid on by UVs.
+// If one fails to load the hero keeps its still picture, as it does when a model fails.
+function roomTextures() {
+	const load = (f, repeat, flipY = false) => new THREE.TextureLoader().loadAsync(`/hackathon-3d/assets/hero-room/textures/${f}.webp?v=${ROOM_TEX_V}`).then((t) => {
+		t.colorSpace = THREE.SRGBColorSpace;
+		t.wrapS = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+		t.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+		t.flipY = flipY;                                 // glTF UVs run top-down; the notes' planes made here bottom-up
+		t.anisotropy = 16;
+		return t;
+	});
+	const notes = ["paper-1", "paper-2", "sticky-1", "sticky-2", "sticky-3"];
+	return Promise.all([load("wall", true), load("desk", true), load("mug", false), load("desk-mat", false), ...notes.map((f) => load(f, false, true))])
+		.then(([wall, desk, mug, mat, ...n]) => { mug.wrapS = THREE.RepeatWrapping; return { wall, desk, mug, mat, notes: Object.fromEntries(notes.map((f, i) => [f, n[i]])) }; });
 }
 
 // the painting's light: the sun comes in through the round window, behind and above the terminal, so the terminal
@@ -937,69 +878,40 @@ function roomLights() {
 
 function makeMaterials(brush, screen, model) {
 	const plain = (o, p) => paintify(new THREE.MeshStandardMaterial(o), brush, { ...p, frame: TERM_FRAME });
-	// with a skin, the terminal's own parts are weathered (props elsewhere stay as they are)
-	const std = SKIN ? (o, p, wx) => (wx ? weather(plain(o, p), wx) : plain(o, p)) : plain;
+	const std = (o, p, wx) => (wx ? weather(plain(o, p), wx) : plain(o, p));
 	const keys = model.getObjectByName("Keycaps");
-	const shell = { amt: 0.2, scale: 9, rim: SKIN?.rimAmt ?? 0.22, ...(SKIN ? { rimColor: SKIN.rim } : {}) };
-	const tape = () => std({ color: "#e8c77c", roughness: 0.8, transparent: true, opacity: 0.85 }, { amt: 0.1, ground: 0 });
+	const shell = { amt: 0.2, scale: 9, rim: SKIN.rimAmt, rimColor: SKIN.rim };
 	const byMaterial = {
-		Shell_Orange: std({ color: COLORS.orange, roughness: SKIN ? 0.82 : 0.72 }, shell, { decal: true, key: "shell" }),
-		Shell_Orange_Edge: std({ color: COLORS.orangeEdge, roughness: SKIN ? 0.8 : 0.7 }, shell, { key: "edge" }),
-		Trim_Plum: std({ color: COLORS.plum, roughness: 0.7 }, { amt: 0.25, rim: 0.12 }, { rust: 1.3, moss: 0.6, key: "trim" }),
-		Lid_Plum: std({ color: COLORS.lid, roughness: 0.62 }, { amt: 0.25, rim: 0.12 }, { rust: 1.2, key: "lid" }),
-		Bezel_Plum: std({ color: COLORS.bezel, roughness: 0.5 }, { amt: 0.18, rim: 0.16 }, { rust: 0.5, moss: 0.4, key: "bezel" }),
-		Knob_Black: std({ color: COLORS.knob, roughness: 0.4 }, { amt: 0.1, rim: 0.2 }, { rust: 0.6, moss: 0, key: "knob" }),
-		Side_Bar: std({ color: COLORS.knob, roughness: 0.5 }, { amt: 0.1, rim: 0.2 }, { rust: 0.6, moss: 0, key: "bar" }),
+		Shell_Orange: std({ color: COLORS.orange, roughness: 0.82 }, shell, { decal: true }),
+		Shell_Orange_Edge: std({ color: COLORS.orangeEdge, roughness: 0.8 }, shell, {}),
+		Trim_Plum: std({ color: COLORS.plum, roughness: 0.7 }, { amt: 0.25, rim: 0.12 }, { rust: 1.3, moss: 0.6 }),
+		Lid_Plum: std({ color: COLORS.lid, roughness: 0.62 }, { amt: 0.25, rim: 0.12 }, { rust: 1.2 }),
+		Bezel_Plum: std({ color: COLORS.bezel, roughness: 0.5 }, { amt: 0.18, rim: 0.16 }, { rust: 0.5, moss: 0.4 }),
+		Knob_Black: std({ color: COLORS.knob, roughness: 0.4 }, { amt: 0.1, rim: 0.2 }, { rust: 0.6, moss: 0 }),
+		Side_Bar: std({ color: COLORS.knob, roughness: 0.5 }, { amt: 0.1, rim: 0.2 }, { rust: 0.6, moss: 0 }),
 		// the inset face beside the knob: a small orange LED panel, lit from within
 		Side_LED: new THREE.MeshBasicMaterial({ map: tex(ledPanel()), color: new THREE.Color(1.5, 1.5, 1.5) }),
 		// the dark plate the keycaps sit on (the key well, cut out of the shell in export_terminal_from_room.py)
-		Key_Well: std({ color: "#2a2623", roughness: 0.78 }, { amt: 0.14, rim: 0.06, ground: 0 }, { grime: 0.6, rust: 0.25, moss: 0.15, key: "well" }),
+		Key_Well: std({ color: "#2a2623", roughness: 0.78 }, { amt: 0.14, rim: 0.06, ground: 0 }, { grime: 0.6, rust: 0.25, moss: 0.15 }),
 		// the side vents' slats, frame and fans: dark iron, rustier than the knob
-		Vent_Steel: std({ color: SKIN ? "#37322a" : "#3a3638", roughness: 0.6 }, { amt: 0.18, rim: 0.12 }, { rust: 1.2, moss: 0.3, key: "vent" }),
+		Vent_Steel: std({ color: "#37322a", roughness: 0.6 }, { amt: 0.18, rim: 0.12 }, { rust: 1.2, moss: 0.3 }),
 		Knob_Pointer: std({ color: COLORS.cream, roughness: 0.5 }, { amt: 0.05 }),
-		LED_Orange: new THREE.MeshBasicMaterial({ color: COLORS.amberHot, toneMapped: false }),
-		Coffee: std({ color: "#25120a", roughness: 0.12 }, { amt: 0.05, ground: 0 }),
-		Solder_Coil: std({ color: "#c9c2b8", roughness: 0.3, metalness: 0.9 }, { amt: 0.1, rim: 0.3 }),
-		Solder_Iron: std({ color: "#e0611f", roughness: 0.5 }, { amt: 0.18 }),
-		Solder_Sponge: std({ color: "#d9a74a", roughness: 0.95 }, { amt: 0.4, scale: 20 }),
-		Plant_Soil: std({ color: "#3a2416", roughness: 1 }, { amt: 0.5, scale: 20 }),
 	};
-	const tinted = (m, tint, p, extra = {}) => std({ map: m.map, color: tint, roughness: 0.7, ...extra }, p);
 	return {
 		byMaterial,
 		byObject: {
-			Keycaps: std({ map: tex(keycapAtlas(keys)), roughness: SKIN ? 0.6 : 0.68 }, { amt: 0.1, scale: 14, rim: 0.2, ground: 0 }, { grime: 0.5, moss: 0.08, rust: 0, key: "keys" }),
-			Badge: std({ map: tex(badgeCanvas()), roughness: SKIN ? 0.6 : 0.35, metalness: SKIN ? 0.45 : 0.6 }, { amt: 0.05, rim: 0.2, ground: 0 }),
-			Blueprint: std({ map: blueprintTexture(), roughness: 0.9, side: THREE.DoubleSide }, { amt: 0.12, ground: 0 }),
-			Tape_0: tape(), Tape_1: tape(),
-			Screen_Main: new THREE.MeshStandardMaterial({ color: "#000", emissive: "#fff", emissiveMap: screen.texture, emissiveIntensity: ROOM ? 1.7 : 1, roughness: 0.55, envMapIntensity: 0.015 }),   // room: hot enough that the amber art blooms
+			Keycaps: std({ map: tex(keycapAtlas(keys)), roughness: 0.6 }, { amt: 0.1, scale: 14, rim: 0.2, ground: 0 }, { grime: 0.5, moss: 0.08, rust: 0 }),
+			Badge: std({ map: tex(badgeCanvas()), roughness: 0.6, metalness: 0.45 }, { amt: 0.05, rim: 0.2, ground: 0 }),
+			Screen_Main: new THREE.MeshStandardMaterial({ color: "#000", emissive: "#fff", emissiveMap: screen.texture, emissiveIntensity: 1.7, roughness: 0.55, envMapIntensity: 0.015 }),   // room: hot enough that the amber art blooms
 		},
-		// everything else carries a hand-painted colour map from the .glb (model/paint_textures.py):
-		// only a light brush, the lamp's warm rim and the material's own roughness/metalness on top
 		generic(m) {
-			const n = m.name || "";
-			if (n.includes("lamp_arm_01_light")) return new THREE.MeshBasicMaterial({ color: "#fff1cf", toneMapped: false });
-			if (n.includes("lamp_arm") || n === "Lamp_Base") return tinted(m, "#ffffff", { amt: 0.08, rim: 0.3 }, { roughness: 0.42, metalness: 0.35 });
-			// leaves carry hand-painted textures (model/paint_leaves.py): only a warm lamp tint and a light touch of brush here
-			if (n.includes("leaves")) return tinted(m, "#ffe27c", { amt: 0.06, scale: 18, rim: 0.22, ground: 0 }, { alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.78 });
-			if (n.includes("calathea")) return tinted(m, "#ffe9a0", { amt: 0.06, scale: 18, rim: 0.2, ground: 0 }, { alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.78 });
-			if (n.includes("book")) return tinted(m, "#fff0e0", { amt: 0.08, scale: 20 });
-			// matte, oiled wood: no hot specular streaks (it read as varnished plastic)
-			if (n === "Desk_Wood") return paintify(new THREE.MeshPhysicalMaterial({ map: m.map, color: "#fff0e4", roughness: 0.86, specularIntensity: 0.35 }), brush, { amt: 0.06, scale: 4, rim: 0.06, ground: 0 });
-			if (n === "Desk_Wood_Edge") return tinted(m, "#a8705a", { amt: 0.06, scale: 4, rim: 0.05, ground: 0 }, { roughness: 0.88 });
-			// clean glazed ceramic: smooth, one soft highlight, no grime
-			if (n.startsWith("Mug_")) return tinted(m, "#fffaf2", { amt: 0.02, scale: 10, rim: 0.18, ground: 0.08 }, { roughness: 0.42 });
-			if (n === "Mousepad") return paintify(new THREE.MeshPhysicalMaterial({ map: m.map, color: "#8a7e84", roughness: 1, specularIntensity: 0.08 }), brush, { amt: 0.05, rim: 0.04, ground: 0 });
-			if (n.startsWith("Paper_") || n.startsWith("Sticky_")) return tinted(m, "#ffffff", { amt: 0.04, rim: 0, ground: 0 }, { roughness: 0.92, side: THREE.DoubleSide });
-			// one family of surfaces: nothing mirror-glossy, nothing chalk-dead (metals keep a little sheen)
-			const metal = m.metalness ?? 0;
-			const rough = metal > 0.5 ? Math.max(0.4, m.roughness ?? 0.5) : Math.min(0.86, Math.max(0.55, m.roughness ?? 0.7));
-			return tinted(m, "#ffffff", { amt: 0.07, scale: 12, rim: 0.14 }, { roughness: rough, metalness: Math.min(metal, 0.6) });
+			console.warn(`No paint for the terminal material "${m.name}": add it to makeMaterials.`);
+			return m;
 		},
 	};
 }
 
-/* ------------------------------------------------------------------ canvases: LED panel, keycaps, badge, blueprint */
+/* ------------------------------------------------------------------ canvases: LED panel, keycaps, badge */
 // the LED panel beside the knob: rows of round orange diodes on a lit orange ground, a little brighter in the middle
 function ledPanel() {
 	const c = document.createElement("canvas"); c.width = 220; c.height = 385;
@@ -1041,7 +953,7 @@ function keycapAtlas(keys) {
 				if (isArrow) { g.textAlign = "center"; g.fillText(label, x0 + ww / 2, y0 + cell * 0.32); }
 				else { g.textAlign = "left"; g.fillText(label, x0 + cell * 0.27, y0 + cell * 0.26); }
 			}
-			if (SKIN) keyDirt(g, rnd, x0, y0, ww, cell, SKIN.keyDirt);
+			keyDirt(g, rnd, x0, y0, ww, cell, SKIN.keyDirt);
 			x += w;
 		}
 	});
@@ -1063,7 +975,7 @@ function keyDirt(g, rnd, x0, y0, w, h, amt) {
 	g.restore();
 }
 
-// the peeling inventory label on the right flank (?hero=2): yellowed paper, a faded rust-red band, a barcode,
+// the peeling inventory label on the right flank: yellowed paper, a faded rust-red band, a barcode,
 // a torn corner, water stains, and the sections' moss creeping in at the bottom right
 function labelDecal() {
 	const W = 512, H = 470, c = document.createElement("canvas"); c.width = W; c.height = H;
@@ -1106,9 +1018,7 @@ function labelDecal() {
 		t.needsUpdate = true;
 	};
 	draw(null);
-	const img = new Image();
-	img.onload = () => draw(img);
-	img.src = "/hackathon-3d/assets/ram/moss-bottom-right.svg";
+	loadArt("/hackathon-3d/assets/ram/moss-bottom-right.svg?v=2", draw);
 	return t;
 }
 
@@ -1116,10 +1026,10 @@ function labelDecal() {
 function stripeDecal() {
 	const W = 1024, H = 64, c = document.createElement("canvas"); c.width = W; c.height = H;
 	const g = c.getContext("2d"), rnd = mulberry(5);
-	const bands = SKIN_ID === 3 ? ["#9c3f29", "#c08a3a", "#4f7f78"] : ["#8e3b24", "#c0822f", "#6b7232"];
+	const bands = ["#8e3b24", "#c0822f", "#6b7232"];
 	const x0 = W * 0.56, bw = W * 0.3;
 	bands.forEach((col, i) => { g.fillStyle = col; g.fillRect(x0, 10 + i * 15, bw, 11); });
-	g.fillStyle = SKIN_ID === 3 ? "#2a1c14" : "#3a3022";
+	g.fillStyle = "#3a3022";
 	g.font = '700 26px "Helvetica Neue", Arial, sans-serif'; g.textBaseline = "middle";
 	g.fillText("MODEL 27", x0 + bw + 18, H / 2 + 1);
 	g.globalCompositeOperation = "destination-out";
@@ -1127,59 +1037,18 @@ function stripeDecal() {
 	return tex(c);
 }
 
-// a sprayed stencil on the right flank (?hero=3): "CBC 27" through a stencil, overspray, a worn hazard band, rust runs
-function stencilDecal() {
-	const W = 512, H = 470, c = document.createElement("canvas"); c.width = W; c.height = H;
-	const g = c.getContext("2d"), rnd = mulberry(77);
-	// hazard band along the bottom, mostly worn away
-	g.save();
-	g.beginPath(); g.rect(30, H - 120, W - 60, 56); g.clip();
-	for (let x = -60; x < W; x += 56) {
-		g.fillStyle = "#c9a43c"; g.beginPath(); g.moveTo(x, H - 64); g.lineTo(x + 28, H - 64); g.lineTo(x + 84, H - 120); g.lineTo(x + 56, H - 120); g.fill();
-	}
-	g.globalCompositeOperation = "destination-out";
-	for (let i = 0; i < 260; i++) { g.globalAlpha = 0.3 + rnd() * 0.6; g.beginPath(); g.ellipse(rnd() * W, H - 120 + rnd() * 56, 3 + rnd() * 18, 2 + rnd() * 8, rnd() * 3, 0, Math.PI * 2); g.fill(); }
-	g.restore();
-	// the stencil: overspray haze first, then the letters with stencil bridges cut through them
-	const ink = "#2a1c14";
-	g.save();
-	g.font = '900 150px "Arial Black", "Helvetica Neue", Arial, sans-serif';
-	g.textAlign = "center"; g.textBaseline = "middle";
-	g.filter = "blur(9px)"; g.globalAlpha = 0.35; g.fillStyle = ink; g.fillText("CBC", W / 2, 150);
-	g.filter = "none"; g.globalAlpha = 0.86; g.fillText("CBC", W / 2, 150);
-	g.font = '900 96px "Arial Black", "Helvetica Neue", Arial, sans-serif';
-	g.filter = "blur(7px)"; g.globalAlpha = 0.3; g.fillText("27", W / 2, 278);
-	g.filter = "none"; g.globalAlpha = 0.82; g.fillText("27", W / 2, 278);
-	g.globalCompositeOperation = "destination-out"; g.globalAlpha = 1;
-	for (const y of [150, 278]) for (let x = 60; x < W - 40; x += 62) g.fillRect(x, y - 3, 9, 6);
-	g.fillRect(0, 148, W, 5);
-	// wear: chips and scratches back to bare metal
-	for (let i = 0; i < 340; i++) { g.globalAlpha = 0.2 + rnd() * 0.7; g.beginPath(); g.ellipse(rnd() * W, 60 + rnd() * 280, 1 + rnd() * 9, 1 + rnd() * 4, rnd() * 3, 0, Math.PI * 2); g.fill(); }
-	g.restore();
-	// rust runs down from the letters
-	g.save(); g.lineCap = "round";
-	for (let i = 0; i < 16; i++) {
-		const x = 70 + rnd() * (W - 140), y = 190 + rnd() * 120, l = 40 + rnd() * 90;
-		const run = g.createLinearGradient(0, y, 0, y + l);
-		run.addColorStop(0, "rgba(110,51,23,0.55)"); run.addColorStop(1, "rgba(110,51,23,0)");
-		g.strokeStyle = run; g.lineWidth = 2 + rnd() * 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 6, y + l); g.stroke();
-	}
-	g.restore();
-	return tex(c);
-}
-
 function badgeCanvas() {
 	const c = document.createElement("canvas"); c.width = 1024; c.height = 84;
 	const g = c.getContext("2d");
-	const [hi, lo] = SKIN ? SKIN.badge : ["#e7d3a6", "#a88655"];   // a plain plate, no lettering
+	const [hi, lo] = SKIN.badge;   // a plain plate, no lettering
 	const grd = g.createLinearGradient(0, 0, 0, 84);
 	grd.addColorStop(0, hi); grd.addColorStop(1, lo);
 	g.fillStyle = grd; g.fillRect(0, 0, 1024, 84);
-	if (SKIN) {                                     // tarnish: dark pits, green verdigris in the low spots, rubbed edges
+	{                                               // tarnish: dark pits, green verdigris in the low spots, rubbed edges
 		const rnd = mulberry(9);
 		for (let i = 0; i < 160; i++) {
 			g.globalAlpha = 0.1 + rnd() * 0.3;
-			g.fillStyle = rnd() < 0.7 ? "#3a2614" : SKIN_ID === 3 ? "#4f7f78" : "#5d6a3a";
+			g.fillStyle = rnd() < 0.7 ? "#3a2614" : "#5d6a3a";
 			g.beginPath(); g.ellipse(rnd() * 1024, rnd() * 84, 2 + rnd() * 16, 1 + rnd() * 6, rnd() * 3, 0, Math.PI * 2); g.fill();
 		}
 		g.globalAlpha = 1;
@@ -1192,24 +1061,6 @@ function spark(g, cx, cy, size, color) {
 	g.save(); g.translate(cx - size / 2, cy - size / 2); g.scale(size / 51, size / 51);
 	g.fillStyle = color; g.fill(new Path2D("M10.006 33.915L20.0631 28.305L20.2162 27.795L20.0631 27.54H19.5526L17.8679 27.438L12.1501 27.285L7.14715 27.03L2.2973 26.775L1.07207 26.52L0 24.99L0.102102 24.225L1.12312 23.562L2.6036 23.664L5.81982 23.919L10.6697 24.225L14.1922 24.429L19.3994 25.041H20.2162L20.3183 24.684L20.0631 24.48L19.8589 24.276L14.8048 20.91L9.39339 17.34L6.53453 15.249L5.003 14.229L4.23724 13.209L3.93093 11.067L5.30931 9.537L7.1982 9.69L7.65766 9.792L9.54655 11.271L13.6306 14.382L18.8889 18.36L19.6547 18.972L19.961 18.768L20.012 18.615L19.6547 18.054L16.8468 12.75L13.7838 7.446L12.4054 5.253L12.048 3.927C11.8949 3.417 11.8438 2.907 11.8438 2.397L13.3754 0.255L14.2943 0L16.4384 0.306L17.2553 1.02L18.5826 4.08L20.6757 8.823L23.994 15.249L25.015 17.187L25.5255 18.921L25.6787 19.431H26.036V19.176L26.2913 15.504L26.8018 11.067L27.3123 5.355L27.4655 3.723L28.2823 1.785L29.8138 0.765L31.1411 1.326L32.1622 2.805L32.009 3.723L31.4474 7.65L30.1201 13.821L29.3544 18.003H29.8138L30.3243 17.442L32.4174 14.688L35.9399 10.302L37.4715 8.517L39.3093 6.63L40.4835 5.712H42.6787L44.2613 8.109L43.5465 10.608L41.3003 13.464L39.4114 15.861L36.7057 19.482L35.0721 22.389L35.2252 22.593H35.5826L41.7087 21.267L44.976 20.706L48.8559 20.043L50.6426 20.859L50.8468 21.675L50.1321 23.409L45.9459 24.429L41.045 25.449L33.7447 27.132L33.6426 27.183L33.7447 27.336L37.012 27.642L38.4414 27.744H41.9129L48.3453 28.254L50.03 29.274L51 30.651L50.8468 31.671L48.2432 32.997L44.7718 32.181L36.6036 30.243L33.8468 29.58H33.4384V29.784L35.7868 32.079L40.024 35.904L45.4354 40.851L45.6907 42.075L45.027 43.095L44.3123 42.993L39.6156 39.423L37.7778 37.893L33.6937 34.425H33.4384V34.782L34.3574 36.159L39.3604 43.656L39.6156 45.951L39.2583 46.665L37.9309 47.175L36.5526 46.869L33.5916 42.789L30.5285 38.199L28.1291 34.017L27.8739 34.221L26.3934 49.623L25.7297 50.388L24.1982 51L22.9219 49.98L22.2072 48.45L22.9219 45.288L23.7387 41.208L24.4024 37.944L25.015 33.915L25.3724 32.589V32.487H25.015L21.952 36.72L17.3574 42.993L13.6817 46.869L12.8138 47.226L11.2823 46.461L11.4354 45.033L12.2523 43.86L17.3574 37.332L20.4204 33.303L22.4625 30.957L22.4114 30.702H22.2583L8.78078 39.474L6.38138 39.78L5.36036 38.76L5.46246 37.23L5.97297 36.72L10.0571 33.915H10.006Z"));
 	g.restore();
-}
-
-function blueprintTexture() {
-	const c = document.createElement("canvas"); c.width = 1024; c.height = 760;
-	const g = c.getContext("2d"), rnd = mulberry(21);
-	g.fillStyle = "#efd9b8"; g.fillRect(0, 0, c.width, c.height);
-	for (let i = 0; i < 300; i++) { g.globalAlpha = 0.05; g.fillStyle = rnd() < 0.5 ? "#fff3df" : "#b8875a"; g.beginPath(); g.ellipse(rnd() * 1024, rnd() * 760, 40, 8, -0.3, 0, 7); g.fill(); }
-	g.globalAlpha = 1;
-	const t = tex(c);
-	const img = new Image();
-	img.onload = () => {                                    // the real terminal drawing, inked in sepia
-		g.save(); g.globalAlpha = 0.85; g.globalCompositeOperation = "multiply";
-		g.filter = "sepia(1) saturate(0.8) contrast(1.1)";
-		g.drawImage(img, 30, 24, 964, 964 * img.height / img.width);
-		g.restore(); t.needsUpdate = true;
-	};
-	img.src = "/hackathon-3d/assets/blueprint.svg";
-	return t;
 }
 
 /* ------------------------------------------------------------------ the terminal screen: globe idle UI */
@@ -1300,22 +1151,6 @@ function makeScreen() {
 	return { texture, setAspect, tick(t) { time = t; render(); } };
 }
 
-// the scene dials, section by section over the shipped defaults (window.__pondDials overrides them while tuning)
-const POND_DIALS = {
-	scene: {
-		water: SKIN ? SKIN.water : "#e8330c",
-		light: 7.5,           // the spot above the terminal
-		warmth: SKIN ? SKIN.warmth : 0.45,   // how much of the warm colour grade reaches the picture
-	},
-};
-function pondDials() {
-	const live = window.__pondDials;
-	if (!live) return POND_DIALS;
-	const out = {};
-	for (const k of Object.keys(POND_DIALS)) out[k] = { ...POND_DIALS[k], ...(live[k] || {}) };
-	return out;
-}
-
 // room sky: white at the top, warming to a pale cream towards the horizon
 function roomSky() {
 	// the sun sits low on the right: brightest there, falling off to a soft warm grey up and to the left
@@ -1330,85 +1165,36 @@ function roomSky() {
 	return tex(c, { flip: true });
 }
 
-/* ------------------------------------------------------------------ post: Kuwahara paint filter + paper grain */
+/* ------------------------------------------------------------------ post: warm grade, glare, film grain */
 function makePost() {
 	const target = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: QUALITY.samples });
-	// one texel per retro block: the paint filter's result, which every screen pixel in the block then shares
-	const blocks = new THREE.WebGLRenderTarget(2, 2, {
-		type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false,
-	});
 	const uniforms = {
 		tScene: { value: target.texture },
-		tBlocks: { value: blocks.texture },
-		uBlocks: { value: new THREE.Vector2(2, 2) },
 		uRes: { value: new THREE.Vector2(2, 2) },
-		uSpread: { value: 3 },
-		uFrame: { value: new THREE.Vector4(0, 0, 1, 1) },   // uv rect of the visible window (see openFrame)
 		uTime: { value: 0 },
-		uPix: { value: 1 },        // retro pixel block, in canvas px (1 = off)
-		uRetro: { value: 1 },      // strength of the warm grade / haze / dither (fades out on the dive)
-		uWarm: { value: POND ? 0.45 : 1 },   // how much of the warm split-tone and orange veil (the pond is already orange)
-		uDither: { value: POND ? 0 : 1 },   // the retro ordered dither into a reduced palette (off for the pond)
-		uSharp: { value: new THREE.Vector4(1, 1, 0, 0) },
-		// the colour the darks lean to: plum for the original, a dark olive for the skins
-		uLift: { value: ROOM ? new THREE.Vector3(0.012, 0.008, 0.005) : SKIN ? new THREE.Vector3(0.009, 0.010, 0.005) : new THREE.Vector3(0.013, 0.008, 0.011) },
-		uDarkTone: { value: ROOM ? new THREE.Vector3(1.06, 1.0, 0.93) : SKIN ? new THREE.Vector3(0.98, 1.04, 1.04) : new THREE.Vector3(1.12, 0.96, 1.04) },
+		uView: { value: new THREE.Vector3(1, 1, 0) },   // the stage within the canvas: scale and shift (only differs for ?still)
+		uRetro: { value: 1 },      // strength of the warm grade and haze (fades out on the dive)
+		uWarm: { value: WARMTH },    // how much of the warm split-tone and orange veil
+		// the colour the darks lean to
+		uLift: { value: new THREE.Vector3(0.012, 0.008, 0.005) },
+		uDarkTone: { value: new THREE.Vector3(1.06, 1.0, 0.93) },
 		uBloom: { value: 0 },
-		tBloom: { value: null },     // soft warm bloom off the bright window and the screen (room hero only)   // uv rect of the terminal glass, rendered without the retro grid
+		tBloom: { value: null },     // soft warm bloom off the bright window and the screen
 	};
 	const vertexShader = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
-	const kuwahara = new THREE.ShaderMaterial({
-		uniforms,
-		vertexShader,
-		fragmentShader: `
-			uniform sampler2D tScene; uniform vec2 uRes; uniform float uSpread; uniform float uPix; uniform float uRetro;
-			void main(){
-				vec2 uv = (floor(gl_FragCoord.xy) + 0.5) * uPix / uRes;      // the centre of this block
-				// smoothed 4-sector Kuwahara: flattens detail into brush-like patches, keeps edges
-				vec2 px = uSpread / uRes / 3.0;
-				vec3 m0 = vec3(0.0), m1 = vec3(0.0), m2 = vec3(0.0), m3 = vec3(0.0);
-				vec3 s0 = vec3(0.0), s1 = vec3(0.0), s2 = vec3(0.0), s3 = vec3(0.0);
-				for (int j = 0; j <= 3; j++) for (int i = 0; i <= 3; i++) {
-					vec2 o = vec2(float(i), float(j)) * px;
-					vec3 a = texture2D(tScene, uv + vec2(-o.x, -o.y)).rgb; m0 += a; s0 += a * a;
-					vec3 b = texture2D(tScene, uv + vec2( o.x, -o.y)).rgb; m1 += b; s1 += b * b;
-					vec3 c = texture2D(tScene, uv + vec2(-o.x,  o.y)).rgb; m2 += c; s2 += c * c;
-					vec3 d = texture2D(tScene, uv + vec2( o.x,  o.y)).rgb; m3 += d; s3 += d * d;
-				}
-				m0 /= 16.0; m1 /= 16.0; m2 /= 16.0; m3 /= 16.0;
-				vec3 v0 = abs(s0 / 16.0 - m0 * m0), v1 = abs(s1 / 16.0 - m1 * m1), v2 = abs(s2 / 16.0 - m2 * m2), v3 = abs(s3 / 16.0 - m3 * m3);
-				float w0 = 1.0 / (1.0 + pow((v0.r + v0.g + v0.b) * 400.0, 2.0));
-				float w1 = 1.0 / (1.0 + pow((v1.r + v1.g + v1.b) * 400.0, 2.0));
-				float w2 = 1.0 / (1.0 + pow((v2.r + v2.g + v2.b) * 400.0, 2.0));
-				float w3 = 1.0 / (1.0 + pow((v3.r + v3.g + v3.b) * 400.0, 2.0));
-				vec3 col = (m0 * w0 + m1 * w1 + m2 * w2 + m3 * w3) / (w0 + w1 + w2 + w3);
-				vec3 c0 = texture2D(tScene, uv).rgb;
-				col += (c0 - (m0 + m1 + m2 + m3) * 0.25) * 0.35;   // sharpen: keeps the surfaces' micro-detail the filter softens
-				gl_FragColor = vec4(col, 1.0);
-			}`,
-		depthTest: false, depthWrite: false,
-	});
 	const mat = new THREE.ShaderMaterial({
 		uniforms,
 		vertexShader,
 		fragmentShader: `
 			varying vec2 vUv;
-			uniform sampler2D tScene; uniform sampler2D tBlocks; uniform vec2 uBlocks; uniform vec2 uRes; uniform float uTime; uniform vec4 uFrame;
+			uniform sampler2D tScene; uniform vec2 uRes; uniform float uTime;
 			float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 			float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
 				return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
-			uniform float uPix; uniform float uRetro; uniform vec4 uSharp; uniform float uWarm; uniform float uDither; uniform vec3 uLift; uniform vec3 uDarkTone;
+			uniform float uRetro; uniform float uWarm; uniform vec3 uView; uniform vec3 uLift; uniform vec3 uDarkTone;
 			uniform float uBloom; uniform sampler2D tBloom;
-			float bayer2(vec2 a){ a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
-			float bayer4(vec2 a){ return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 			void main(){
-				// retro pixel grid: sample once per block (block centre) so the frame reads low-res but stays crisp
-				vec2 inR = step(uSharp.xy, vUv) * step(vUv, uSharp.zw);
-				float sharp = inR.x * inR.y;
-				float pix = mix(uPix, 1.0, sharp);
-				vec2 cell = floor(vUv * uRes / pix);
-				// pixel art takes the painted block; the crisp glass, and the whole picture once the grid is off, read the scene
-				vec3 col = (uPix > 1.5 && sharp < 0.5) ? texture2D(tBlocks, (cell + 0.5) / uBlocks).rgb : texture2D(tScene, vUv).rgb;
+				vec3 col = texture2D(tScene, vUv).rgb;
 				// bloom: what is brighter than paper spills a warm haze round itself (the bright pass, read from its
 				// blurred mip levels: smooth at any radius, no ghost copies)
 				if (uBloom > 0.0) {
@@ -1416,8 +1202,8 @@ function makePost() {
 					col += bl * uBloom * vec3(1.0, 0.84, 0.64) * 2.0;
 				}
 
-				vec2 inFrame = (vUv - uFrame.xy) / uFrame.zw;
-				float air = 1.0 - 0.85 * smoothstep(0.52, 0.94, inFrame.y);
+				vec2 st = (vUv - 0.5) * uView.xy + vec2(0.5, 0.5 - uView.z);      // where this is on the stage
+				float air = 1.0 - 0.85 * smoothstep(0.52, 0.94, st.y);
 				float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
 				// split-tone (matches the Figma colour study): shadows lean plum/maroon, lit areas golden-orange
 				vec3 tone = mix(vec3(0.97, 0.98, 1.18), vec3(1.08, 0.99, 0.6), smoothstep(0.012, 0.12, lum));
@@ -1433,8 +1219,8 @@ function makePost() {
 				vec2 p = vUv * uRes;
 				float tooth = noise(p / 2.2) * 0.6 + noise(p / 7.0) * 0.4;
 				col *= 0.985 + 0.03 * tooth;
-				col += (hash(cell + fract(uTime)) - 0.5) * 0.016 * (0.4 + lum);   // fine film grain, strongest in the mid-tones
-				float vig = smoothstep(1.15, 0.35, length((inFrame - 0.5) * vec2(1.25, 1.0)));
+				col += (hash(floor(vUv * uRes) + fract(uTime)) - 0.5) * 0.016 * (0.4 + lum);   // fine film grain, strongest in the mid-tones
+				float vig = smoothstep(1.15, 0.35, length((st - 0.5) * vec2(1.25, 1.0)));
 				float vk = mix(0.8, 1.0, vig);
 				col = col * vk + uLift * 0.85 * (1.0 - vk) * uRetro;   // edges fall off into deep plum, not black
 				gl_FragColor = vec4(col, 1.0);
@@ -1447,13 +1233,6 @@ function makePost() {
 					float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
 					gl_FragColor.rgb = clamp(mix(vec3(l), c, 1.3), 0.0, 1.0);
 				}
-				// display-space retro finish: ordered dither into a reduced palette, faint pixel seams
-				float levels = mix(255.0, mix(28.0, 96.0, sharp), uRetro * uDither);
-				float th = bayer4(cell) - 0.5;
-				gl_FragColor.rgb = floor(gl_FragColor.rgb * levels + 0.5 + th * 0.9 * uDither) / levels;
-				vec2 f = fract(vUv * uRes / pix);
-				float seam = (pix > 1.5) ? step(pix - 1.0, f.x * pix) + step(pix - 1.0, f.y * pix) : 0.0;
-				gl_FragColor.rgb *= 1.0 - 0.045 * min(seam, 1.0) * uRetro;
 			}`,
 		depthTest: false, depthWrite: false,
 	});
@@ -1476,23 +1255,15 @@ function makePost() {
 	const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 	return {
 		uniforms,
-		/** Canvas size and 3D pass size, in pixels. */
-		setSize(w, h, sceneW, sceneH) { uniforms.uRes.value.set(w, h); target.setSize(Math.round(sceneW), Math.round(sceneH)); },
+		target,
+		/** Canvas size, in pixels. */
+		setSize(w, h) { uniforms.uRes.value.set(w, h); target.setSize(w, h); },
 		render(renderer, scene, camera) {
 			renderer.setRenderTarget(target);
 			renderer.render(scene, camera);
-			const pix = uniforms.uPix.value;
 			if (uniforms.uBloom.value > 0) {
 				quad.material = bright;
 				renderer.setRenderTarget(bloomRT);
-				renderer.render(flat, ortho);
-				quad.material = mat;
-			}
-			if (pix > 1.5) {
-				const w = Math.ceil(uniforms.uRes.value.x / pix), h = Math.ceil(uniforms.uRes.value.y / pix);
-				if (blocks.width !== w || blocks.height !== h) { blocks.setSize(w, h); uniforms.uBlocks.value.set(w, h); }
-				quad.material = kuwahara;
-				renderer.setRenderTarget(blocks);
 				renderer.render(flat, ortho);
 				quad.material = mat;
 			}

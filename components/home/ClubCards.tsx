@@ -1,4 +1,4 @@
-import { BuildTeamArt, ClubCardPaints, DemoDayArt, WorkshopArt } from "./ClubCardArt";
+import { BuildTeamArt, DemoDayArt, WorkshopArt } from "./ClubCardArt";
 import { Button } from "@/components/ui/Button";
 import { clubLinks } from "@/data/links";
 import { gradClawd } from "./gradClawd";
@@ -29,15 +29,12 @@ const cards = [
   },
 ];
 
-/** What the club does: three worn metal plates, each with a drawing that loops while it is pointed at. */
+/** What the club does: three flat colour cards, each with a simple drawing that loops while it is pointed at. */
 export function ClubCards() {
   return (
-    <>
-      <ClubCardPaints />
-      <ul className={s.cards}>
+    <ul className={s.cards}>
         {cards.map(({ title, text, detail, tone, Art }) => (
           <PlayOnHover key={title} className={`${s.card} ${tone}`}>
-            <span className={s.plate} aria-hidden="true" />
             <div className={s.copy}>
               <h3>{title}</h3>
               <p>
@@ -47,8 +44,7 @@ export function ClubCards() {
             <Art />
           </PlayOnHover>
         ))}
-      </ul>
-    </>
+    </ul>
   );
 }
 
@@ -58,11 +54,10 @@ const sparkles: [number, number, string][] = [
   [37, 15, "#fff"],
 ];
 
-/** The free credits row under the cards: the same worn plate in Claude orange, with pixel Clawd on the right. */
+/** The free credits row under the cards: a flat panel in Claude orange, with pixel Clawd on the right. */
 export function CreditsCard() {
   return (
     <div className={`${s.card} ${s.orange} ${s.credits}`}>
-      <span className={s.plate} aria-hidden="true" />
       <div className={s.copy}>
         <h3>Free Claude Pro &amp; API Credits</h3>
         <p>

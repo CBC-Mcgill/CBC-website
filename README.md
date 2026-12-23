@@ -22,7 +22,7 @@ npm run build    # typechecks and prerenders every route
 - `public/sponsors.html`: the standalone sponsorship package, served at `/sponsors`.
 - `public/hackathon-3d/`: the `/hackathon` page's 3D hero and pixel sections, as plain browser scripts (not bundled,
   not linted). `js/site-3d.js` draws the hero, `js/hero-room.js` the room round the terminal, `js/dive.js` the
-  transition into the page, `js/inside*.js` the sections below. `vendor/three/` is three.js; `assets/` holds the
+  transition into the page, `js/inside*.js` the sections below. `vendor/` holds three.js and the meshopt decoder; `assets/` holds the
   models, textures and art. Credits are in `public/hackathon-3d/CREDITS.md`.
 
 ## The hackathon hero
@@ -30,11 +30,18 @@ npm run build    # typechecks and prerenders every route
 The hero is a 3D room: `assets/cbc-terminal.glb` (the terminal) and `assets/hero-room/room.glb` (desk, wall, window,
 desk props), both exported from Blender. The .blend files are kept outside this repository. After re-exporting a
 model, bump its cache version so browsers fetch the new file: `ASSET_V` in `site-3d.js` for the terminal, `ROOM_V`
-in `hero-room.js` for the room, and the matching `?v=` in the preloads in `components/hackathon/HackathonStage.tsx`.
-Keep models small for the web (512 px WebP textures, quantized geometry, for example with `@gltf-transform/cli`).
+in `hero-room.js` for the room, `ROOM_TEX_V` in `site-3d.js` for the room's textures. The page's preloads read those
+numbers from the scripts (`lib/hackathonScene.ts`), so there is nothing else to change. Keep models small for the web:
+512 px WebP textures and meshopt-compressed geometry (`npx @gltf-transform/cli meshopt in.glb out.glb`).
 
-The page shows a still of the opening frame (`assets/hero-room-still-*.jpg`) until the scene is ready. When the
-scene changes, recapture both stills under new file names and update `HackathonStage.tsx`.
+Until the scene is ready the page shows a picture of its opening frame, one for each range of window shapes, so it
+lines up with the live scene on phones, tablets and wide screens. After any change to the scene, recapture them with
+the site running (the dev server prints a reminder when the models have changed):
+
+```bash
+npm install --no-save playwright-core
+node scripts/hero-stills.mjs http://localhost:3000
+```
 
 ## Editing content
 

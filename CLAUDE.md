@@ -37,7 +37,7 @@ Shape: `--r-sm` 4px (chips), `--r-md` 6px (buttons), `--r-lg` 10px (frames). Not
 Two families. Switzer (`--font-sans`, the Fontshare variable font, self-hosted in `public/fonts/`, declared in `app/globals.css`, preloaded in `app/layout.tsx`; never subset or convert the file, its licence forbids it) is the text face: page titles (every `h1` and `.display`) use the hackathon hero title style, weight 400 with tight tracking, from the `--title-weight`, `--title-leading` and `--title-tracking` tokens; other headings are weight 700; body is 400. Departure Mono (`--font-mono`, self-hosted in `public/fonts/`, declared in `app/globals.css`) is for small labels: chips, stickers, footer column headings, and the hackathon page headings.
 Switzer has no width axis, so do not use `font-stretch`.
 The header wordmark and the giant footer wordmark are plain text, "Claude Builder Club McGill". There is no logo mark; the favicon is just the letters CBC.
-Clawd, the Claude mascot, appears as a small orange figure (and, on the home free-credits plate, as a white pixel Clawd in a graduation cap, from the hackathon sprite set) in a few places (hero bench, hero footnote, footer, 404). It is a sticker, not a logo: keep it small and never put it in the header.
+Clawd, the Claude mascot, appears as a small orange figure (and, on the home free-credits panel, as a white pixel Clawd in a graduation cap, from the hackathon sprite set) in a few places (hero footnote, footer, 404). It is a sticker, not a logo: keep it small and never put it in the header.
 Do not italicize or recolour a single word in a heading.
 Do not add eyebrow labels, all-caps labels, or numbered `01 / 02 / 03` markers. Use the mono face only for the small labels listed above.
 Join metadata with plain words or spacing, not middle dots.
@@ -58,8 +58,8 @@ Use `next/image` for every raster image; `next.config.ts` allows `/assets/**`.
 
 ### Motion
 
-One orchestrated moment per page at most (the home hero prints settle in on load), plus motion that answers the visitor: dragging the prints on the home bench, hover feedback.
-The home page's "What the club does" cards (`components/home/ClubCards.tsx`) are worn metal plates in the hackathon page's style: gradients, wear and grain are allowed there. Each drawing loops while its card is pointed at, through `PlayOnHover`; every moving part shares the card's one loop and rests in its first frame.
+One orchestrated moment per page at most (the home hero prints settle in on load), plus motion that answers the visitor, such as hover feedback.
+The home page's "What the club does" cards (`components/home/ClubCards.tsx`) are flat colour panels with simple flat drawings, no texture. Each drawing loops while its card is pointed at, through `PlayOnHover`; every moving part shares the card's one loop and rests in its first frame.
 The home page hackathon stats count up once as they scroll into view (`components/motion/CountUp.tsx`).
 The home page team row (`components/home/PeopleCarousel.tsx`) drifts slowly and can be dragged; it pauses on hover and focus and stays still under reduced motion.
 No other scroll reveals, and no pointer tilt, marquees, countdowns, or ambient animation.
@@ -88,7 +88,8 @@ The one deliberately different page: a 3D desk scene that fills the screen under
 
 - `app/hackathon/page.tsx` composes the page. Sections are components in `components/hackathon/` (`HackathonStage`, `HackathonAbout`, `HackathonTracks`, `HackathonRecap`, `HackathonSponsors`, `HackathonFaq`, `HackathonTeam`). The markup is server-rendered; the scene is drawn by plain scripts.
 - `components/hackathon/HackathonRuntime.tsx` is the only client component. It loads the scripts after mount and runs their cleanups on unmount, so client-side navigation in and out of the page works.
-- `public/hackathon-3d/` is the served runtime, not bundled and excluded from lint: `js/` (scene, dither-fade transition, pixel sections), `vendor/three/`, `assets/` (model, textures, sponsor logos, photo). Credits are in `public/hackathon-3d/CREDITS.md`.
+- `public/hackathon-3d/` is the served runtime, not bundled and excluded from lint: `js/` (scene, dither-fade transition, pixel sections), `vendor/`, `assets/` (models, textures, loading pictures, sponsor logos). Credits are in `public/hackathon-3d/CREDITS.md`.
+- The loading pictures of the hero (`assets/hero-stills/`, `data/heroStills.json`) are captured by `scripts/hero-stills.mjs`: rerun it after any change to the scene.
 - `app/hackathon/hackathon.css` is scoped under `.hk` and must stay scoped. The scripts toggle `scroll-ready` and `dive` on `.hk`. Do not add rules for bare elements there.
 - `/hackathon/2026` is the earlier recap page (`app/hackathon/2026/`), kept as it was; `/hackathon26` redirects to it.
 - The Next.js `Image` allow-list in `next.config.ts` includes `/hackathon-3d/assets/**`.
