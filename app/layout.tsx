@@ -54,7 +54,7 @@ export default function RootLayout({
         </main>
         <SiteFooter />
         <Reveal />
-        {process.env.NODE_ENV === "development" && <AgentationToolbar />}
+        <AgentationToolbar />
       </body>
     </html>
   );
