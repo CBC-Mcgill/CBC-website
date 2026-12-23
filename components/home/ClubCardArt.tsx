@@ -40,45 +40,27 @@ export function WorkshopArt() {
   );
 }
 
-/* Three puzzle pieces of one picture: knobs of radius 14 at mid-height, outer corners rounded. */
-const pieces = [
-  "M92 90H160V148A14 14 0 1 1 160 172V230H92A12 12 0 0 1 80 218V102A12 12 0 0 1 92 90Z",
-  "M160 90H240V148A14 14 0 1 1 240 172V230H160V172A14 14 0 1 0 160 148Z",
-  "M240 90H308A12 12 0 0 1 320 102V218A12 12 0 0 1 308 230H240V172A14 14 0 1 0 240 148Z",
-];
-
-/** The one picture the pieces share: a rising chart and a sun, which only reads whole once they fit. */
-const picture = (
-  <>
-    <rect x="80" y="90" width="240" height="140" fill="#2338e5" />
-    <circle cx="276" cy="124" r="16" fill="#ffc928" />
-    <path d="M80 230V196l52-30 44 22 56-48 42 20 46-36V230Z" fill="#4c60ff" />
-    <path d="M80 196l52-30 44 22 56-48 42 20 46-36" fill="none" stroke="#fff" strokeWidth="6" strokeLinejoin="round" />
-  </>
-);
-
-/** Three people's pieces of one puzzle slide together, the picture completes, and it sparkles. */
+/** A wrench turns a bolt down twice, then a star shines. Wrench and bolt turn about the bolt's centre (200, 160). */
 export function BuildTeamArt() {
+  const hex = "M224 160L212 180.8H188L176 160L188 139.2H212Z";
   return (
-    <svg viewBox="0 0 400 300" role="img" aria-label="Three puzzle pieces fitting together into one picture">
-      <defs>
-        {pieces.map((d, i) => (
-          <clipPath key={i} id={`club-piece-${i}`}>
-            <path d={d} />
-          </clipPath>
-        ))}
-      </defs>
-      <ellipse cx="200" cy="262" rx="150" ry="12" fill="#000" opacity=".1" />
-      <g className={`${a("tAll")} ${s.fromCentre}`} data-clock="">
-        {pieces.map((d, i) => (
-          <g key={i} className={`${a(`tP${i}`)} ${s[`tRest${i}`]}`}>
-            <g clipPath={`url(#club-piece-${i})`}>{picture}</g>
-            <path d={d} fill="none" stroke="#11121a" strokeOpacity=".35" strokeWidth="2" />
-          </g>
-        ))}
+    <svg viewBox="0 0 400 300" role="img" aria-label="A wrench tightening a bolt, then a star shining">
+      <ellipse cx="216" cy="246" rx="130" ry="10" fill="#000" opacity=".1" />
+      <rect x="120" y="96" width="160" height="128" rx="14" fill="#2338e5" />
+      <g transform="rotate(25 200 160)">
+        <g className={`${a("tBolt")} ${s.tPivot}`}>
+          <path d={hex} fill="#fff" />
+          <circle cx="200" cy="160" r="9" fill="#c9cffd" />
+        </g>
+        <g className={`${a("tWrench")} ${s.tPivot}`} data-clock="">
+          <rect x="232" y="148" width="92" height="24" rx="12" fill="#11121a" />
+          <circle cx="326" cy="160" r="24" fill="#11121a" />
+          <rect x="330" y="151" width="24" height="18" rx="2" fill="#ffc928" />
+          <path d={`M200 122a38 38 0 1 1 0 76a38 38 0 1 1 0-76z${hex}`} fill="#11121a" fillRule="evenodd" />
+        </g>
       </g>
-      <path className={`${a("tStar")} ${s.fromCentre} ${s.off}`} d="M326 54l7 16 16 7-16 7-7 16-7-16-16-7 16-7z" fill="#fff" />
-      <path className={`${a("tStar2")} ${s.fromCentre} ${s.off}`} d="M84 50l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#fff" />
+      <path className={`${a("tStar")} ${s.fromCentre} ${s.off}`} d="M300 40l9 22 22 9-22 9-9 22-9-22-22-9 22-9z" fill="#fff" />
+      <path className={`${a("tStar2")} ${s.fromCentre} ${s.off}`} d="M92 64l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#fff" />
     </svg>
   );
 }
